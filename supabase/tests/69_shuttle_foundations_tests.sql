@@ -34,7 +34,8 @@ select t.eq('s1: both entitlement keys defined', (select count(*) from entitleme
 -- earlier suites edit plan values, so assert the seed SHAPE here (a row per plan per key, boolean typed); the restrictive values were checked on a fresh database
 select t.eq('s1: every plan has both shuttle entitlement rows, feature is a boolean',
   (select count(*) from plan_entitlements pe where (pe.key = 'feature_shuttle_ops' and pe.bool_value is not null and pe.int_value is null) or pe.key = 'max_shuttle_vehicles'), (select count(*) * 2 from plans));
-select t.eq('s1: 5 rate-limit buckets', (select count(distinct bucket) from app_private.rate_limit_policies where bucket like 'shuttle.%'), 5::bigint);
+-- the five S1 buckets by name: later slices add more (0079 adds shuttle.walkin), so counting every 'shuttle.%' row would break on each one
+select t.eq('s1: the 5 S1 rate-limit buckets exist', (select count(distinct bucket) from app_private.rate_limit_policies where bucket in ('shuttle.request', 'shuttle.decide', 'shuttle.board', 'shuttle.collect', 'shuttle.depart')), 5::bigint);
 select t.eq('s1: existing route_plans keep daily_pair', (select count(*) from route_plans where model <> 'daily_pair'), 0::bigint);
 select t.eq('s1: route_plans.model check allows exactly daily_pair and shuttle_pair', (select count(*) from pg_constraint where conrelid = 'public.route_plans'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%daily_pair%' and pg_get_constraintdef(oid) like '%shuttle_pair%'), 1::bigint);
 select t.eq('s1: tenant guard on shuttle tables', (select count(*) from app_private.tenant_guard_problems() where table_name like 'shuttle_%'), 0::bigint);

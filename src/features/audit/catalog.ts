@@ -98,6 +98,7 @@ const ACTION_LABEL: Record<string, string> = {
   'shuttle_booking.confirmed': 'Shuttle booking confirmed',
   'shuttle_booking.rejected': 'Shuttle booking rejected',
   'shuttle_booking.cancelled': 'Shuttle booking cancelled',
+  'shuttle_booking.walk_in': 'Shuttle walk-in added',
   'route_plan.created': 'Subscription plan created',
   'route_plan.updated': 'Subscription plan updated',
   'route_plan.archived': 'Subscription plan archived',
