@@ -1,8 +1,8 @@
 import { expectList, expectMaybe } from '@/lib/db/query';
 import { mapDbError } from '@/lib/db/map-error';
 import type { TenantServiceContext } from '@/lib/service/context';
-import type { ArriveInput, CancelDay, FaresSave, OutOfServiceInput, OverviewQuery, ServiceActive, ServiceSave, SessionAction, StartDay } from './schema';
-import { FARE_SELECT, SERVICE_SELECT, toFare, toActionResult, toOverview, toService, toStartResult, toVehicleDetail, type ActionResult, type ShuttleOverview, type VehicleDetail, type StartDayResult, type ShuttleFare, type ShuttleFareRow, type ShuttleService, type ShuttleServiceRow } from './types';
+import type { ArriveInput, CancelBookingInput, CancelDay, DecideInput, WalkInInput, FaresSave, OutOfServiceInput, OverviewQuery, ServiceActive, ServiceSave, SessionAction, StartDay } from './schema';
+import { FARE_SELECT, SERVICE_SELECT, toFare, toActionResult, toOverview, toService, toDecisionResult, toRequestsBoard, toRunBookings, toStartResult, toVehicleDetail, toWalkInResult, type BoardBooking, type DecisionResult, type RequestsBoard, type WalkInResult, type ActionResult, type ShuttleOverview, type VehicleDetail, type StartDayResult, type ShuttleFare, type ShuttleFareRow, type ShuttleService, type ShuttleServiceRow } from './types';
 
 export type ShuttleRepository = {
   isEnabled(ctx: TenantServiceContext): Promise<boolean>;
@@ -23,6 +23,11 @@ export type ShuttleRepository = {
   setOutOfService(ctx: TenantServiceContext, i: OutOfServiceInput): Promise<ActionResult>;
   returnToService(ctx: TenantServiceContext, i: SessionAction): Promise<ActionResult>;
   endSession(ctx: TenantServiceContext, i: SessionAction): Promise<ActionResult>;
+  requestsBoard(ctx: TenantServiceContext, q: OverviewQuery): Promise<RequestsBoard>;
+  runBookings(ctx: TenantServiceContext, runId: string): Promise<BoardBooking[]>;
+  decide(ctx: TenantServiceContext, i: DecideInput): Promise<DecisionResult>;
+  cancelBooking(ctx: TenantServiceContext, i: CancelBookingInput): Promise<DecisionResult>;
+  addWalkIn(ctx: TenantServiceContext, i: WalkInInput): Promise<WalkInResult>;
 };
 
 export const shuttleRepository: ShuttleRepository = {
@@ -108,6 +113,33 @@ export const shuttleRepository: ShuttleRepository = {
   setOutOfService: (ctx, i) => callAction(ctx, 'shuttle_set_out_of_service', { p_session: i.sessionId, p_expected_state: i.expectedState, p_key: i.key, p_reason: i.reason }),
   returnToService: (ctx, i) => callAction(ctx, 'shuttle_return_to_service', { p_session: i.sessionId, p_expected_state: i.expectedState, p_key: i.key }),
   endSession: (ctx, i) => callAction(ctx, 'shuttle_end_session', { p_session: i.sessionId, p_expected_state: i.expectedState, p_key: i.key }),
+
+  // S4d. The company comes from the service / run / booking / session row inside the database; the RPCs check the permission again.
+  async requestsBoard(ctx, q) {
+    const { data, error } = await ctx.db.rpc('shuttle_requests_board', { p_service_id: q.serviceId, p_date: q.date ?? null });
+    if (error) throw mapDbError(error);
+    return toRequestsBoard(data);
+  },
+  async runBookings(ctx, runId) {
+    const { data, error } = await ctx.db.rpc('shuttle_run_bookings', { p_run_id: runId });
+    if (error) throw mapDbError(error);
+    return toRunBookings(data);
+  },
+  async decide(ctx, i) {
+    const { data, error } = await ctx.db.rpc('shuttle_decide_booking', { p_booking_id: i.bookingId, p_decision: i.decision, p_key: i.key, p_reason: i.reason ?? null });
+    if (error) throw mapDbError(error);
+    return toDecisionResult(data);
+  },
+  async cancelBooking(ctx, i) {
+    const { data, error } = await ctx.db.rpc('shuttle_cancel_booking', { p_booking_id: i.bookingId, p_key: i.key, p_reason: i.reason });
+    if (error) throw mapDbError(error);
+    return toDecisionResult(data);
+  },
+  async addWalkIn(ctx, i) {
+    const { data, error } = await ctx.db.rpc('shuttle_add_walk_in', { p_session: i.sessionId, p_to_pos: i.toPos, p_seats: i.seats, p_key: i.key });
+    if (error) throw mapDbError(error);
+    return toWalkInResult(data);
+  },
 };
 
 async function callAction(ctx: TenantServiceContext, fn: string, args: Record<string, unknown>): Promise<ActionResult> {

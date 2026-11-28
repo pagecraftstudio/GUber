@@ -9,6 +9,7 @@ import { PageHeaderMasar } from '@/features/dashboard/masar/PageHeaderMasar';
 import { useActionForm } from '@/features/dashboard/useActionForm';
 import { cancelShuttleDayFormAction } from './actions';
 import { ST } from './text';
+import { SB } from './textBoard';
 import { SD } from './textDay';
 import type { ShuttleOverview } from './types';
 
@@ -54,6 +55,7 @@ export function ShuttleOverviewView(p: ShuttleOverviewProps) {
               <Link key={x.id} href={`/dashboard/shuttle?service=${x.id}`} aria-current={x.id === p.serviceId ? 'page' : undefined}
                 className={buttonClass(x.id === p.serviceId ? 'primary' : 'secondary', 'md', false)}>{x.name}</Link>
             ))}
+            <Link href={`/dashboard/shuttle/requests${p.serviceId ? `?service=${p.serviceId}` : ''}`} className={buttonClass('secondary', 'md', false)}>{SB[lang].requestsLink}</Link>
             {p.canConfig && <Link href="/dashboard/shuttle/settings" className={buttonClass('secondary', 'md', false)}>{t.settings}</Link>}
           </nav>
           {!day ? (

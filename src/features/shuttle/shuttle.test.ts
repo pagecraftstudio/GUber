@@ -4,8 +4,8 @@ import { mapDbError } from '@/lib/db/map-error';
 import { fakeDb, opsOf, tenantCtx } from '@/test/helpers';
 import { makeShuttleService } from './service';
 import { shuttleRepository, type ShuttleRepository } from './repository';
-import { arriveSchema, cancelDaySchema, faresSaveSchema, outOfServiceSchema, serviceSaveSchema, sessionActionSchema, startDaySchema } from './schema';
-import { toActionResult, toFare, toOverview, toService, toStartResult, toVehicleDetail } from './types';
+import { arriveSchema, cancelBookingSchema, cancelDaySchema, decideSchema, walkInSchema, faresSaveSchema, outOfServiceSchema, serviceSaveSchema, sessionActionSchema, startDaySchema } from './schema';
+import { toActionResult, toDecisionResult, toRequestsBoard, toWalkInResult, toFare, toOverview, toService, toStartResult, toVehicleDetail } from './types';
 
 const ID = '00000000-0000-4000-8000-000000000201';
 const S1 = '00000000-0000-4000-8000-000000006901';
@@ -20,6 +20,8 @@ const repo = (): ShuttleRepository => ({
   startDay: vi.fn(async () => ({ dayId: ID, replayed: false, sessionCount: 1 })), cancelDay: vi.fn(async () => undefined),
   vehicleDetail: vi.fn(async () => toVehicleDetail({ session: { id: ID }, run: {} })), openLoading: vi.fn(async () => RES), closeLoading: vi.fn(async () => RES), depart: vi.fn(async () => RES),
   arrive: vi.fn(async () => RES), setOutOfService: vi.fn(async () => RES), returnToService: vi.fn(async () => RES), endSession: vi.fn(async () => RES),
+  requestsBoard: vi.fn(async () => toRequestsBoard({})), runBookings: vi.fn(async () => []), decide: vi.fn(async () => toDecisionResult({ outcome: 'confirmed', booking_id: ID, status: 'confirmed' })),
+  cancelBooking: vi.fn(async () => toDecisionResult({ outcome: 'cancelled', booking_id: ID, status: 'cancelled' })), addWalkIn: vi.fn(async () => toWalkInResult({ outcome: 'confirmed', seats: 1 })),
 });
 
 describe('serviceSaveSchema (mirrors shuttle_services checks, migration 0074)', () => {
@@ -324,5 +326,83 @@ describe('mapDbError: shuttle leg messages (migration 0076)', () => {
   });
   it('a late arrival without a reason is a field error on reason', () => {
     expect(mapDbError({ code: '22023', message: 'reason required' })).toMatchObject({ code: 'validation', fields: { reason: 'reason_required' } });
+  });
+});
+
+
+describe('S4d: schemas', () => {
+  const k = { bookingId: ID, key: 'k-1' };
+  it('decide accepts confirm and reject, with an optional reason', () => {
+    expect(decideSchema.safeParse({ ...k, decision: 'confirm' }).success).toBe(true);
+    expect(decideSchema.safeParse({ ...k, decision: 'reject', reason: 'Bus is full' }).success).toBe(true);
+    expect(decideSchema.safeParse({ ...k, decision: 'cancel' }).success).toBe(false);
+    expect(decideSchema.safeParse({ ...k, decision: 'reject', reason: 'x' }).success).toBe(false);
+  });
+  it('cancel needs a reason, and nothing accepts a company id', () => {
+    expect(cancelBookingSchema.safeParse({ ...k }).success).toBe(false);
+    expect(cancelBookingSchema.safeParse({ ...k, reason: 'Customer called' }).success).toBe(true);
+    expect(decideSchema.safeParse({ ...k, decision: 'confirm', companyId: ID }).success).toBe(false);
+    expect(walkInSchema.safeParse({ sessionId: ID, toPos: 2, seats: 1, key: 'k', companyId: ID }).success).toBe(false);
+  });
+  it('walk-in bounds the destination and the seats', () => {
+    const w = { sessionId: ID, toPos: 2, seats: 1, key: 'k-1' };
+    expect(walkInSchema.safeParse(w).success).toBe(true);
+    expect(walkInSchema.safeParse({ ...w, toPos: 0 }).success).toBe(false);
+    expect(walkInSchema.safeParse({ ...w, seats: 0 }).success).toBe(false);
+    expect(walkInSchema.safeParse({ ...w, seats: 21 }).success).toBe(false);
+    expect(walkInSchema.safeParse({ ...w, seats: 1.5 }).success).toBe(false);
+    expect(walkInSchema.safeParse({ ...w, key: '' }).success).toBe(false);
+  });
+});
+
+describe('S4d: service authorization (permission first, then validation, then the database)', () => {
+  const d = { bookingId: ID, decision: 'confirm', key: 'k-1' };
+  it('confirm / reject / cancel need shuttle.confirm', async () => {
+    const r = repo();
+    const svc2 = makeShuttleService(r);
+    await expect(svc2.decide(tenantCtx(['shuttle.read', 'shuttle.operate']), d)).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(svc2.cancelBooking(tenantCtx(['shuttle.read']), { bookingId: ID, key: 'k', reason: 'because' })).rejects.toMatchObject({ code: 'forbidden' });
+    expect(r.decide).not.toHaveBeenCalled();
+    await svc2.decide(tenantCtx(['shuttle.confirm']), d);
+    expect(r.decide).toHaveBeenCalledTimes(1);
+  });
+  it('a walk-in needs shuttle.operate; booking staff (confirm only) is refused', async () => {
+    const r = repo();
+    const svc2 = makeShuttleService(r);
+    await expect(svc2.addWalkIn(tenantCtx(['shuttle.read', 'shuttle.confirm']), { sessionId: ID, toPos: 1, seats: 1, key: 'k' })).rejects.toMatchObject({ code: 'forbidden' });
+    await svc2.addWalkIn(tenantCtx(['shuttle.operate']), { sessionId: ID, toPos: 1, seats: 1, key: 'k' });
+    expect(r.addWalkIn).toHaveBeenCalledTimes(1);
+  });
+  it('reading the board needs shuttle.read and a bad id never reaches the repository', async () => {
+    const r = repo();
+    const svc2 = makeShuttleService(r);
+    await expect(svc2.requestsBoard(tenantCtx([]), { serviceId: ID })).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(svc2.requestsBoard(tenantCtx(['shuttle.read']), { serviceId: 'nope' })).rejects.toBeInstanceOf(AppError);
+    await expect(svc2.runBookings(tenantCtx(['shuttle.read']), 'nope')).rejects.toBeInstanceOf(AppError);
+    expect(r.requestsBoard).not.toHaveBeenCalled();
+    expect(r.runBookings).not.toHaveBeenCalled();
+  });
+});
+
+describe('S4d: database answers', () => {
+  it('maps the board, keeping a hidden phone null and an empty day empty', () => {
+    const b = toRequestsBoard({
+      service_date: '2026-12-01', pending: 1, can_see_phone: false, day: { id: ID, status: 'open', service_name: 'Campus', request_ttl_minutes: 15 },
+      runs: [{ run_id: ID, run_no: 1, direction: 'forward', run_status: 'active', session_id: S1, bus_state: 'loading', plate: 'A-1', driver_name: 'Sam', capacity: 3, current_pos: 0, current_name: 'Campus',
+        accepting: true, reason: null, first_pos: 0, pending: 1, hops: [{ pos: 0, from_name: 'Campus', to_name: 'Port', free: 2, taken: 1 }],
+        bookings: [{ id: S2, status: 'requested', source: 'request', seats: 2, from_pos: 0, to_pos: 1, from_name: 'Campus', to_name: 'Port', customer_name: 'Lina', customer_phone: null,
+          requested_at: '2026-12-01T08:00:00Z', free_on_span: 1, fits: false, can_board: true, live_tickets: 0 }] }],
+    });
+    expect(b.canSeePhone).toBe(false);
+    expect(b.day?.requestTtlMinutes).toBe(15);
+    expect(b.runs[0]!.hops[0]).toMatchObject({ free: 2, taken: 1 });
+    expect(b.runs[0]!.bookings[0]).toMatchObject({ customerPhone: null, fits: false, canBoard: true, freeOnSpan: 1, liveTickets: 0, decidedByName: null });
+    expect(toRequestsBoard({ service_date: '2026-12-01', day: null, runs: [], pending: 0 })).toMatchObject({ day: null, runs: [], pending: 0 });
+  });
+  it('maps a decision and both walk-in answers', () => {
+    expect(toDecisionResult({ outcome: 'already_processed', booking_id: ID, status: 'confirmed', replayed: false, decided_by_name: 'Mona', decided_at: '2026-12-01T08:01:00Z' }))
+      .toMatchObject({ outcome: 'already_processed', decidedByName: 'Mona', replayed: false });
+    expect(toWalkInResult({ outcome: 'confirmed', booking_id: ID, seats: 2, to_name: 'Port', replayed: false })).toMatchObject({ outcome: 'confirmed', seats: 2, toName: 'Port', freeSeats: null });
+    expect(toWalkInResult({ outcome: 'no_capacity', free_seats: 1, seats: 2, replayed: false })).toMatchObject({ outcome: 'no_capacity', freeSeats: 1, bookingId: null });
   });
 });

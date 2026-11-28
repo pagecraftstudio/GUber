@@ -4,8 +4,8 @@ import { requirePermission } from '@/lib/service/authorize';
 import type { TenantServiceContext } from '@/lib/service/context';
 import { idSchema } from '@/lib/validation/common';
 import { shuttleRepository, type ShuttleRepository } from './repository';
-import { arriveSchema, cancelDaySchema, faresSaveSchema, outOfServiceSchema, overviewQuerySchema, serviceActiveSchema, serviceSaveSchema, sessionActionSchema, startDaySchema } from './schema';
-import type { ActionResult, ShuttleFare, ShuttleOverview, ShuttleService, StartDayResult, VehicleDetail } from './types';
+import { arriveSchema, cancelBookingSchema, cancelDaySchema, decideSchema, walkInSchema, faresSaveSchema, outOfServiceSchema, overviewQuerySchema, serviceActiveSchema, serviceSaveSchema, sessionActionSchema, startDaySchema } from './schema';
+import type { ActionResult, BoardBooking, DecisionResult, RequestsBoard, WalkInResult, ShuttleFare, ShuttleOverview, ShuttleService, StartDayResult, VehicleDetail } from './types';
 
 /** Order inside every method: authorize -> validate -> repository. Reads need shuttle.read, every change needs shuttle.config. */
 export function makeShuttleService(repo: ShuttleRepository) {
@@ -83,6 +83,27 @@ export function makeShuttleService(repo: ShuttleRepository) {
     async endSession(ctx: TenantServiceContext, input: unknown): Promise<ActionResult> {
       requirePermission(ctx, PERMISSIONS.shuttleOperate);
       return repo.endSession(ctx, parseInput(sessionActionSchema, input));
+    },
+    // S4d. Reading the board needs shuttle.read; deciding and cancelling needs shuttle.confirm; a walk-in is the bus operation (shuttle.operate).
+    async requestsBoard(ctx: TenantServiceContext, input: unknown): Promise<RequestsBoard> {
+      requirePermission(ctx, PERMISSIONS.shuttleRead);
+      return repo.requestsBoard(ctx, parseInput(overviewQuerySchema, input));
+    },
+    async runBookings(ctx: TenantServiceContext, rawRunId: unknown): Promise<BoardBooking[]> {
+      requirePermission(ctx, PERMISSIONS.shuttleRead);
+      return repo.runBookings(ctx, parseInput(idSchema, rawRunId));
+    },
+    async decide(ctx: TenantServiceContext, input: unknown): Promise<DecisionResult> {
+      requirePermission(ctx, PERMISSIONS.shuttleConfirm);
+      return repo.decide(ctx, parseInput(decideSchema, input));
+    },
+    async cancelBooking(ctx: TenantServiceContext, input: unknown): Promise<DecisionResult> {
+      requirePermission(ctx, PERMISSIONS.shuttleConfirm);
+      return repo.cancelBooking(ctx, parseInput(cancelBookingSchema, input));
+    },
+    async addWalkIn(ctx: TenantServiceContext, input: unknown): Promise<WalkInResult> {
+      requirePermission(ctx, PERMISSIONS.shuttleOperate);
+      return repo.addWalkIn(ctx, parseInput(walkInSchema, input));
     },
   };
 }

@@ -10,9 +10,12 @@ import { PageHeaderMasar } from '@/features/dashboard/masar/PageHeaderMasar';
 import { useActionForm } from '@/features/dashboard/useActionForm';
 import { shuttleSessionActionFormAction } from './actions';
 import type { SessionActionName } from './schema';
+import { BookingTable, RequestRows } from './BookingRows';
+import { WalkInForm } from './BoardForms';
+import { SB } from './textBoard';
 import { SD } from './textDay';
 import { SV } from './textVehicle';
-import type { SessionState, VehicleDetail } from './types';
+import type { BoardBooking, SessionState, VehicleDetail } from './types';
 
 const when = (iso: string | null, lang: string) => (iso ? <time dateTime={iso} suppressHydrationWarning dir="ltr">{new Date(iso).toLocaleTimeString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}</time> : null);
 
@@ -78,9 +81,12 @@ function Actions({ d }: { d: VehicleDetail }) {
   );
 }
 
-export function ShuttleVehicleView({ d, canOperate }: { d: VehicleDetail; canOperate: boolean }) {
+export function ShuttleVehicleView({ d, bookings, canOperate, canConfirm, showPhone }: { d: VehicleDetail; bookings: BoardBooking[]; canOperate: boolean; canConfirm: boolean; showPhone: boolean }) {
   const lang = useDashLang();
   const t = SV[lang];
+  const b = SB[lang];
+  const waiting = bookings.filter((x) => x.status === 'requested');
+  const onRun = bookings.filter((x) => x.status !== 'requested');
   const sd = SD[lang];
   const open = d.session.dayStatus === 'open';
   return (
@@ -110,6 +116,25 @@ export function ShuttleVehicleView({ d, canOperate }: { d: VehicleDetail; canOpe
       </section>
 
       {canOperate && open && <section className="rounded-2xl border border-line-default bg-surface-card p-5"><Actions d={d} /></section>}
+
+      {canOperate && open && (
+        <section className="rounded-2xl border border-line-default bg-surface-card p-5">
+          <WalkInForm sessionId={d.session.id} stations={d.stations} currentPos={d.session.stationPos} open={d.session.state === 'loading' && d.visit?.loadingClosedAt == null} />
+        </section>
+      )}
+
+      <section aria-labelledby="pax-t" className="space-y-3 rounded-2xl border border-line-default bg-surface-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="pax-t" className="font-bold">{b.passengers}</h2>
+          <Link href="/dashboard/shuttle/requests" className={buttonClass('secondary', 'md', false)}>{b.requestsLink}</Link>
+        </div>
+        {bookings.length === 0 ? <p className="text-sm text-ink-secondary">{b.noPassengers}</p> : (
+          <>
+            {waiting.length > 0 && <RequestRows items={waiting} canConfirm={canConfirm && open} showPhone={showPhone} />}
+            {onRun.length > 0 && <BookingTable items={onRun} canConfirm={canConfirm && open} showPhone={showPhone} allowCancel />}
+          </>
+        )}
+      </section>
 
       <section aria-labelledby="legs-t" className="space-y-3 rounded-2xl border border-line-default bg-surface-card p-5">
         <h2 id="legs-t" className="font-bold">{t.legs}</h2>
