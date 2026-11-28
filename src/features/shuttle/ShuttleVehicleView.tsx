@@ -119,7 +119,7 @@ export function ShuttleVehicleView({ d, bookings, canOperate, canConfirm, showPh
 
       {canOperate && open && (
         <section className="rounded-2xl border border-line-default bg-surface-card p-5">
-          <WalkInForm sessionId={d.session.id} stations={d.stations} currentPos={d.session.stationPos} open={d.session.state === 'loading' && d.visit?.loadingClosedAt == null} />
+          {d.session.walkInAllowed ? <WalkInForm sessionId={d.session.id} stations={d.stations} currentPos={d.session.stationPos} open={d.session.state === 'loading' && d.visit?.loadingClosedAt == null} /> : <p className="text-sm text-ink-secondary">{b.walkInOff}</p>}
         </section>
       )}
 
