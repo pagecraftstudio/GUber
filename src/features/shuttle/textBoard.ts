@@ -13,7 +13,7 @@ export type BoardText = {
   statusLabel: Record<BookingStatus, string>; decidedBy: (name: string, time: string) => string; cancelledBy: (name: string, time: string) => string;
   answerTitle: string; outcome: Record<string, Say>;
   updated: string; autoRefresh: string; refreshNow: string; offline: string;
-  walkIn: string; walkInHint: string; destination: string; walkInSeats: string; walkInAdd: string; walkInClosed: string; passengers: string; noPassengers: string;
+  walkIn: string; walkInOff: string; walkInHint: string; destination: string; walkInSeats: string; walkInAdd: string; walkInClosed: string; passengers: string; noPassengers: string;
 };
 
 const statusEn: Record<BookingStatus, string> = {
@@ -50,7 +50,7 @@ export const SB: Record<Lang, BoardText> = {
       walk_in_no_capacity: (o) => `Not enough seats${o.to ? ` to ${o.to}` : ''}: only ${o.free ?? 0} free.`,
     },
     updated: 'Updated', autoRefresh: 'This screen refreshes by itself every 10 seconds.', refreshNow: 'Refresh now', offline: 'You are offline. What you see may be old.',
-    walkIn: 'Add a walk-in', walkInHint: 'For someone standing at this station right now. They get a confirmed seat straight away.', destination: 'Going to', walkInSeats: 'Seats', walkInAdd: 'Add walk-in',
+    walkIn: 'Add a walk-in', walkInOff: 'Walk-ins are switched off for this service.', walkInHint: 'For someone standing at this station right now. They get a confirmed seat straight away.', destination: 'Going to', walkInSeats: 'Seats', walkInAdd: 'Add walk-in',
     walkInClosed: 'Walk-ins can be added only while the bus is loading and loading is open.', passengers: 'Passengers on this run', noPassengers: 'No bookings on this run yet.',
   },
   ar: {
@@ -79,7 +79,7 @@ export const SB: Record<Lang, BoardText> = {
       walk_in_no_capacity: (o) => `لا توجد مقاعد كافية${o.to ? ` إلى ${o.to}` : ''}: الشاغر ${o.free ?? 0} فقط.`,
     },
     updated: 'آخر تحديث', autoRefresh: 'تتحدث هذه الشاشة تلقائياً كل 10 ثوانٍ.', refreshNow: 'تحديث الآن', offline: 'أنت غير متصل. قد تكون البيانات قديمة.',
-    walkIn: 'إضافة راكب بدون حجز', walkInHint: 'لشخص واقف في هذه المحطة الآن. يحصل على مقعد مؤكد فوراً.', destination: 'متجه إلى', walkInSeats: 'المقاعد', walkInAdd: 'إضافة الراكب',
+    walkIn: 'إضافة راكب بدون حجز', walkInOff: 'الركاب بدون حجز غير مسموح بهم في هذه الخدمة.', walkInHint: 'لشخص واقف في هذه المحطة الآن. يحصل على مقعد مؤكد فوراً.', destination: 'متجه إلى', walkInSeats: 'المقاعد', walkInAdd: 'إضافة الراكب',
     walkInClosed: 'يمكن إضافة ركاب بدون حجز فقط أثناء تحميل الحافلة وطالما التحميل مفتوح.', passengers: 'ركاب هذه الدورة', noPassengers: 'لا حجوزات في هذه الدورة بعد.',
   },
 };

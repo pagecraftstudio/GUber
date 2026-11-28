@@ -62,7 +62,7 @@ export const toStartResult = (raw: unknown): StartDayResult => {
 export type VehicleLeg = { seq: number; status: 'in_transit' | 'arrived' | 'interrupted'; departedAt: string; arrivedAt: string | null; runNo: number; direction: ShuttleDirection; fromName: string; toName: string };
 export type VehicleEvent = { kind: string; at: string; actorRole: string; reason: string | null };
 export type VehicleDetail = {
-  session: { id: string; state: SessionState; stationPos: number; stationName: string; capacity: number; outOfServiceFrom: 'ready' | 'arrived' | null; dayId: string; dayStatus: DayStatus; serviceDate: string; busId: string; plate: string; driverId: string; driverName: string };
+  session: { id: string; state: SessionState; stationPos: number; stationName: string; capacity: number; outOfServiceFrom: 'ready' | 'arrived' | null; dayId: string; dayStatus: DayStatus; serviceDate: string; busId: string; plate: string; driverId: string; driverName: string; walkInAllowed: boolean };
   run: { id: string; runNo: number; direction: ShuttleDirection; status: 'planned' | 'active' | 'finished' | 'aborted' };
   stations: string[];
   visit: { id: string; stationPos: number; arrivedAt: string; loadingStartedAt: string | null; loadingClosedAt: string | null; lateRecorded: boolean } | null;
@@ -80,7 +80,7 @@ export const toVehicleDetail = (raw: unknown): VehicleDetail => {
     session: {
       id: String(s.id), state: s.state as SessionState, stationPos: Number(s.station_pos), stationName: String(s.station_name ?? ''), capacity: Number(s.capacity),
       outOfServiceFrom: (s.out_of_service_from as 'ready' | 'arrived' | null) ?? null, dayId: String(s.day_id), dayStatus: s.day_status as DayStatus, serviceDate: String(s.service_date),
-      busId: String(s.bus_id), plate: String(s.plate), driverId: String(s.driver_id), driverName: String(s.driver_name),
+      busId: String(s.bus_id), plate: String(s.plate), driverId: String(s.driver_id), driverName: String(s.driver_name), walkInAllowed: s.walk_in_allowed === true,
     },
     run: { id: String(run.id), runNo: Number(run.run_no), direction: run.direction as ShuttleDirection, status: run.status as VehicleDetail['run']['status'] },
     stations: ((r.stations as unknown[]) ?? []).map(String),
@@ -111,7 +111,7 @@ export type BoardRun = {
   pending: number; hops: BoardHop[]; bookings: BoardBooking[];
 };
 export type RequestsBoard = {
-  serviceDate: string; day: { id: string; status: DayStatus; serviceName: string; requestTtlMinutes: number } | null; runs: BoardRun[]; pending: number; canSeePhone: boolean;
+  serviceDate: string; day: { id: string; status: DayStatus; serviceName: string; requestTtlMinutes: number; allowWalkIn: boolean } | null; runs: BoardRun[]; pending: number; canSeePhone: boolean;
 };
 const str = (v: unknown): string | null => (typeof v === 'string' ? v : null);
 export const toBoardBooking = (raw: unknown): BoardBooking => {
@@ -130,7 +130,7 @@ export const toRequestsBoard = (raw: unknown): RequestsBoard => {
   const d = r.day as Json | null;
   return {
     serviceDate: String(r.service_date ?? ''),
-    day: d ? { id: String(d.id), status: d.status as DayStatus, serviceName: String(d.service_name ?? ''), requestTtlMinutes: Number(d.request_ttl_minutes ?? 20) } : null,
+    day: d ? { id: String(d.id), status: d.status as DayStatus, serviceName: String(d.service_name ?? ''), requestTtlMinutes: Number(d.request_ttl_minutes ?? 20), allowWalkIn: d.allow_walk_in === true } : null,
     runs: ((r.runs as Json[]) ?? []).map((x) => ({
       runId: String(x.run_id), runNo: Number(x.run_no), direction: x.direction as ShuttleDirection, runStatus: x.run_status as BoardRun['runStatus'], sessionId: String(x.session_id),
       busState: x.bus_state as SessionState, plate: String(x.plate), driverName: String(x.driver_name), capacity: Number(x.capacity), currentPos: Number(x.current_pos),

@@ -387,7 +387,7 @@ describe('S4d: service authorization (permission first, then validation, then th
 describe('S4d: database answers', () => {
   it('maps the board, keeping a hidden phone null and an empty day empty', () => {
     const b = toRequestsBoard({
-      service_date: '2026-12-01', pending: 1, can_see_phone: false, day: { id: ID, status: 'open', service_name: 'Campus', request_ttl_minutes: 15 },
+      service_date: '2026-12-01', pending: 1, can_see_phone: false, day: { id: ID, status: 'open', service_name: 'Campus', request_ttl_minutes: 15, allow_walk_in: false },
       runs: [{ run_id: ID, run_no: 1, direction: 'forward', run_status: 'active', session_id: S1, bus_state: 'loading', plate: 'A-1', driver_name: 'Sam', capacity: 3, current_pos: 0, current_name: 'Campus',
         accepting: true, reason: null, first_pos: 0, pending: 1, hops: [{ pos: 0, from_name: 'Campus', to_name: 'Port', free: 2, taken: 1 }],
         bookings: [{ id: S2, status: 'requested', source: 'request', seats: 2, from_pos: 0, to_pos: 1, from_name: 'Campus', to_name: 'Port', customer_name: 'Lina', customer_phone: null,
@@ -395,6 +395,9 @@ describe('S4d: database answers', () => {
     });
     expect(b.canSeePhone).toBe(false);
     expect(b.day?.requestTtlMinutes).toBe(15);
+    expect(b.day?.allowWalkIn).toBe(false);
+    expect(toVehicleDetail({ session: { id: ID, walk_in_allowed: true }, run: {} }).session.walkInAllowed).toBe(true);
+    expect(toVehicleDetail({ session: { id: ID }, run: {} }).session.walkInAllowed).toBe(false);
     expect(b.runs[0]!.hops[0]).toMatchObject({ free: 2, taken: 1 });
     expect(b.runs[0]!.bookings[0]).toMatchObject({ customerPhone: null, fits: false, canBoard: true, freeOnSpan: 1, liveTickets: 0, decidedByName: null });
     expect(toRequestsBoard({ service_date: '2026-12-01', day: null, runs: [], pending: 0 })).toMatchObject({ day: null, runs: [], pending: 0 });
