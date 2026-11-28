@@ -71,3 +71,11 @@ export const outOfServiceSchema = z.strictObject({ ...actionBase, reason: text(3
 export type OutOfServiceInput = z.output<typeof outOfServiceSchema>;
 export const SESSION_ACTIONS = ['open_loading', 'close_loading', 'depart', 'arrive', 'out_of_service', 'return_to_service', 'end_session'] as const;
 export type SessionActionName = (typeof SESSION_ACTIONS)[number];
+
+// ---- S4d: staff decisions and walk-ins (migrations 0077, 0079). The booking / session decides the company inside the database.
+export const decideSchema = z.strictObject({ bookingId: idSchema, decision: z.enum(['confirm', 'reject']), key: text(1, 100), reason: text(3, 300).optional() });
+export type DecideInput = z.output<typeof decideSchema>;
+export const cancelBookingSchema = z.strictObject({ bookingId: idSchema, key: text(1, 100), reason: text(3, 300) });
+export type CancelBookingInput = z.output<typeof cancelBookingSchema>;
+export const walkInSchema = z.strictObject({ sessionId: idSchema, toPos: z.number().int().min(1).max(199), seats: z.number().int().min(1).max(20), key: text(1, 100) });
+export type WalkInInput = z.output<typeof walkInSchema>;

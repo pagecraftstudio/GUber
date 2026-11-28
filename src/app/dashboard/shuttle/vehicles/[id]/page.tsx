@@ -15,7 +15,9 @@ export default async function ShuttleVehiclePage({ params }: { params: Promise<{
   if (!idSchema.safeParse(id).success) notFound();
   try {
     const detail = await shuttleService.vehicleDetail(ctx, id);
-    return <ShuttleVehicleView d={detail} canOperate={auth.membership.permissions.includes(PERMISSIONS.shuttleOperate)} />;
+    const has = (k: string) => auth.membership.permissions.includes(k);
+    const bookings = await shuttleService.runBookings(ctx, detail.run.id);
+    return <ShuttleVehicleView d={detail} bookings={bookings} canOperate={has(PERMISSIONS.shuttleOperate)} canConfirm={has(PERMISSIONS.shuttleConfirm)} showPhone={has(PERMISSIONS.customersRead)} />;
   } catch (e) {
     if (e instanceof AppError && e.code === 'not_found') notFound(); // missing or another company's: the same answer
     throw e;

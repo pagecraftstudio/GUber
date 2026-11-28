@@ -2,10 +2,13 @@ import { toClientError, type FieldErrors } from '@/lib/errors';
 import type { PlanUsage } from '@/features/subscriptions/usage';
 import type { GenerateResult } from '@/features/trip-templates/types';
 
+/** A business answer that is not an error (for example "not enough seats"): a stable code plus the few values the screen needs to word it. Serialisable. */
+export type ActionOutcome = { code: string; by?: string; at?: string; to?: string; seats?: number; free?: number };
+
 /** What a dashboard server action hands back to its form (instead of throwing into an error page). Serialisable. */
 export type FormState =
   | { status: 'idle' }
-  | { status: 'success'; message: 'saved' | 'created' | 'advanced' | 'cancelled' | 'deleted' | 'generated'; nonce: number; invite?: { url: string; expiresAt: string }; generated?: GenerateResult }
+  | { status: 'success'; message: 'saved' | 'created' | 'advanced' | 'cancelled' | 'deleted' | 'generated'; nonce: number; invite?: { url: string; expiresAt: string }; generated?: GenerateResult; outcome?: ActionOutcome }
   | { status: 'error'; code: string; detail?: string; fields?: FieldErrors; usage?: PlanUsage | null; nonce: number };
 
 export const IDLE: FormState = { status: 'idle' };
@@ -17,3 +20,6 @@ export function errorState(e: unknown, usage?: PlanUsage | null): FormState {
   return { status: 'error', code: c.code, ...(c.detail ? { detail: c.detail } : {}), ...(c.fields ? { fields: c.fields } : {}), ...(usage !== undefined ? { usage } : {}), nonce: Date.now() };
 }
 export const successState = (message: Extract<FormState, { status: 'success' }>['message'], invite?: { url: string; expiresAt: string }, generated?: GenerateResult): FormState => ({ status: 'success', message, nonce: Date.now(), ...(invite ? { invite } : {}), ...(generated ? { generated } : {}) });
+
+/** The database answered normally but the answer is a business outcome the screen words itself (not just "saved"). */
+export const outcomeState = (outcome: ActionOutcome): FormState => ({ status: 'success', message: 'saved', nonce: Date.now(), outcome });
