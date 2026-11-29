@@ -78,4 +78,23 @@ describe('mapDbError: rate limiter (0020, SQLSTATE PT429)', () => {
     expect(e.code).toBe('rate_limited');
     expect(e.detail).toBeUndefined();
   });
+
+  describe('shuttle intake refusals (0078 / 0079 / 0081)', () => {
+    const db = (code: string, message: string) => mapDbError({ code, message });
+    it.each([
+      ['23514', 'invalid_seats', 'validation', 'shuttle_invalid_seats'], ['23514', 'invalid_stations', 'validation', 'shuttle_invalid_stations'],
+      ['23514', 'station_passed', 'business_rule', 'shuttle_station_passed'], ['23514', 'too_many_open_requests', 'business_rule', 'shuttle_too_many_open'],
+      ['23514', 'full', 'business_rule', 'shuttle_full'], ['23514', 'not_accepting:run_closed', 'business_rule', 'shuttle_not_accepting_run_closed'],
+      ['23514', 'not_accepting:no_stops_ahead', 'business_rule', 'shuttle_not_accepting_no_stops_ahead'], ['22023', 'invalid phone', 'validation', 'invalid_phone'],
+      ['23514', 'tickets are not available for this booking', 'business_rule', 'shuttle_tickets_unavailable'],
+      ['23514', 'walk-ins are not allowed for this service', 'business_rule', 'shuttle_walkin_off'],
+    ])('%s %s -> %s / %s', (code, message, kind, detail) => {
+      const e = db(code, message);
+      expect(e.code).toBe(kind);
+      expect(e.detail).toBe(detail);
+    });
+    it('a message that merely contains "full" stays a generic check failure', () => {
+      expect(db('23514', 'plan is fully booked').detail).toBe('check_failed');
+    });
+  });
 });

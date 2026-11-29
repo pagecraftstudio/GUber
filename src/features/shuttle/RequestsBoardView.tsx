@@ -40,6 +40,21 @@ function useAutoRefresh() {
   return { online, at, refreshNow: () => { router.refresh(); setAt(new Date().toISOString()); } };
 }
 
+/** The shuttle has no public listing: this is the address customers use. It is built in the browser so it follows the domain the staff member is on. */
+function CustomerLink({ serviceId }: { serviceId: string }) {
+  const t = SB[useDashLang()];
+  const [origin, setOrigin] = useState('');
+  useEffect(() => setOrigin(window.location.origin), []);
+  const url = `${origin}/my-bookings/shuttle/${serviceId}`;
+  return (
+    <div className="space-y-1">
+      <label htmlFor="customer-link" className="text-sm font-medium">{t.customerLink}</label>
+      <input id="customer-link" readOnly dir="ltr" value={url} onFocus={(e) => e.currentTarget.select()} className="w-full rounded-xl border border-line-default bg-surface-card px-3 py-2 text-sm" />
+      <p className="text-[13px] text-ink-muted">{t.customerLinkHint}</p>
+    </div>
+  );
+}
+
 function Hops({ run }: { run: BoardRun }) {
   const t = SB[useDashLang()];
   return (
@@ -111,6 +126,7 @@ export function RequestsBoardView(p: RequestsBoardProps) {
             className={buttonClass(s.id === p.serviceId ? 'primary' : 'secondary', 'md', false)}>{s.name}</Link>
         ))}
       </div>
+      {p.serviceId && <CustomerLink serviceId={p.serviceId} />}
       {!online && <InlineAlert tone="warning">{t.offline}</InlineAlert>}
       {p.services.length === 0 ? <p className="text-sm text-ink-secondary">{t.noService}</p>
         : !board?.day ? <p className="text-sm text-ink-secondary">{t.noDay}</p> : (

@@ -116,6 +116,15 @@ const RULES: Rule[] = [
   { match: /invalid arrival time/, code: 'validation', detail: 'shuttle_invalid_arrival', fields: { occurredAt: 'shuttle_invalid_arrival' } },
   { match: /idempotency key already used by another action/, code: 'validation', detail: 'shuttle_key_reused' },
   { match: /nothing ahead of the last station/, code: 'business_rule', detail: 'shuttle_end_of_run' },
+  // continuous shuttle intake (0078) and tickets / walk-ins (0079, 0081): the customer-facing refusals are stable codes at the start of the message
+  { match: /^invalid_seats/, code: 'validation', detail: 'shuttle_invalid_seats', fields: { seats: 'shuttle_invalid_seats' } },
+  { match: /^invalid_stations/, code: 'validation', detail: 'shuttle_invalid_stations' },
+  { match: /^station_passed/, code: 'business_rule', detail: 'shuttle_station_passed' },
+  { match: /^too_many_open_requests/, code: 'business_rule', detail: 'shuttle_too_many_open' },
+  { match: /^full(\s|$)/, code: 'business_rule', detail: 'shuttle_full' },
+  { match: /^invalid phone\s*$/, code: 'validation', detail: 'invalid_phone', fields: { phone: 'invalid_phone' } },
+  { match: /tickets are not available for this booking/, code: 'business_rule', detail: 'shuttle_tickets_unavailable' },
+  { match: /walk-ins are not allowed for this service/, code: 'business_rule', detail: 'shuttle_walkin_off' },
   // booking RPCs (0010)
   { match: /invalid phone number/, code: 'validation', detail: 'invalid_phone', fields: { phone: 'invalid_phone' } },
   { match: /idempotency key reused/, code: 'conflict', detail: 'idempotency_conflict' },
@@ -144,6 +153,8 @@ export function mapDbError(error: DbErrorLike): AppError {
   const text = `${error.message ?? ''} ${error.details ?? ''}`;
   const stopsIssue = /route stops invalid: (\w+)/.exec(text)?.[1]; // save_route_stops (0024): the code after the colon is stable
   if (stopsIssue) return new AppError('validation', { detail: stopsIssue, cause: error });
+  const notAccepting = /^not_accepting:(\w+)/.exec(text)?.[1]; // request_booking (0078): why the run does not take requests (day_closed, run_closed, out_of_service, no_stops_ahead)
+  if (notAccepting) return new AppError('business_rule', { detail: `shuttle_not_accepting_${notAccepting}`, cause: error });
   const ruled = RULES.find((r) => r.match.test(text));
   const withRule = (r: Rule) =>
     new AppError(r.code, { detail: r.detail, ...(r.fields ? { fields: r.fields } : {}), cause: error });
