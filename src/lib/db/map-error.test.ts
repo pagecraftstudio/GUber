@@ -88,6 +88,10 @@ describe('mapDbError: rate limiter (0020, SQLSTATE PT429)', () => {
       ['23514', 'not_accepting:no_stops_ahead', 'business_rule', 'shuttle_not_accepting_no_stops_ahead'], ['22023', 'invalid phone', 'validation', 'invalid_phone'],
       ['23514', 'tickets are not available for this booking', 'business_rule', 'shuttle_tickets_unavailable'],
       ['23514', 'walk-ins are not allowed for this service', 'business_rule', 'shuttle_walkin_off'],
+      ['23514', 'not_arrived', 'business_rule', 'shuttle_not_arrived'], ['23514', 'not_due_here', 'business_rule', 'shuttle_not_due_here'],
+      ['23514', 'invalid_boarding', 'validation', 'shuttle_invalid_boarding'], ['23514', 'passengers_aboard', 'business_rule', 'shuttle_passengers_aboard'],
+      ['23514', 'not_aboard', 'business_rule', 'shuttle_not_aboard'],
+      ['23514', 'a shuttle subscription is not valid on scheduled trips', 'business_rule', 'shuttle_plan_not_for_trips'],
     ])('%s %s -> %s / %s', (code, message, kind, detail) => {
       const e = db(code, message);
       expect(e.code).toBe(kind);

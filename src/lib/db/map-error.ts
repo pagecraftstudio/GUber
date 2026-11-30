@@ -125,6 +125,13 @@ const RULES: Rule[] = [
   { match: /^invalid phone\s*$/, code: 'validation', detail: 'invalid_phone', fields: { phone: 'invalid_phone' } },
   { match: /tickets are not available for this booking/, code: 'business_rule', detail: 'shuttle_tickets_unavailable' },
   { match: /walk-ins are not allowed for this service/, code: 'business_rule', detail: 'shuttle_walkin_off' },
+  // continuous shuttle boarding / alighting / void (0082-0084)
+  { match: /^not_arrived/, code: 'business_rule', detail: 'shuttle_not_arrived' },
+  { match: /^not_due_here/, code: 'business_rule', detail: 'shuttle_not_due_here' },
+  { match: /^invalid_boarding/, code: 'validation', detail: 'shuttle_invalid_boarding' },
+  { match: /^passengers_aboard/, code: 'business_rule', detail: 'shuttle_passengers_aboard' },
+  { match: /^not_aboard/, code: 'business_rule', detail: 'shuttle_not_aboard' },
+  { match: /a shuttle subscription is not valid on scheduled trips/, code: 'business_rule', detail: 'shuttle_plan_not_for_trips' },
   // booking RPCs (0010)
   { match: /invalid phone number/, code: 'validation', detail: 'invalid_phone', fields: { phone: 'invalid_phone' } },
   { match: /idempotency key reused/, code: 'conflict', detail: 'idempotency_conflict' },
