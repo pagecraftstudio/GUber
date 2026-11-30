@@ -33,7 +33,7 @@ MB=$(ent max_buses); MD=$(ent max_drivers)
 sql <<SQL >/dev/null
 update plan_entitlements set int_value = 200 where key in ('max_buses','max_drivers') and plan_id=(select id from plans where code='professional');
 update plan_entitlements set bool_value = true where key='feature_shuttle_ops' and plan_id=(select id from plans where code='professional');
-update plan_entitlements set int_value = 60 where key='max_shuttle_vehicles' and plan_id=(select id from plans where code='professional');
+update plan_entitlements set int_value = 600 where key='max_shuttle_vehicles' and plan_id=(select id from plans where code='professional');
 insert into auth.users (id, email) select ('00000000-0000-4000-8000-' || lpad((8800 + n)::text, 12, '0'))::uuid, 'r87-' || n || '@test.dev' from generate_series(1, 14) n on conflict do nothing;
 insert into routes (id, company_id, name, origin_name, destination_name) values ('$(u 8701)','$A','R87 route','a','b');
 insert into route_stops (id, company_id, route_id, name, stop_order, stop_type)

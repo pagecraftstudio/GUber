@@ -31,7 +31,7 @@ F=$(sql -c "select coalesce(bool_value::text,'null') from plan_entitlements wher
 M=$(sql -c "select coalesce(int_value::text,'null') from plan_entitlements where key='max_shuttle_vehicles' and plan_id=(select id from plans where code='professional')")
 sql <<SQL >/dev/null
 update plan_entitlements set bool_value = true where key='feature_shuttle_ops' and plan_id=(select id from plans where code='professional');
-update plan_entitlements set int_value = 40 where key='max_shuttle_vehicles' and plan_id=(select id from plans where code='professional');
+update plan_entitlements set int_value = 400 where key='max_shuttle_vehicles' and plan_id=(select id from plans where code='professional');
 insert into routes (id, company_id, name, origin_name, destination_name) values ('$(u 7701)','$A','R77 route','a','b'), ('$(u 7702)','$A','R77 route 2','a','c');
 insert into route_stops (id, company_id, route_id, name, stop_order, stop_type)
   select ('00000000-0000-4000-8000-' || lpad((7710 + r * 10 + s)::text, 12, '0'))::uuid, '$A', ('00000000-0000-4000-8000-' || lpad((7700 + r)::text, 12, '0'))::uuid, 'R77 stop ' || r || '-' || s, s, 'both'
