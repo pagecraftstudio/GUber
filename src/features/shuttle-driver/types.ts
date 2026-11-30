@@ -26,7 +26,7 @@ export type ManifestBoardingHere = { bookingId: string; name: string; seats: num
 export type Manifest = {
   session: { id: string; state: SessionState; pos: number | null; capacity: number; runId: string | null; direction: string | null; stationName: string | null; isLastStation: boolean };
   aboard: ManifestAboard[]; aboardCount: number; boardingHere: ManifestBoardingHere[];
-  alightingByStation: { pos: number; name: string; seats: number }[]; freeAhead: { fromPos: number; free: number }[];
+  alightingByStation: { pos: number; name: string; seats: number }[]; freeAhead: { fromPos: number; toPos: number; toName: string; free: number }[];
 };
 export const toManifest = (raw: unknown): Manifest => {
   const r = obj(raw); const s = obj(r.session);
@@ -39,7 +39,7 @@ export const toManifest = (raw: unknown): Manifest => {
     aboard, aboardCount: typeof r.aboard_count === 'number' ? r.aboard_count : aboard.length,
     boardingHere: arr(r.boarding_here).map((b) => ({ bookingId: str(b.booking_id), name: str(b.name), seats: num(b.seats), boardedSeats: num(b.boarded_seats), toPos: num(b.to_pos), toName: str(b.to_name) })),
     alightingByStation: arr(r.alighting_by_station).map((a) => ({ pos: num(a.pos), name: str(a.name), seats: num(a.seats) })),
-    freeAhead: arr(r.free_ahead).map((f) => ({ fromPos: num(f.from_pos), free: num(f.free) })),
+    freeAhead: arr(r.free_ahead).map((f) => ({ fromPos: num(f.from_pos), toPos: num(f.to_pos), toName: str(f.to_name), free: num(f.free) })),
   };
 };
 

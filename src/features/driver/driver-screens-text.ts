@@ -8,7 +8,7 @@ import type { ScreenErrorCode } from './driverScreensApi';
  * Seat plurals reuse DRIVER_TEXT.seats. Arabic wording is UNREVIEWED by a native reviewer (D10/O1): flag before launch.
  */
 export interface DriverScreensText {
-  nav: { label: string; today: string; boarding: string; inbox: string; profile: string };
+  nav: { label: string; today: string; boarding: string; shuttle: string; inbox: string; profile: string };
   today: {
     title: string; earlier: string; earlierHint: string; todayHeading: string; upcoming: string;
     emptyTitle: string; emptyBody: string; loadErrorTitle: string; retry: string; loading: string; refresh: string; offlineTitle: string; offlineBody: string;
@@ -54,7 +54,7 @@ const stamp = (iso: string, lang: Lang): string => `${formatDate(iso, lang, { st
 
 export const DRIVER_SCREENS_TEXT: Record<Lang, DriverScreensText> = {
   en: {
-    nav: { label: 'Driver sections', today: 'Today', boarding: 'Boarding', inbox: 'Inbox', profile: 'Profile' },
+    nav: { label: 'Driver sections', today: 'Today', boarding: 'Boarding', shuttle: 'Shuttle', inbox: 'Inbox', profile: 'Profile' },
     today: {
       title: 'Today', earlier: 'Still open', earlierHint: 'These trips are not finished. Open one to end it.', todayHeading: 'Today', upcoming: 'Upcoming',
       emptyTitle: 'No trips are assigned to you right now', emptyBody: 'When your company assigns you a trip it shows up here.',
@@ -106,7 +106,7 @@ export const DRIVER_SCREENS_TEXT: Record<Lang, DriverScreensText> = {
     },
   },
   ar: {
-    nav: { label: 'أقسام السائق', today: 'اليوم', boarding: 'الصعود', inbox: 'الوارد', profile: 'ملفي' },
+    nav: { label: 'أقسام السائق', today: 'اليوم', boarding: 'الصعود', shuttle: 'الشاتل', inbox: 'الوارد', profile: 'ملفي' },
     today: {
       title: 'اليوم', earlier: 'رحلات لم تنتهِ', earlierHint: 'هذه الرحلات لم تُنهَ بعد. افتح الرحلة لإنهائها.', todayHeading: 'اليوم', upcoming: 'القادمة',
       emptyTitle: 'لا توجد رحلات مسندة إليك الآن', emptyBody: 'عندما تسند إليك الشركة رحلة ستظهر هنا.',
