@@ -162,7 +162,12 @@ select t.eq('s5a: a valid ticket scanned in transit is not_loading', t.j77(t.sca
 select t.eq('s5a: same depart key replays, no second leg', t.j77(t.x77(t.u(4), 'shuttle_depart', t.sess77(7941)::text, 'loading', 'k77-dep1'), 'replayed') || '|' || t.cnt77($$select count(*) from shuttle_legs where session_id = t.sess77(7941)$$)::text, 'true|1');
 
 -- at B: r3 boards, then the second head count
-select t.eq('s5a: bus 1 arrives at B and opens loading', t.j77(t.x77(t.u(4), 'shuttle_arrive', t.sess77(7941)::text, 'in_transit', 'k77-arr1'), 'state') || '|' || t.j77(t.x77(t.u(4), 'shuttle_open_loading', t.sess77(7941)::text, 'arrived', 'k77-open2'), 'state'), 'arrived|loading');
+select t.eq('s5a: bus 1 arrives at B', t.j77(t.x77(t.u(4), 'shuttle_arrive', t.sess77(7941)::text, 'in_transit', 'k77-arr1'), 'state'), 'arrived');
+-- S5b (0083): a seat due at B must get off before loading can open again
+select t.as_user(t.u(4));
+select t.eq('s5b: r2 (due at B) alights before loading opens', ((public.shuttle_alight(t.sess77(7941), null, 'k77-al-b') ->> 'alighted')::int >= 1)::text, 'true');
+select t.as_admin();
+select t.eq('s5a: bus 1 opens loading at B', t.j77(t.x77(t.u(4), 'shuttle_open_loading', t.sess77(7941)::text, 'arrived', 'k77-open2'), 'state'), 'loading');
 create temp table s5a_x2 as select t.scan77(t.u(4), 7941, 'r3-1', 'k77-b-r3') as x;
 select t.eq('s5a: r3 (B > D) boards at B', t.j77((select x from s5a_x2), 'outcome') || '|' || (select pos::text from shuttle_boardings where booking_id = t.bk77('k77-r3')), 'boarded|1');
 select t.eq('s5a: a ticket for A scanned at B is wrong_station (already past): r1 seat is boarded so use the void r6 seat', t.j77(t.x77(t.u(4), 'shuttle_board_ticket', t.sess77(7941)::text, (select v from t.s77 where k = 'r6n-2'), 'k77-b-r6b'), 'outcome'), 'ticket_void');
