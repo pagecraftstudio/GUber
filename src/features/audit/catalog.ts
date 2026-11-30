@@ -2,7 +2,7 @@
  * What the UI knows about audit entries. Unknown actions still render (raw action string); the SQL suite 15 fails
  * when the log contains a namespace missing here, so the catalogue cannot silently fall behind new audit writers.
  */
-export const AUDIT_NAMESPACES = ['company', 'subscription', 'invite', 'booking', 'trip', 'ticket', 'route', 'member', 'driver', 'route_plan', 'route_subscription', 'domain', 'website', 'media', 'identity', 'payment_settings', 'captcha', 'rating', 'acting', 'plan', 'entitlement', 'platform', 'analytics', 'shuttle_service', 'shuttle_fares', 'shuttle_day', 'shuttle_booking'] as const;
+export const AUDIT_NAMESPACES = ['company', 'subscription', 'invite', 'booking', 'trip', 'ticket', 'route', 'member', 'driver', 'route_plan', 'route_subscription', 'domain', 'website', 'media', 'identity', 'payment_settings', 'captcha', 'rating', 'acting', 'plan', 'entitlement', 'platform', 'analytics', 'shuttle_service', 'shuttle_fares', 'shuttle_day', 'shuttle_booking', 'shuttle_session', 'shuttle_boarding'] as const;
 export type AuditNamespace = (typeof AUDIT_NAMESPACES)[number];
 
 export const NAMESPACE_LABEL: Record<AuditNamespace, string> = {
@@ -18,6 +18,8 @@ export const NAMESPACE_LABEL: Record<AuditNamespace, string> = {
   shuttle_fares: 'Shuttle fares',
   shuttle_day: 'Shuttle day',
   shuttle_booking: 'Shuttle booking',
+  shuttle_session: 'Shuttle vehicle session',
+  shuttle_boarding: 'Shuttle boarding',
   route_subscription: 'Rider subscription',
   member: 'Team member',
   driver: 'Driver',
@@ -99,6 +101,9 @@ const ACTION_LABEL: Record<string, string> = {
   'shuttle_booking.rejected': 'Shuttle booking rejected',
   'shuttle_booking.cancelled': 'Shuttle booking cancelled',
   'shuttle_booking.walk_in': 'Shuttle walk-in added',
+  'shuttle_session.close_aboard': 'Shuttle passengers closed by a manager',
+  'shuttle_session.identity_scanned': 'Shuttle MASAR card scanned',
+  'shuttle_boarding.void': 'Shuttle boarding voided',
   'route_plan.created': 'Subscription plan created',
   'route_plan.updated': 'Subscription plan updated',
   'route_plan.archived': 'Subscription plan archived',
