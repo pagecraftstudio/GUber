@@ -79,6 +79,7 @@ select t.eq('s5b: the manifest shows the customer name and Walk-in, never a phon
   (public.shuttle_driver_manifest(t.sess85())::text like '%Walk-in%')::text || '/' || (public.shuttle_driver_manifest(t.sess85())::text ~ '\+2010')::text || '/' || (public.shuttle_driver_manifest(t.sess85())::text ~* 'phone')::text, 'true/true/false/false');
 select t.eq('s5b: who gets off where: B 1, C 3', (select string_agg((e ->> 'name') || '=' || (e ->> 'seats'), ',' order by (e ->> 'pos')::int) from jsonb_array_elements(public.shuttle_driver_manifest(t.sess85()) -> 'alighting_by_station') e), 'S5b B=1,S5b C=3');
 select t.eq('s5b: free seats ahead: 0,1,4', (select string_agg(e ->> 'free', ',' order by (e ->> 'from_pos')::int) from jsonb_array_elements(public.shuttle_driver_manifest(t.sess85()) -> 'free_ahead') e), '0,1,4');
+select t.eq('s5e: every segment ahead names its destination station', (select bool_and((e ->> 'to_pos')::int = (e ->> 'from_pos')::int + 1 and coalesce(e ->> 'to_name', '') <> '') from jsonb_array_elements(public.shuttle_driver_manifest(t.sess85()) -> 'free_ahead') e), true);
 select t.as_user(t.u(7));
 select t.eq('s5b: company B owner cannot read the manifest (P0002)', t.msg85($$select public.shuttle_driver_manifest(t.sess85())$$), 'P0002:session not found');
 select t.as_user(t.u(8561));

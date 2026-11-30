@@ -101,10 +101,11 @@ describe('mappers', () => {
   it('manifest maps names and counts; never a phone field', () => {
     const m = toManifest({ session: { id: S, state: 'loading', pos: 1, capacity: 14, is_last_station: false, station_name: 'Gate' },
       aboard: [{ boarding_id: B, booking_id: B, ticket_index: 1, name: 'Walk-in', from_pos: 1, to_pos: 3, from_name: 'A', to_name: 'C', due_here: true }], aboard_count: 1,
-      boarding_here: [{ booking_id: B, name: 'Sara', seats: 2, boarded_seats: 1, to_pos: 3, to_name: 'C' }], alighting_by_station: [{ pos: 3, name: 'C', seats: 1 }], free_ahead: [{ from_pos: 1, free: 13 }] });
+      boarding_here: [{ booking_id: B, name: 'Sara', seats: 2, boarded_seats: 1, to_pos: 3, to_name: 'C' }], alighting_by_station: [{ pos: 3, name: 'C', seats: 1 }], free_ahead: [{ from_pos: 1, to_pos: 2, to_name: 'B', free: 13 }] });
     expect(m.aboard[0]).toMatchObject({ name: 'Walk-in', dueHere: true });
     expect(m.session).toMatchObject({ capacity: 14, stationName: 'Gate' });
     expect(JSON.stringify(m)).not.toMatch(/phone/i);
+    expect(m.freeAhead[0]).toMatchObject({ toPos: 2, toName: 'B', free: 13 });
     expect(toManifest(undefined)).toMatchObject({ aboard: [], aboardCount: 0 });
   });
   it('driver sessions drop rows without an id', () => {
