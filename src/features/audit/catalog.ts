@@ -104,6 +104,7 @@ const ACTION_LABEL: Record<string, string> = {
   'shuttle_session.close_aboard': 'Shuttle passengers closed by a manager',
   'shuttle_session.identity_scanned': 'Shuttle MASAR card scanned',
   'shuttle_boarding.void': 'Shuttle boarding voided',
+  'shuttle_boarding.pass_boarded': 'Shuttle boarded with a pass',
   'route_plan.created': 'Subscription plan created',
   'route_plan.updated': 'Subscription plan updated',
   'route_plan.archived': 'Subscription plan archived',
