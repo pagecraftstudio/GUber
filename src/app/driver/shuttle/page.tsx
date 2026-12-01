@@ -1,4 +1,5 @@
 import { readDriverLang } from '@/features/driver/read-lang';
+import { shuttleCashService } from '@/features/shuttle-cash/service';
 import { shuttleDriverService } from '@/features/shuttle-driver/service';
 import { DriverShuttleView } from '@/features/shuttle-driver/ui/DriverShuttleView';
 import { requireTenant } from '@/lib/auth/guards';
@@ -24,5 +25,6 @@ export default async function DriverShuttlePage({ searchParams }: { searchParams
     if (e instanceof AppError && e.code === 'not_found') return null; // the session ended between the two calls
     throw e;
   }) : null;
-  return <DriverShuttleView lang={lang} sessions={sessions} manifest={manifest} />;
+  const cash = current && manifest ? await shuttleCashService.driverCash(ctx, current.sessionId).catch(() => null) : null; // the cash card is optional: the bus screen works without it
+  return <DriverShuttleView lang={lang} sessions={sessions} manifest={manifest} cash={cash} />;
 }

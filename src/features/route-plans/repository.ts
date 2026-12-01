@@ -20,7 +20,7 @@ const LIMIT = 200; // a company's inbox is bounded on purpose; filter by status 
 
 export const routePlanRepository: RoutePlanRepository = {
   async listPlans(ctx) {
-    const res = await ctx.db.from('route_plans').select(PLAN_SELECT).eq('company_id', ctx.companyId).is('deleted_at', null) // RLS does not hide archived rows
+    const res = await ctx.db.from('route_plans').select(PLAN_SELECT).eq('company_id', ctx.companyId).is('deleted_at', null).eq('model', 'daily_pair') // RLS does not hide archived rows; shuttle passes (0087) are not trip plans
       .order('created_at', { ascending: false }).order('id').limit(LIMIT);
     return expectList<RoutePlanRow, RoutePlan>(res as never, toRoutePlan);
   },

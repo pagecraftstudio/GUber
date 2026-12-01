@@ -16,6 +16,6 @@ export default async function ShuttleOverviewPage({ searchParams }: { searchPara
   const overview = serviceId ? await shuttleService.overview(ctx, { serviceId }) : null;
   return (
     <ShuttleOverviewView services={services.map((s) => ({ id: s.id, name: s.name }))} serviceId={serviceId} overview={overview} enabled={enabled}
-      canOperate={has(PERMISSIONS.shuttleOperate)} canConfig={has(PERMISSIONS.shuttleConfig)} />
+      canOperate={has(PERMISSIONS.shuttleOperate)} canConfig={has(PERMISSIONS.shuttleConfig)} canCash={has(PERMISSIONS.shuttleCash)} />
   );
 }

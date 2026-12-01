@@ -7,6 +7,7 @@ import { fieldErr } from '@/features/dashboard/CreateForms';
 import { useDashLang } from '@/features/dashboard/lang';
 import { PageHeaderMasar } from '@/features/dashboard/masar/PageHeaderMasar';
 import { useActionForm } from '@/features/dashboard/useActionForm';
+import { CASH } from '@/features/shuttle-cash/text';
 import { cancelShuttleDayFormAction } from './actions';
 import { ST } from './text';
 import { SB } from './textBoard';
@@ -14,7 +15,7 @@ import { SD } from './textDay';
 import type { ShuttleOverview } from './types';
 
 export type ShuttleOverviewProps = {
-  services: { id: string; name: string }[]; serviceId: string | null; overview: ShuttleOverview | null; canOperate: boolean; canConfig: boolean; enabled: boolean;
+  services: { id: string; name: string }[]; serviceId: string | null; overview: ShuttleOverview | null; canOperate: boolean; canConfig: boolean; canCash?: boolean; enabled: boolean;
 };
 
 function CancelDay({ dayId }: { dayId: string }) {
@@ -56,6 +57,7 @@ export function ShuttleOverviewView(p: ShuttleOverviewProps) {
                 className={buttonClass(x.id === p.serviceId ? 'primary' : 'secondary', 'md', false)}>{x.name}</Link>
             ))}
             <Link href={`/dashboard/shuttle/requests${p.serviceId ? `?service=${p.serviceId}` : ''}`} className={buttonClass('secondary', 'md', false)}>{SB[lang].requestsLink}</Link>
+            {p.canCash && <Link href={`/dashboard/shuttle/cash${p.serviceId ? `?service=${p.serviceId}` : ''}`} className={buttonClass('secondary', 'md', false)}>{CASH[lang].pageTitle}</Link>}
             {p.canConfig && <Link href="/dashboard/shuttle/settings" className={buttonClass('secondary', 'md', false)}>{t.settings}</Link>}
           </nav>
           {!day ? (

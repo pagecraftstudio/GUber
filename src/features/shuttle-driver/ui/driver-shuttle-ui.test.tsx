@@ -17,6 +17,8 @@ vi.mock('../actions', () => ({
   alightAction: (...a: unknown[]) => act.alight(...a), identityAction: (...a: unknown[]) => act.identity(...a),
 }));
 
+vi.mock('@/features/shuttle-cash/actions', () => ({ collectPaymentAction: vi.fn(), voidPaymentAction: vi.fn() }));
+
 import { DriverNav } from '@/features/driver/DriverNav';
 import { DriverShuttleView } from './DriverShuttleView';
 
