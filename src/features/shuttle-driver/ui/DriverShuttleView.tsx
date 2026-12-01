@@ -10,9 +10,11 @@ import { newKey } from '@/features/shuttle-customer/ui/useShuttleAction';
 import type { SessionState } from '@/features/shuttle/types';
 import { alightAction, arriveAction, boardTicketAction, boardWalkInAction, addWalkInAction, closeLoadingAction, departAction, identityAction, openLoadingAction, type DriverResult } from '../actions';
 import type { BoardAnswer, DriverSession, IdentityCard, Manifest } from '../types';
+import { DriverCashCard } from '@/features/shuttle-cash/ui/DriverCashCard';
+import type { DriverCash } from '@/features/shuttle-cash/types';
 import { DST, driverShuttleError } from './text';
 
-type Props = { lang: Lang; sessions: DriverSession[]; manifest: Manifest | null };
+type Props = { lang: Lang; sessions: DriverSession[]; manifest: Manifest | null; cash?: DriverCash | null };
 const Say = ({ tone, children }: { tone: 'success' | 'warning' | 'error' | 'info'; children: React.ReactNode }) => <InlineAlert tone={tone}>{children}</InlineAlert>;
 
 /** One transient message line shared by the controls of the screen; a refusal and a business answer both end up here, in the driver's language. */
@@ -29,7 +31,7 @@ function useSay(lang: Lang) {
   return { pending, msg, setMsg, call };
 }
 
-export function DriverShuttleView({ lang, sessions, manifest }: Props) {
+export function DriverShuttleView({ lang, sessions, manifest, cash = null }: Props) {
   const t = DST[lang];
   const n = (v: number) => formatNumber(v, lang);
   if (sessions.length === 0) return <section className="space-y-2 py-10 text-center"><h1 className="text-xl font-bold">{t.none}</h1><p className="text-ink-secondary">{t.noneBody}</p></section>;
@@ -44,12 +46,12 @@ export function DriverShuttleView({ lang, sessions, manifest }: Props) {
           </ul>
         </nav>
       )}
-      {manifest ? <Session key={cur.sessionId} lang={lang} s={cur} m={manifest} n={n} /> : <Say tone="warning">{t.errors.not_found}</Say>}
+      {manifest ? <Session key={cur.sessionId} lang={lang} s={cur} m={manifest} n={n} cash={cash} /> : <Say tone="warning">{t.errors.not_found}</Say>}
     </div>
   );
 }
 
-function Session({ lang, s, m, n }: { lang: Lang; s: DriverSession; m: Manifest; n: (v: number) => string }) {
+function Session({ lang, s, m, n, cash }: { lang: Lang; s: DriverSession; m: Manifest; n: (v: number) => string; cash: DriverCash | null }) {
   const t = DST[lang];
   const st: SessionState = m.session.state;
   const { pending, msg, call } = useSay(lang);
@@ -87,6 +89,8 @@ function Session({ lang, s, m, n }: { lang: Lang; s: DriverSession; m: Manifest;
       )}
 
       {st === 'loading' && <Boarding lang={lang} s={s} m={m} n={n} call={call} pending={pending} />}
+
+      {cash && <DriverCashCard lang={lang} cash={cash} />}
 
       <section aria-labelledby="ab-t" className="space-y-2 rounded-2xl border border-line-default bg-surface-card p-4">
         <h2 id="ab-t" className="font-bold">{t.aboardTitle}</h2>

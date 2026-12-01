@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AppError } from '@/lib/errors';
-import { tenantCtx } from '@/test/helpers';
+import { fakeDb, opsOf, tenantCtx } from '@/test/helpers';
 import { makeRoutePlanService } from './service';
-import type { RoutePlanRepository } from './repository';
+import { routePlanRepository, type RoutePlanRepository } from './repository';
 import { decisionSchema, planCreateSchema, planUpdateSchema } from './schema';
 import { toRoutePlan, toSubscription } from './types';
 
@@ -108,5 +108,13 @@ describe('row mapping', () => {
   it('maps a subscription and tolerates a hidden plan name', () => {
     const s = toSubscription({ id: ID, plan_id: ID, plan_name: null, route_name: null, masar_id: 'MSR-AAAA-BBBB', member_name: 'N', member_phone: '+201', status: 'pending', price: '5', currency: 'EGP', valid_from: null, valid_to: null, requested_at: 'x', decided_at: null, decision_note: null });
     expect(s).toMatchObject({ planName: '', routeName: '', price: 5, status: 'pending' });
+  });
+});
+
+describe('trips plan list', () => {
+  it('leaves shuttle passes (model shuttle_pair) out', async () => {
+    const { db, calls } = fakeDb({ data: [] });
+    await routePlanRepository.listPlans(tenantCtx(['routes.read'], { db }));
+    expect(opsOf(calls[0]!, 'eq')).toContainEqual(['model', 'daily_pair']);
   });
 });
