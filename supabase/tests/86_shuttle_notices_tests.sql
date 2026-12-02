@@ -51,6 +51,9 @@ insert into customers (id, company_id, user_id, full_name, phone) values
 
 -- the shuttle catalogue goes live for this suite, with plain test templates
 create temp table s8a_live as select key, is_live from notification_events where key like 'shuttle.%';
+create temp table s8a_real_tpl as select * from notification_templates where company_id is null and key like 'shuttle.%';   -- the real texts (0094) step aside for this suite
+delete from notification_templates where company_id is null and key like 'shuttle.%';
+delete from notifications where event_key like 'shuttle.%';   -- earlier suites (live producers since 0094) left notices; this suite counts its own
 update notification_events set is_live = true where key like 'shuttle.%';
 insert into notification_templates (company_id, key, channel, locale, subject, body)
   select null, k, 'in_app', 'en', 'tpl-s8a: ' || k, 'seats={{seats}} from={{from}} to={{to}} amount={{amount}} plate={{plate}} driver={{driver}} min={{minutes}} name={{name}}'
@@ -60,9 +63,9 @@ create temp table s8a_decide as select count(*) as n from app_private.company_st
 create temp table s8a_operate as select count(*) as n from app_private.company_staff_with(t.u(101), 'shuttle.operate');
 
 -- ======================= A. catalogue =======================
-select t.eq('s8a: nine shuttle events in the catalogue, correct audiences, none live before this suite', (select string_agg(key || ':' || audience, ',' order by key) from notification_events where key like 'shuttle.%'),
+select t.eq('s8a: nine shuttle events in the catalogue, correct audiences, ', (select string_agg(key || ':' || audience, ',' order by key) from notification_events where key like 'shuttle.%'),
   'shuttle.booking_confirmed:student,shuttle.booking_expired:student,shuttle.booking_rejected:student,shuttle.driver_changed:driver,shuttle.halted:company_staff,shuttle.leg_overdue:company_staff,shuttle.payment_due:student,shuttle.request_received:company_staff,shuttle.vehicle_changed:student');
-select t.eq('s8a: the catalogue rows were not live before (S8c flips them)', (select count(*) from s8a_live where is_live), 0::bigint);
+select t.eq('s8a: the catalogue rows are live since 0094 (S8c)', (select count(*) from s8a_live where is_live), 9::bigint);
 select t.eq('s8a: the producers are installed', t.cnts8a($$select count(*) from pg_trigger where tgname in ('zz_shuttle_events_notify', 'zz_shuttle_request_notify') and not tgisinternal$$), 2::bigint);
 select t.eq('s8a: staff with shuttle.confirm and shuttle.operate exist in the fixture (the counts below rely on it)', (select (n > 0)::text from s8a_decide) || '/' || (select (n > 0)::text from s8a_operate), 'true/true');
 
@@ -179,6 +182,7 @@ select t.eq('s8a: no drift in counters or tickets', t.cnts8a($$select count(*) f
 -- restore
 delete from notifications where event_key like 'shuttle.%';
 delete from notification_templates where company_id is null and subject like 'tpl-s8a: %';
+insert into notification_templates select * from s8a_real_tpl;
 update notification_events e set is_live = l.is_live from s8a_live l where e.key = l.key;
 update drivers set user_id = null where id = t.u(9651);
 update drivers set user_id = t.u(6) where id = (select u6_driver from s8a_saved);
