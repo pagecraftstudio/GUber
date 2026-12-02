@@ -26,6 +26,13 @@ export function makeShuttleCashService(repo: ShuttleCashRepository) {
       if (i.override) requirePermission(ctx, PERMISSIONS.shuttleConfig); // over-collection is a manager's call (the database enforces it too)
       return repo.collect(ctx, i);
     },
+    /** A payment for a ride of an already reconciled day: office only (shuttle.cash), never the driver, no override. */
+    async collectLate(ctx: TenantServiceContext, input: unknown): Promise<PaymentAnswer> {
+      requirePermission(ctx, PERMISSIONS.shuttleCash);
+      const i = parseInput(collectSchema, input);
+      if (i.override) requirePermission(ctx, PERMISSIONS.shuttleConfig);
+      return repo.collectLate(ctx, { ...i, override: undefined });
+    },
     async voidPayment(ctx: TenantServiceContext, input: unknown): Promise<PaymentAnswer> {
       requirePermission(ctx, PERMISSIONS.shuttleConfig);
       return repo.voidPayment(ctx, parseInput(voidPaymentSchema, input));

@@ -10,7 +10,7 @@ export const PAYMENT_METHODS = ['cash', 'vodafone_cash', 'instapay'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 /** Business answers of collect / void. An outcome this build does not know becomes `unknown` (generic refusal on screen). */
-export const PAYMENT_OUTCOMES = ['collected', 'already_paid', 'over_collection', 'pass_booking', 'not_boarded', 'method_unavailable', 'voided', 'already_voided'] as const;
+export const PAYMENT_OUTCOMES = ['collected', 'already_paid', 'over_collection', 'pass_booking', 'not_boarded', 'method_unavailable', 'voided', 'already_voided', 'not_reconciled', 'no_open_day'] as const;
 export type PaymentOutcome = (typeof PAYMENT_OUTCOMES)[number] | 'unknown';
 export type PaymentAnswer = {
   outcome: PaymentOutcome; paymentId: string | null; amount: number | null; method: PaymentMethod | null;

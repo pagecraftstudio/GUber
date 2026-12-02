@@ -11,7 +11,7 @@ const S = '00000000-0000-4000-8000-000000008903';
 const COLLECT = { bookingId: B, amount: 12.5, method: 'cash' as const, key: 'k1' };
 
 const repo = (): ShuttleCashRepository => ({
-  collect: vi.fn(async () => toPaymentAnswer({})), voidPayment: vi.fn(async () => toPaymentAnswer({})), unpaid: vi.fn(async () => toUnpaid({})),
+  collect: vi.fn(async () => toPaymentAnswer({})), collectLate: vi.fn(async () => toPaymentAnswer({})), voidPayment: vi.fn(async () => toPaymentAnswer({})), unpaid: vi.fn(async () => toUnpaid({})),
   driverCash: vi.fn(async () => toDriverCash({})), recentPayments: vi.fn(async () => []),
 });
 
@@ -27,6 +27,16 @@ describe('permission matrix', () => {
     expect(r.collect).toHaveBeenCalledTimes(2);
     await expect(s.collect(nobody, COLLECT)).rejects.toMatchObject({ code: 'forbidden' });
     expect(r.collect).toHaveBeenCalledTimes(2);
+  });
+  it('a late payment is office only: the driver is refused, the cashier passes, override is ignored', async () => {
+    const r = repo(); const s = makeShuttleCashService(r);
+    await expect(s.collectLate(driver, COLLECT)).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(s.collectLate(nobody, COLLECT)).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(s.collectLate(cashier, { ...COLLECT, override: true })).rejects.toMatchObject({ code: 'forbidden' });
+    await s.collectLate(cashier, COLLECT);
+    expect(r.collectLate).toHaveBeenCalledTimes(1);
+    expect((r.collectLate as ReturnType<typeof vi.fn>).mock.calls[0]![1]).not.toHaveProperty('override', true);
+    expect(toPaymentAnswer({ outcome: 'no_open_day' }).outcome).toBe('no_open_day');
   });
   it('only shuttle.config may override over-collection', async () => {
     const r = repo(); const s = makeShuttleCashService(r);

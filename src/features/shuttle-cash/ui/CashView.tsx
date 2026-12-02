@@ -7,7 +7,7 @@ import { Button } from '@/ds/primitives/Button';
 import { buttonClass } from '@/ds/primitives/button-class';
 import { useDashLang } from '@/features/dashboard/lang';
 import { newKey } from '@/features/shuttle-customer/ui/useShuttleAction';
-import { collectPaymentAction, voidPaymentAction } from '../actions';
+import { collectLatePaymentAction, collectPaymentAction, voidPaymentAction } from '../actions';
 import { CASH, cashError } from '../text';
 import { PAYMENT_METHODS, type PaymentMethod, type PaymentRow, type Unpaid, type UnpaidRow } from '../types';
 
@@ -16,7 +16,8 @@ type Msg = { tone: 'success' | 'warning' | 'error'; text: string };
 
 function useMoney() { const lang = useDashLang(); return (v: number) => formatMoney(v, 'EGP', lang); }
 
-function CollectRow({ r, canConfig }: { r: UnpaidRow; canConfig: boolean }) {
+/** late: the ride's day is already reconciled, so the money is booked on the next open day (office only, no override). */
+function CollectRow({ r, canConfig, late }: { r: UnpaidRow; canConfig: boolean; late: boolean }) {
   const lang = useDashLang(); const t = CASH[lang]; const money = useMoney();
   const [amount, setAmount] = useState(String(r.balance));
   const [method, setMethod] = useState<PaymentMethod>('cash');
@@ -25,7 +26,7 @@ function CollectRow({ r, canConfig }: { r: UnpaidRow; canConfig: boolean }) {
   const [pending, start] = useTransition();
   const press = () => start(async () => {
     setMsg(null);
-    const res = await collectPaymentAction({ bookingId: r.bookingId, amount: Number(amount), method, key: newKey(), ...(override ? { override: true } : {}) });
+    const res = await (late ? collectLatePaymentAction : collectPaymentAction)({ bookingId: r.bookingId, amount: Number(amount), method, key: newKey(), ...(override && !late ? { override: true } : {}) });
     if (!res.ok) return setMsg({ tone: 'error', text: cashError(lang, res.code, res.detail) });
     setMsg(res.value.outcome === 'collected' ? { tone: 'success', text: t.collectedOk(money(res.value.amount ?? 0)) } : { tone: 'warning', text: t.outcome[res.value.outcome] });
   });
@@ -45,7 +46,7 @@ function CollectRow({ r, canConfig }: { r: UnpaidRow; canConfig: boolean }) {
             {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{t.method_[m]}</option>)}
           </select>
         </label>
-        {canConfig && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />{t.override}</label>}
+        {canConfig && !late && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />{t.override}</label>}
         <Button loading={pending} disabled={!(Number(amount) > 0)} onClick={press}>{t.collect}</Button>
       </div>
       {msg && <InlineAlert tone={msg.tone}>{msg.text}</InlineAlert>}
@@ -107,7 +108,7 @@ export function CashView({ services, serviceId, unpaid, payments, canConfig }: C
           </section>
           <section aria-labelledby="up-t" className="space-y-2 rounded-2xl border border-line-default bg-surface-card p-5">
             <h2 id="up-t" className="font-bold">{t.unpaidTitle} <span dir="ltr">({unpaid.unpaid.length})</span></h2>
-            {unpaid.unpaid.length === 0 ? <p className="text-sm text-ink-secondary">{t.unpaidNone}</p> : <ul className="space-y-3">{unpaid.unpaid.map((r) => <CollectRow key={`${r.bookingId}-${r.collected}`} r={r} canConfig={canConfig} />)}</ul>}
+            {unpaid.unpaid.length === 0 ? <p className="text-sm text-ink-secondary">{t.unpaidNone}</p> : <ul className="space-y-3">{unpaid.unpaid.map((r) => <CollectRow late={unpaid.day?.status === 'reconciled'} key={`${r.bookingId}-${r.collected}`} r={r} canConfig={canConfig} />)}</ul>}
           </section>
         </>
       )}
