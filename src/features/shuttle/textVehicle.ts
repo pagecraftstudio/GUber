@@ -6,6 +6,7 @@ export const SV: Record<Lang, {
   arrivedLater: string; minutesAgo: string; minutesHint: string; reason: string; reasonHint: string; confirmEnd: string;
   position: string; route: string; visit: string; arrivedAt: string; loadingStarted: string; loadingClosed: string; notYet: string; legTitle: string; noLeg: string; legs: string; from: string; to: string;
   departedAt: string; arrivedAtLeg: string; status: string; events: string; none: string; resumes: (s: string) => string;
+  halted: string; openAssignments: string;
   legStatus: Record<'in_transit' | 'arrived' | 'interrupted', string>; kind: Record<string, string>; role: Record<string, string>; ended: string;
 }> = {
   en: {
@@ -16,10 +17,12 @@ export const SV: Record<Lang, {
     confirmEnd: 'Ends this bus for the day. It cannot be undone.', position: 'Position', route: 'Route', visit: 'This station', arrivedAt: 'Arrived', loadingStarted: 'Loading started', loadingClosed: 'Loading closed', notYet: 'Not yet',
     legTitle: 'On the road', noLeg: 'Not moving.', legs: 'Legs so far', from: 'From', to: 'To', departedAt: 'Left', arrivedAtLeg: 'Arrived', status: 'Status', events: 'Recent activity', none: 'Nothing yet.',
     resumes: (s) => `Resumes as: ${s}`, ended: 'This bus has finished for the day.',
+    halted: 'This bus broke down on the road. It cannot return to service; send a replacement bus to continue the trip.', openAssignments: 'Open drivers and buses',
     legStatus: { in_transit: 'On the road', arrived: 'Arrived', interrupted: 'Interrupted' },
     kind: {
       'session.loading_opened': 'Loading opened', 'session.loading_closed': 'Loading closed', 'leg.departed': 'Departed', 'leg.arrived': 'Arrived', 'run.reversed': 'Turned around',
       'session.out_of_service': 'Out of service', 'session.returned': 'Back in service', 'session.ended': 'Ended for the day', 'session.started': 'Day started for this bus', 'leg.overdue': 'Leg overdue',
+      'session.halted': 'Halted on the road', 'session.resumed_after_halt': 'Replacement bus continued the trip', 'session.vehicle_replaced': 'Bus replaced', 'session.vehicle_took_over': 'Took over from another bus', 'session.driver_replaced': 'Driver replaced', 'booking.moved': 'Booking moved in',
     },
     role: { owner: 'Owner', manager: 'Manager', operations: 'Operations', booking: 'Booking', driver: 'Driver', platform: 'Platform', system: 'System' },
   },
@@ -31,10 +34,12 @@ export const SV: Record<Lang, {
     confirmEnd: 'ينهي هذه الحافلة لليوم ولا يمكن التراجع.', position: 'الموضع', route: 'المسار', visit: 'هذه المحطة', arrivedAt: 'وصلت', loadingStarted: 'بدأ التحميل', loadingClosed: 'أُغلق التحميل', notYet: 'ليس بعد',
     legTitle: 'على الطريق', noLeg: 'متوقفة.', legs: 'الرحلات حتى الآن', from: 'من', to: 'إلى', departedAt: 'غادرت', arrivedAtLeg: 'وصلت', status: 'الحالة', events: 'آخر النشاط', none: 'لا شيء بعد.',
     resumes: (s) => `تستأنف كـ: ${s}`, ended: 'انتهت هذه الحافلة لليوم.',
+    halted: 'تعطلت هذه الحافلة على الطريق ولا يمكنها العودة للخدمة. أرسل حافلة بديلة لمتابعة الرحلة.', openAssignments: 'فتح السائقين والحافلات',
     legStatus: { in_transit: 'على الطريق', arrived: 'وصلت', interrupted: 'متوقفة' },
     kind: {
       'session.loading_opened': 'فُتح التحميل', 'session.loading_closed': 'أُغلق التحميل', 'leg.departed': 'غادرت', 'leg.arrived': 'وصلت', 'run.reversed': 'عادت بالاتجاه المعاكس',
       'session.out_of_service': 'خارج الخدمة', 'session.returned': 'عادت للخدمة', 'session.ended': 'أُنهيت لليوم', 'session.started': 'بدأ اليوم لهذه الحافلة', 'leg.overdue': 'رحلة متأخرة',
+      'session.halted': 'توقفت على الطريق', 'session.resumed_after_halt': 'حافلة بديلة تابعت الرحلة', 'session.vehicle_replaced': 'استُبدلت الحافلة', 'session.vehicle_took_over': 'تولت من حافلة أخرى', 'session.driver_replaced': 'استُبدل السائق', 'booking.moved': 'حجز منقول إليها',
     },
     role: { owner: 'المالك', manager: 'المدير', operations: 'العمليات', booking: 'الحجز', driver: 'السائق', platform: 'المنصة', system: 'النظام' },
   },

@@ -62,7 +62,7 @@ export const toStartResult = (raw: unknown): StartDayResult => {
 export type VehicleLeg = { seq: number; status: 'in_transit' | 'arrived' | 'interrupted'; departedAt: string; arrivedAt: string | null; runNo: number; direction: ShuttleDirection; fromName: string; toName: string };
 export type VehicleEvent = { kind: string; at: string; actorRole: string; reason: string | null };
 export type VehicleDetail = {
-  session: { id: string; state: SessionState; stationPos: number; stationName: string; capacity: number; outOfServiceFrom: 'ready' | 'arrived' | null; dayId: string; dayStatus: DayStatus; serviceDate: string; busId: string; plate: string; driverId: string; driverName: string; walkInAllowed: boolean };
+  session: { id: string; state: SessionState; stationPos: number; stationName: string; capacity: number; outOfServiceFrom: 'ready' | 'arrived' | 'halted' | null; dayId: string; dayStatus: DayStatus; serviceDate: string; busId: string; plate: string; driverId: string; driverName: string; walkInAllowed: boolean };
   run: { id: string; runNo: number; direction: ShuttleDirection; status: 'planned' | 'active' | 'finished' | 'aborted' };
   stations: string[];
   visit: { id: string; stationPos: number; arrivedAt: string; loadingStartedAt: string | null; loadingClosedAt: string | null; lateRecorded: boolean } | null;
@@ -79,7 +79,7 @@ export const toVehicleDetail = (raw: unknown): VehicleDetail => {
   return {
     session: {
       id: String(s.id), state: s.state as SessionState, stationPos: Number(s.station_pos), stationName: String(s.station_name ?? ''), capacity: Number(s.capacity),
-      outOfServiceFrom: (s.out_of_service_from as 'ready' | 'arrived' | null) ?? null, dayId: String(s.day_id), dayStatus: s.day_status as DayStatus, serviceDate: String(s.service_date),
+      outOfServiceFrom: (s.out_of_service_from as 'ready' | 'arrived' | 'halted' | null) ?? null, dayId: String(s.day_id), dayStatus: s.day_status as DayStatus, serviceDate: String(s.service_date),
       busId: String(s.bus_id), plate: String(s.plate), driverId: String(s.driver_id), driverName: String(s.driver_name), walkInAllowed: s.walk_in_allowed === true,
     },
     run: { id: String(run.id), runNo: Number(run.run_no), direction: run.direction as ShuttleDirection, status: run.status as VehicleDetail['run']['status'] },

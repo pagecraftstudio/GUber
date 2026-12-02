@@ -3,7 +3,7 @@ import type { PlanUsage } from '@/features/subscriptions/usage';
 import type { GenerateResult } from '@/features/trip-templates/types';
 
 /** A business answer that is not an error (for example "not enough seats"): a stable code plus the few values the screen needs to word it. Serialisable. */
-export type ActionOutcome = { code: string; by?: string; at?: string; to?: string; seats?: number; free?: number };
+export type ActionOutcome = { code: string; by?: string; at?: string; to?: string; seats?: number; free?: number; n?: number; state?: string; segs?: number[]; over?: { seats: number; from: number; to: number }[] };
 
 /** What a dashboard server action hands back to its form (instead of throwing into an error page). Serialisable. */
 export type FormState =
