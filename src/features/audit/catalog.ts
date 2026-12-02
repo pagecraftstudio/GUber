@@ -105,6 +105,8 @@ const ACTION_LABEL: Record<string, string> = {
   'shuttle_session.driver_replaced': 'Shuttle driver replaced',
   'shuttle_booking.moved': 'Shuttle booking moved to another run',
   'shuttle_session.vehicle_replaced': 'Shuttle vehicle replaced',
+  'shuttle_session.emergency_halt': 'Shuttle bus halted on the road',
+  'shuttle_session.resumed_after_halt': 'Shuttle resumed on a replacement bus',
   'shuttle_session.close_aboard': 'Shuttle passengers closed by a manager',
   'shuttle_session.identity_scanned': 'Shuttle MASAR card scanned',
   'shuttle_boarding.void': 'Shuttle boarding voided',

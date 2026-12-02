@@ -51,6 +51,7 @@ DB=bus_sql bash supabase/tests/shuttle-alight-race.sh; rc=$?; echo "shuttle-alig
 DB=bus_sql bash supabase/tests/shuttle-entitlement-race.sh; rc=$?; echo "shuttle-entitlement-race exit $rc"; [ $rc = 0 ] || fail=1
 DB=bus_sql bash supabase/tests/shuttle-replace-race.sh; rc=$?; echo "shuttle-replace-race exit $rc"; [ $rc = 0 ] || fail=1
 DB=bus_sql bash supabase/tests/shuttle-swap-race.sh; rc=$?; echo "shuttle-swap-race exit $rc"; [ $rc = 0 ] || fail=1
+DB=bus_sql bash supabase/tests/shuttle-halt-race.sh; rc=$?; echo "shuttle-halt-race exit $rc"; [ $rc = 0 ] || fail=1
 
 step "integration: services + booking on pristine bus_int"
 DB=bus_int bash tests/integration/reset-db.sh >/dev/null || fail=1
