@@ -8,9 +8,9 @@ import { buttonClass } from '@/ds/primitives/button-class';
 import { useDashLang } from '@/features/dashboard/lang';
 import { closeDayAction, reconcileDayAction } from '../actions';
 import { CLOSE, closeError } from '../text';
-import type { DayLedger, ExpectedLine, Reconciliation } from '../types';
+import type { Attention, DayLedger, ExpectedLine, Reconciliation } from '../types';
 
-export type CloseViewProps = { services: { id: string; name: string }[]; serviceId: string | null; ledger: DayLedger | null; canClose: boolean; canReconcile: boolean };
+export type CloseViewProps = { services: { id: string; name: string }[]; serviceId: string | null; ledger: DayLedger | null; canClose: boolean; canReconcile: boolean; attention: Attention | null };
 type Msg = { tone: 'success' | 'warning' | 'error'; text: string };
 const lineKey = (l: ExpectedLine) => `${l.collectorId ?? ''}|${l.method}`;
 
@@ -90,7 +90,7 @@ function CloseBox({ ledger }: { ledger: DayLedger }) {
   );
 }
 
-export function CloseView({ services, serviceId, ledger, canClose, canReconcile }: CloseViewProps) {
+export function CloseView({ services, serviceId, ledger, canClose, canReconcile, attention }: CloseViewProps) {
   const lang = useDashLang(); const t = CLOSE[lang]; const money = useMoney();
   const cash = ledger?.cash ?? null; const status = ledger?.day.status ?? '';
   return (
@@ -104,6 +104,13 @@ export function CloseView({ services, serviceId, ledger, canClose, canReconcile 
       {!ledger ? <p className="text-ink-secondary">{t.noDay}</p> : (
         <>
           <p className="text-sm text-ink-secondary"><span dir="ltr">{ledger.day.serviceDate}</span> · {t.status[status] ?? status}</p>
+          {attention && (
+            <section aria-labelledby="at-t" className="space-y-1 rounded-2xl border border-line-default bg-surface-card p-5">
+              <h2 id="at-t" className="font-bold">{t.attentionTitle}</h2>
+              {(() => { const a = [attention.halted && t.attention.halted(attention.halted), attention.overdueLegs && t.attention.overdueLegs(attention.overdueLegs), attention.requestsWaiting && t.attention.requestsWaiting(attention.requestsWaiting), cash && cash.totals.unpaidBookings > 0 && t.unpaidBookings + ': ' + cash.totals.unpaidBookings].filter(Boolean) as string[];
+                return a.length === 0 ? <p className="text-sm text-ink-secondary">{t.attentionNone}</p> : <ul className="list-disc ps-5 text-sm">{a.map((x) => <li key={x}>{x}</li>)}</ul>; })()}
+            </section>
+          )}
           {cash && (
             <dl className="grid gap-3 sm:grid-cols-4">
               {([['due', cash.totals.due], ['collected', cash.totals.collected], ['outstanding', cash.totals.outstanding]] as const).map(([k, v]) => (

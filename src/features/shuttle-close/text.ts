@@ -5,6 +5,7 @@ type Lang = 'en' | 'ar';
 type Strings = {
   title: string; service: string; noDay: string; status: Record<string, string>; closeTitle: string; closeHint: string; closeBtn: string;
   blockers: { sessionsLive: (n: number) => string; legsInTransit: (n: number) => string; aboard: (n: number) => string };
+  attentionTitle: string; attentionNone: string; attention: { halted: (n: number) => string; overdueLegs: (n: number) => string; requestsWaiting: (n: number) => string };
   cashTitle: string; cashHint: string; expected: string; declared: string; difference: string; note: string; noteHint: string; reconcileBtn: string; noLines: string; anonymous: string;
   due: string; collected: string; outstanding: string; passBookings: string; unpaidBookings: string; doneTitle: string; by: string; noCash: string; notYetClosed: string;
   method_: Record<Method, string>; closeOutcome: Record<string, string>; reconcileOutcome: Record<string, string>; errors: Record<string, string>;
@@ -14,6 +15,7 @@ const EN: Strings = {
   title: 'Close the day', service: 'Service', noDay: 'No operating day on this date.', status: { open: 'Open', closed: 'Closed', reconciled: 'Cash reconciled', cancelled: 'Cancelled' },
   closeTitle: 'Close the day', closeHint: 'Closing sweeps what is left and stops new bookings. It cannot be undone.', closeBtn: 'Close the day',
   blockers: { sessionsLive: (n) => `${n} bus session(s) not finished`, legsInTransit: (n) => `${n} leg(s) still moving`, aboard: (n) => `${n} passenger(s) still aboard` },
+  attentionTitle: 'Needs attention', attentionNone: 'Nothing needs attention.', attention: { halted: (n) => `${n} bus(es) halted`, overdueLegs: (n) => `${n} leg(s) overdue`, requestsWaiting: (n) => `${n} request(s) waiting for a decision` },
   cashTitle: 'Reconcile cash', cashHint: 'Enter the money each person handed in. A difference needs a note.', expected: 'Expected', declared: 'Handed in', difference: 'Difference',
   note: 'Note', noteHint: 'Required when an amount differs.', reconcileBtn: 'Reconcile cash', noLines: 'No money was collected on this day.', anonymous: 'Unknown collector',
   due: 'Due', collected: 'Collected', outstanding: 'Still unpaid', passBookings: 'Pass rides', unpaidBookings: 'Unpaid rides', doneTitle: 'Reconciled', by: 'by', noCash: 'You do not have access to the cash figures.', notYetClosed: 'Close the day first.',
@@ -27,6 +29,7 @@ const AR: Strings = {
   title: 'إغلاق اليوم', service: 'الخدمة', noDay: 'لا يوجد يوم تشغيل في هذا التاريخ.', status: { open: 'مفتوح', closed: 'مغلق', reconciled: 'تمت تسوية النقدية', cancelled: 'ملغي' },
   closeTitle: 'إغلاق اليوم', closeHint: 'الإغلاق ينهي ما تبقى ويوقف الحجوزات الجديدة. لا يمكن التراجع عنه.', closeBtn: 'أغلق اليوم',
   blockers: { sessionsLive: (n) => `${n} جلسة حافلة لم تنتهِ`, legsInTransit: (n) => `${n} مرحلة ما زالت جارية`, aboard: (n) => `${n} راكب ما زال على الحافلة` },
+  attentionTitle: 'يحتاج انتباهك', attentionNone: 'لا شيء يحتاج انتباهك.', attention: { halted: (n) => `${n} حافلة متوقفة`, overdueLegs: (n) => `${n} مرحلة متأخرة`, requestsWaiting: (n) => `${n} طلب بانتظار القرار` },
   cashTitle: 'تسوية النقدية', cashHint: 'أدخل المبلغ الذي سلّمه كل شخص. أي فرق يحتاج ملاحظة.', expected: 'المتوقع', declared: 'المُسلَّم', difference: 'الفرق',
   note: 'ملاحظة', noteHint: 'مطلوبة عند وجود فرق.', reconcileBtn: 'سوِّ النقدية', noLines: 'لم تُحصَّل أي نقدية في هذا اليوم.', anonymous: 'محصّل غير معروف',
   due: 'المستحق', collected: 'المحصّل', outstanding: 'غير مدفوع بعد', passBookings: 'رحلات الباقة', unpaidBookings: 'رحلات غير مدفوعة', doneTitle: 'تمت التسوية', by: 'بواسطة', noCash: 'ليس لديك صلاحية عرض أرقام النقدية.', notYetClosed: 'أغلق اليوم أولًا.',

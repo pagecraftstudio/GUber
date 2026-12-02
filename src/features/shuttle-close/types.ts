@@ -54,3 +54,6 @@ export const toReconcileAnswer = (raw: unknown): ReconcileAnswer => {
   return { outcome: known ? (o as ReconcileAnswer['outcome']) : 'unknown', reconciliation: o === 'reconciled' || o === 'already_reconciled' ? toRecon(r) : null,
     missing: arr(r.missing).map(toLine), unknown: arr(r.unknown).length };
 };
+
+/** Needs-attention counts of one day (RLS-filtered selects). */
+export type Attention = { halted: number; overdueLegs: number; requestsWaiting: number };
