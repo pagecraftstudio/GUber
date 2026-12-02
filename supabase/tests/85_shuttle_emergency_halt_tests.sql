@@ -57,12 +57,12 @@ select t.eq('s7c: a bus that is not in transit answers not_in_transit with its s
   || '/' || (select state from shuttle_vehicle_sessions where id = t.sess85(9541)) || '/' || t.cnt85($$select count(*) from shuttle_events where kind = 'session.halted'$$)::text, 'not_in_transit/ready/0');
 
 -- ======================= B. FULL BUS ON THE ROAD =======================
-select t.eq('s7c: bus 1 opens loading', t.j85(t.x85(t.u(6), 'shuttle_open_loading', t.sess85(9541)::text, 'ready', 'k-ol'), 'state'), 'loading');
-select t.eq('s7c: walk-ins w1 (A>C x2), w2 (A>B x1), w3 (A>C x1)', t.j85(t.x85(t.u(4), 'shuttle_add_walk_in', t.sess85(9541)::text, '2', '2', 'k-w1'), 'outcome') || t.j85(t.x85(t.u(4), 'shuttle_add_walk_in', t.sess85(9541)::text, '1', '1', 'k-w2'), 'outcome')
-  || t.j85(t.x85(t.u(4), 'shuttle_add_walk_in', t.sess85(9541)::text, '2', '1', 'k-w3'), 'outcome'), 'confirmedconfirmedconfirmed');
-select t.eq('s7c: all three board (4 seats aboard)', t.j85(t.x85(t.u(4), 'shuttle_board_walk_in', t.sess85(9541)::text, t.bk85('k-w1')::text, 'k-b1'), 'outcome') || t.j85(t.x85(t.u(4), 'shuttle_board_walk_in', t.sess85(9541)::text, t.bk85('k-w2')::text, 'k-b2'), 'outcome')
-  || t.j85(t.x85(t.u(4), 'shuttle_board_walk_in', t.sess85(9541)::text, t.bk85('k-w3')::text, 'k-b3'), 'outcome'), 'boardedboardedboarded');
-select t.eq('s7c: it departs with 4 aboard; counters 4,3', t.j85(t.x85(t.u(6), 'shuttle_depart', t.sess85(9541)::text, 'loading', 'k-dep'), 'onboard') || '/' || t.seg85('confirmed_seats'), '4/4,3');
+select t.eq('s7c: bus 1 opens loading', t.j85(t.x85(t.u(6), 'shuttle_open_loading', t.sess85(9541)::text, 'ready', 'c7-ol'), 'state'), 'loading');
+select t.eq('s7c: walk-ins w1 (A>C x2), w2 (A>B x1), w3 (A>C x1)', t.j85(t.x85(t.u(4), 'shuttle_add_walk_in', t.sess85(9541)::text, '2', '2', 'c7-w1'), 'outcome') || t.j85(t.x85(t.u(4), 'shuttle_add_walk_in', t.sess85(9541)::text, '1', '1', 'c7-w2'), 'outcome')
+  || t.j85(t.x85(t.u(4), 'shuttle_add_walk_in', t.sess85(9541)::text, '2', '1', 'c7-w3'), 'outcome'), 'confirmedconfirmedconfirmed');
+select t.eq('s7c: all three board (4 seats aboard)', t.j85(t.x85(t.u(4), 'shuttle_board_walk_in', t.sess85(9541)::text, t.bk85('c7-w1')::text, 'c7-b1'), 'outcome') || t.j85(t.x85(t.u(4), 'shuttle_board_walk_in', t.sess85(9541)::text, t.bk85('c7-w2')::text, 'c7-b2'), 'outcome')
+  || t.j85(t.x85(t.u(4), 'shuttle_board_walk_in', t.sess85(9541)::text, t.bk85('c7-w3')::text, 'c7-b3'), 'outcome'), 'boardedboardedboarded');
+select t.eq('s7c: it departs with 4 aboard; counters 4,3', t.j85(t.x85(t.u(6), 'shuttle_depart', t.sess85(9541)::text, 'loading', 'c7-dep'), 'onboard') || '/' || t.seg85('confirmed_seats'), '4/4,3');
 
 select t.eq('s7c: manager halts it in transit: halted, 4 aboard, leg A>B', (select t.j85(r, 'outcome') || '/' || t.j85(r, 'aboard') || '/' || t.j85(r, 'from_pos') || t.j85(r, 'to_pos')
   from (select t.x85(t.u(3), 'shuttle_emergency_halt', t.sess85(9541)::text, 'engine fire on the road', 'h1') r) x), 'halted/4/01');
@@ -73,10 +73,10 @@ select t.eq('s7c: nothing else moved (counters 4,3, 4 boardings, 4 tickets board
 select t.eq('s7c: the same key replays', t.j85(t.x85(t.u(3), 'shuttle_emergency_halt', t.sess85(9541)::text, 'engine fire on the road', 'h1'), 'replayed'), 'true');
 select t.eq('s7c: another key answers already_halted', t.j85(t.x85(t.u(3), 'shuttle_emergency_halt', t.sess85(9541)::text, 'again', 'h2'), 'outcome'), 'already_halted');
 select t.eq('s7c: halted + audited once', t.cnt85($$select count(*) from shuttle_events where kind = 'session.halted'$$)::text || '/' || t.cnt85($$select count(*) from audit_logs where action = 'shuttle_session.emergency_halt'$$)::text, '1/1');
-select t.eq('s7c: the halted bus cannot arrive (P0001 stale state)', t.e85(t.x85(t.u(6), 'shuttle_arrive', t.sess85(9541)::text, 'in_transit', 'k-arr-h')), 'P0001');
-select t.eq('s7c: it cannot return to service (23514)', t.e85(t.x85(t.u(3), 'shuttle_return_to_service', t.sess85(9541)::text, 'out_of_service', 'k-ret-h')), '23514');
-select t.eq('s7c: it cannot be ended (23514)', t.e85(t.x85(t.u(3), 'shuttle_end_session', t.sess85(9541)::text, 'out_of_service', 'k-end-h')), '23514');
-select t.eq('s7c: the station swap of 0090 refuses it (23514)', t.e85(t.x85(t.u(3), 'shuttle_replace_vehicle', t.sess85(9541)::text, t.u(9542)::text, 'wrong tool', 'k-sw-h')), '23514');
+select t.eq('s7c: the halted bus cannot arrive (P0001 stale state)', t.e85(t.x85(t.u(6), 'shuttle_arrive', t.sess85(9541)::text, 'in_transit', 'c7-arr-h')), 'P0001');
+select t.eq('s7c: it cannot return to service (23514)', t.e85(t.x85(t.u(3), 'shuttle_return_to_service', t.sess85(9541)::text, 'out_of_service', 'c7-ret-h')), '23514');
+select t.eq('s7c: it cannot be ended (23514)', t.e85(t.x85(t.u(3), 'shuttle_end_session', t.sess85(9541)::text, 'out_of_service', 'c7-end-h')), '23514');
+select t.eq('s7c: the station swap of 0090 refuses it (23514)', t.e85(t.x85(t.u(3), 'shuttle_replace_vehicle', t.sess85(9541)::text, t.u(9542)::text, 'wrong tool', 'c7-sw-h')), '23514');
 select t.raises('s7c: a live session cannot be marked halted by hand (23514)', $$update shuttle_vehicle_sessions set out_of_service_from = 'halted' where vehicle_id = t.u(9546)$$, '23514');
 select t.raises('s7c: a halted session cannot change state by hand (23514)', $$update shuttle_vehicle_sessions set state = 'arrived', out_of_service_from = null where vehicle_id = t.u(9541)$$, '23514');
 
@@ -110,13 +110,13 @@ select t.eq('s7c: tickets still valid for their run: 4 boarded, same run', t.cnt
 select t.eq('s7c: the same key replays, nothing created twice', t.j85(t.x85(t.u(3), 'shuttle_resume_after_halt', t.sess85(9541)::text, t.u(9542)::text, 'spare bus sent', 'r1'), 'replayed')
   || '/' || t.cnt85($$select count(*) from shuttle_vehicle_sessions where vehicle_id = t.u(9542)$$)::text, 'true/1');
 select t.eq('s7c: another key on the finished session answers already_replaced', t.j85(t.x85(t.u(3), 'shuttle_resume_after_halt', t.sess85(9541)::text, t.u(9543)::text, 'again', 'r2'), 'outcome'), 'already_replaced');
-select t.eq('s7c: logged once (halt, resume, took over) and audited (2)', t.cnt85($$select count(*) from shuttle_events where kind in ('session.halted', 'session.resumed_after_halt', 'session.vehicle_took_over')$$)::text
-  || '/' || t.cnt85($$select count(*) from audit_logs where action in ('shuttle_session.emergency_halt', 'shuttle_session.resumed_after_halt')$$)::text, '3/2');
-select t.eq('s7c: the OLD session is closed to its driver, and the same driver arrives on the NEW one', t.e85(t.x85(t.u(6), 'shuttle_arrive', t.sess85(9541)::text, 'in_transit', 'k-arr-old')) || '/'
-  || t.j85(t.x85(t.u(6), 'shuttle_arrive', t.sess85(9542)::text, 'in_transit', 'k-arr-new'), 'state'), 'P0002/arrived');
-select t.eq('s7c: the passengers due at B alight through the new session (w2)', t.j85(t.x85(t.u(6), 'shuttle_alight', t.sess85(9542)::text, null, 'k-al'), 'alighted'), '1');
+select t.eq('s7c: logged once (halt, resume, took over) and audited (2)', t.cnt85($$select count(*) from shuttle_events where kind in ('session.halted', 'session.resumed_after_halt', 'session.vehicle_took_over') and session_id in (t.sess85(9541), t.sess85(9542))$$)::text
+  || '/' || t.cnt85($$select count(*) from audit_logs where action in ('shuttle_session.emergency_halt', 'shuttle_session.resumed_after_halt') and entity_id = t.sess85(9541)$$)::text, '3/2');
+select t.eq('s7c: the OLD session is closed to its driver, and the same driver arrives on the NEW one', t.e85(t.x85(t.u(6), 'shuttle_arrive', t.sess85(9541)::text, 'in_transit', 'c7-arr-old')) || '/'
+  || t.j85(t.x85(t.u(6), 'shuttle_arrive', t.sess85(9542)::text, 'in_transit', 'c7-arr-new'), 'state'), 'P0002/arrived');
+select t.eq('s7c: the passengers due at B alight through the new session (w2)', t.j85(t.x85(t.u(6), 'shuttle_alight', t.sess85(9542)::text, null, 'c7-al'), 'alighted'), '1');
 select t.eq('s7c: no drift in counters or tickets', t.cnt85($$select count(*) from app_private.shuttle_segment_drift() d where d.run_id = t.run85()$$)::text
-  || '/' || t.cnt85($$select count(*) from app_private.shuttle_ticket_drift() d where d.booking_id in (select id from shuttle_bookings where request_key like 'k-w%')$$)::text, '0/0');
+  || '/' || t.cnt85($$select count(*) from app_private.shuttle_ticket_drift() d where d.booking_id in (select id from shuttle_bookings where request_key like 'c7-w%')$$)::text, '0/0');
 
 -- restore
 update drivers set user_id = null where id = t.u(9551);

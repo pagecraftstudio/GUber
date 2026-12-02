@@ -21,7 +21,7 @@
 --   (the first by the trigger below, the others by their own state checks). shuttle_replace_driver still works on it. Only in_transit -> out_of_service may set 'halted'.
 -- SHORTCUTS: a halted session with nobody aboard cannot be closed without a resume (S8: manager "give up" action). The overdue job restarts its clock on the continuation leg.
 --   No customer notice (S8). Same driver on resume; change him afterwards with shuttle_replace_driver.
--- EXISTING OBJECTS CHANGED: the check on shuttle_vehicle_sessions.out_of_service_from (one more allowed value). Nothing else.
+-- EXISTING OBJECTS CHANGED: the check on shuttle_vehicle_sessions.out_of_service_from (one more allowed value); shuttle_session_state_guard() (out_of_service -> completed, halted sessions only).
 -- RUNNER NOTE: apply before deploying any code that calls these RPCs.
 set search_path = public, extensions;
 
@@ -36,6 +36,27 @@ begin
 end $$;
 alter table public.shuttle_vehicle_sessions
   add constraint shuttle_sessions_oos_from_check check (out_of_service_from is null or out_of_service_from in ('ready', 'arrived', 'halted'));
+
+-- 0075/0090 state guard + one move: a HALTED session may go out_of_service -> completed (the resume does it; shuttle_halt_guard below keeps every other way out closed)
+create or replace function app_private.shuttle_session_state_guard() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.day_id is distinct from old.day_id or new.vehicle_id is distinct from old.vehicle_id then
+    raise exception 'shuttle session bus and day cannot change' using errcode = '23514';
+  end if;
+  if old.replaced_by_session_id is not null and new.replaced_by_session_id is distinct from old.replaced_by_session_id then
+    raise exception 'a replaced shuttle session keeps its successor' using errcode = '23514';
+  end if;
+  if new.state is distinct from old.state and not (old.state = 'out_of_service' and new.state = 'completed' and old.out_of_service_from = 'halted') and not exists (
+       select 1 from (values ('ready','loading'), ('loading','in_transit'), ('in_transit','arrived'), ('arrived','loading'),
+                             ('ready','completed'), ('loading','completed'), ('arrived','completed'),
+                             ('ready','out_of_service'), ('loading','out_of_service'), ('arrived','out_of_service'), ('in_transit','out_of_service'),
+                             ('out_of_service','ready'), ('out_of_service','arrived')) v(a, b)
+       where v.a = old.state and v.b = new.state) then
+    raise exception 'invalid shuttle session transition % -> %', old.state, new.state using errcode = '23514';
+  end if;
+  return new;
+end $$;
 
 create function app_private.shuttle_halt_guard() returns trigger
 language plpgsql security definer set search_path = '' as $$

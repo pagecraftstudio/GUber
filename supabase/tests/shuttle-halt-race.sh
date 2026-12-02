@@ -73,4 +73,5 @@ sql <<SQL >/dev/null
 update plan_entitlements set bool_value = $( [ "$F" = null ] && echo null || echo "$F" ) where key='feature_shuttle_ops' and plan_id=(select id from plans where code='professional');
 update plan_entitlements set int_value = $( [ "$M" = null ] && echo null || echo "$M" ) where key='max_shuttle_vehicles' and plan_id=(select id from plans where code='professional');
 SQL
+[ $fail = 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail
