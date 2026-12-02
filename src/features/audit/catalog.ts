@@ -115,6 +115,7 @@ const ACTION_LABEL: Record<string, string> = {
   'shuttle_boarding.pass_boarded': 'Shuttle boarded with a pass',
   'shuttle_payment.collected': 'Shuttle cash collected',
   'shuttle_payment.voided': 'Shuttle payment voided',
+  'shuttle_payment.collected_late': 'Shuttle late payment collected',
   'route_plan.created': 'Subscription plan created',
   'route_plan.updated': 'Subscription plan updated',
   'route_plan.archived': 'Subscription plan archived',

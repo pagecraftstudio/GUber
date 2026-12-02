@@ -27,3 +27,4 @@ async function guarded<T>(work: (c: TenantServiceContext) => Promise<T>): Promis
 
 export async function collectPaymentAction(input: unknown): Promise<CashResult<PaymentAnswer>> { return guarded((c) => svc.collect(c, input)); }
 export async function voidPaymentAction(input: unknown): Promise<CashResult<PaymentAnswer>> { return guarded((c) => svc.voidPayment(c, input)); }
+export async function collectLatePaymentAction(input: unknown): Promise<CashResult<PaymentAnswer>> { return guarded((c) => svc.collectLate(c, input)); }

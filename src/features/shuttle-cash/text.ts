@@ -25,7 +25,7 @@ const EN: Strings = {
   method_: { cash: 'Cash', vodafone_cash: 'Vodafone Cash', instapay: 'InstaPay' },
   outcome: {
     collected: 'Collected.', already_paid: 'This ride is already fully paid.', over_collection: 'That is more than the balance.', pass_booking: 'This is a pass ride. It is never charged.',
-    not_boarded: 'The passenger has not boarded yet.', method_unavailable: 'The company does not accept this method.', voided: 'Payment voided.', already_voided: 'This payment was already voided.', unknown: 'Not accepted. Try again.',
+    not_boarded: 'The passenger has not boarded yet.', method_unavailable: 'The company does not accept this method.', voided: 'Payment voided.', already_voided: 'This payment was already voided.', not_reconciled: 'This day is not reconciled. Use Collect.', no_open_day: 'Open the next day of this service first. The cash is counted there.', unknown: 'Not accepted. Try again.',
   },
   collectedOk: (a) => `${a} collected.`, voidedOk: (a) => `${a} voided.`,
   errors: {
@@ -44,7 +44,7 @@ const AR: Strings = {
   method_: { cash: 'نقدًا', vodafone_cash: 'فودافون كاش', instapay: 'إنستا باي' },
   outcome: {
     collected: 'تم التحصيل.', already_paid: 'هذه الرحلة مدفوعة بالكامل.', over_collection: 'المبلغ أكبر من المتبقي.', pass_booking: 'هذه رحلة باقة. لا تُحصَّل عليها أجرة.',
-    not_boarded: 'الراكب لم يصعد بعد.', method_unavailable: 'الشركة لا تقبل هذه الطريقة.', voided: 'أُلغيت الدفعة.', already_voided: 'أُلغيت هذه الدفعة من قبل.', unknown: 'لم يُقبل. حاول مرة أخرى.',
+    not_boarded: 'الراكب لم يصعد بعد.', method_unavailable: 'الشركة لا تقبل هذه الطريقة.', voided: 'أُلغيت الدفعة.', already_voided: 'أُلغيت هذه الدفعة من قبل.', not_reconciled: 'هذا اليوم لم تتم تسويته. استخدم «حصّل».', no_open_day: 'افتح اليوم التالي لهذه الخدمة أولًا. تُحتسب النقدية فيه.', unknown: 'لم يُقبل. حاول مرة أخرى.',
   },
   collectedOk: (a) => `تم تحصيل ${a}.`, voidedOk: (a) => `أُلغي ${a}.`,
   errors: {
