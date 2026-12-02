@@ -1,5 +1,6 @@
 'use client';
 import { useDashLang } from '@/features/dashboard/lang';
+import { MoveBookingForm, type MoveTarget } from '@/features/shuttle-assign/ui/MoveBookingForm';
 import { CancelBookingForm, DecideForms } from './BoardForms';
 import { timeOf } from './boardFormat';
 import { SB } from './textBoard';
@@ -41,7 +42,7 @@ export function RequestRows({ items, canConfirm, showPhone }: { items: BoardBook
 }
 
 /** Confirmed and on-board bookings, or the closed ones: a table with who decided and, for confirmed ones, the cancel action. */
-export function BookingTable({ items, canConfirm, showPhone, allowCancel }: { items: BoardBooking[]; canConfirm: boolean; showPhone: boolean; allowCancel: boolean }) {
+export function BookingTable({ items, canConfirm, showPhone, allowCancel, moveTargets }: { items: BoardBooking[]; canConfirm: boolean; showPhone: boolean; allowCancel: boolean; moveTargets?: MoveTarget[] }) {
   const lang = useDashLang();
   const t = SB[lang];
   const time = timeOf(lang);
@@ -61,7 +62,7 @@ export function BookingTable({ items, canConfirm, showPhone, allowCancel }: { it
                   : b.decidedByName ? <p className="text-[13px] text-ink-muted">{t.decidedBy(b.decidedByName, time(b.decidedAt))}</p> : null}
               </td>
               <td className="p-2" dir="ltr">{b.liveTickets}</td>
-              {allowCancel && canConfirm && <td className="p-2">{b.status === 'confirmed' ? <CancelBookingForm bookingId={b.id} /> : null}</td>}
+              {allowCancel && canConfirm && <td className="p-2">{b.status === 'confirmed' ? <div className="space-y-2"><CancelBookingForm bookingId={b.id} />{moveTargets && moveTargets.length > 0 ? <MoveBookingForm bookingId={b.id} targets={moveTargets} /> : null}</div> : null}</td>}
             </tr>
           ))}
         </tbody>

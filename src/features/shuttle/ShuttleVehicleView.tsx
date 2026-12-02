@@ -69,7 +69,13 @@ function Actions({ d }: { d: VehicleDetail }) {
           )} />
       )}
       {st === 'arrived' && <ActionForm d={d} action="open_loading" label={atEnd ? t.reverseAtEnd : t.startLoading} />}
-      {st === 'out_of_service' && (
+      {st === 'out_of_service' && d.session.outOfServiceFrom === 'halted' && (
+        <div className="space-y-2">
+          <InlineAlert tone="warning">{t.halted}</InlineAlert>
+          <Link href="/dashboard/shuttle/assignments" className={buttonClass('primary', 'md', false)}>{t.openAssignments}</Link>
+        </div>
+      )}
+      {st === 'out_of_service' && d.session.outOfServiceFrom !== 'halted' && (
         <div className="space-y-2">
           <ActionForm d={d} action="return_to_service" label={t.returnToService} />
           <p className="text-[13px] text-ink-muted">{t.resumes(d.session.outOfServiceFrom === 'ready' ? SD[lang].state.ready : SD[lang].state.arrived)}</p>

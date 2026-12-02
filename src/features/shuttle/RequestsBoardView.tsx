@@ -1,44 +1,16 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { InlineAlert } from '@/ds/feedback/InlineAlert';
 import { buttonClass } from '@/ds/primitives/button-class';
 import { useDashLang } from '@/features/dashboard/lang';
 import { PageHeaderMasar } from '@/features/dashboard/masar/PageHeaderMasar';
 import { BookingTable, RequestRows } from './BookingRows';
+import type { MoveTarget } from '@/features/shuttle-assign/ui/MoveBookingForm';
 import { timeOf } from './boardFormat';
+import { useAutoRefresh } from './useAutoRefresh';
 import { SB } from './textBoard';
 import type { BoardRun, RequestsBoard } from './types';
-
-const REFRESH_MS = 10_000;
-
-/** The board refreshes itself while the tab is visible and online. A refresh only re-reads; nothing is decided by it. */
-function useAutoRefresh() {
-  const router = useRouter();
-  const [online, setOnline] = useState(true);
-  const [at, setAt] = useState<string>(() => new Date().toISOString());
-  useEffect(() => {
-    const tick = () => {
-      if (document.visibilityState !== 'visible' || !navigator.onLine) return;
-      router.refresh();
-      setAt(new Date().toISOString());
-    };
-    const sync = () => setOnline(navigator.onLine);
-    sync();
-    const id = window.setInterval(tick, REFRESH_MS);
-    window.addEventListener('online', sync);
-    window.addEventListener('offline', sync);
-    document.addEventListener('visibilitychange', tick);
-    return () => {
-      window.clearInterval(id);
-      window.removeEventListener('online', sync);
-      window.removeEventListener('offline', sync);
-      document.removeEventListener('visibilitychange', tick);
-    };
-  }, [router]);
-  return { online, at, refreshNow: () => { router.refresh(); setAt(new Date().toISOString()); } };
-}
 
 /** The shuttle has no public listing: this is the address customers use. It is built in the browser so it follows the domain the staff member is on. */
 function CustomerLink({ serviceId }: { serviceId: string }) {
@@ -72,7 +44,7 @@ function Hops({ run }: { run: BoardRun }) {
   );
 }
 
-function RunCard({ run, canConfirm, showPhone }: { run: BoardRun; canConfirm: boolean; showPhone: boolean }) {
+function RunCard({ run, canConfirm, showPhone, moveTargets }: { run: BoardRun; canConfirm: boolean; showPhone: boolean; moveTargets?: MoveTarget[] }) {
   const lang = useDashLang();
   const t = SB[lang];
   const open = run.bookings.filter((b) => b.status === 'requested');
@@ -97,7 +69,7 @@ function RunCard({ run, canConfirm, showPhone }: { run: BoardRun; canConfirm: bo
       </div>
       <div className="space-y-2">
         <h3 className="font-bold">{t.confirmed}</h3>
-        {live.length === 0 ? <p className="text-sm text-ink-secondary">{t.noneConfirmed}</p> : <BookingTable items={live} canConfirm={canConfirm} showPhone={showPhone} allowCancel />}
+        {live.length === 0 ? <p className="text-sm text-ink-secondary">{t.noneConfirmed}</p> : <BookingTable items={live} canConfirm={canConfirm} showPhone={showPhone} allowCancel moveTargets={moveTargets} />}
       </div>
       <details>
         <summary className="cursor-pointer text-sm font-medium">{t.closed} <span dir="ltr">({closed.length})</span></summary>
@@ -105,6 +77,12 @@ function RunCard({ run, canConfirm, showPhone }: { run: BoardRun; canConfirm: bo
       </details>
     </section>
   );
+}
+
+/** Runs a confirmed booking of `run` may move to: same day (the board is one day), same direction, still planned or active. The database decides; this only fills the picker. */
+function moveTargetsFor(run: BoardRun, all: BoardRun[], title: (no: number, plate: string) => string): MoveTarget[] {
+  return all.filter((r) => r.runId !== run.runId && r.direction === run.direction && (r.runStatus === 'planned' || r.runStatus === 'active'))
+    .map((r) => ({ id: r.runId, label: title(r.runNo, r.plate), hops: [...r.hops].sort((a, b) => a.pos - b.pos).map((h) => `${h.fromName} → ${h.toName}`) }));
 }
 
 export type RequestsBoardProps = { services: { id: string; name: string }[]; serviceId: string | null; board: RequestsBoard | null; canConfirm: boolean };
@@ -133,7 +111,7 @@ export function RequestsBoardView(p: RequestsBoardProps) {
           <>
             <p className="text-sm font-medium" aria-live="polite">{t.pending(board.pending)}</p>
             {board.day.status !== 'open' && <InlineAlert tone="warning">{t.dayNotOpen}</InlineAlert>}
-            {active.map((r) => <RunCard key={r.runId} run={r} canConfirm={p.canConfirm && board.day?.status === 'open'} showPhone={board.canSeePhone} />)}
+            {active.map((r) => <RunCard key={r.runId} run={r} canConfirm={p.canConfirm && board.day?.status === 'open'} showPhone={board.canSeePhone} moveTargets={moveTargetsFor(r, active, t.runTitle)} />)}
             {finished.length > 0 && (
               <details>
                 <summary className="cursor-pointer text-sm font-medium">{t.finishedRuns} <span dir="ltr">({finished.length})</span></summary>
