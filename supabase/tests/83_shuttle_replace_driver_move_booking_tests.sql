@@ -1,7 +1,7 @@
 -- 83: Continuous Shuttle S7a (migration 0089): replace the driver of a live session, move a confirmed booking to another run. Harness style.
 -- Users: u(3) manager (assign+confirm), u(4) operations (assign, NOT confirm), u(5) booking staff (confirm, NOT assign), u(6) driver of bus 9141, u(7) ownerB.
 -- Own fixtures (ids 91xx): route 9101 (A B C), service 9121, buses 9141..9144 (cap 4; 9143 runs BACKWARD), drivers 9151 (user u6, bus 9141), 9152 (bus 9142), 9153 spare, 9154 inactive,
--- 9155 spare with a scheduled trip in the next minutes, 9156 (bus 9143), 9157 (bus 9144).
+-- 9155 spare with a scheduled trip that is running now (it must overlap the rest of the day even a minute before midnight), 9156 (bus 9143), 9157 (bus 9144).
 select t.as_admin();
 delete from t.results where name like 's7a: %';
 create temp table s7a_saved as select
@@ -43,7 +43,7 @@ insert into drivers (id, company_id, user_id, full_name, phone, status) values
   (t.u(9157), t.u(101), null, 'S7a driver 7', '+201000091057', 'active');
 -- driver 5 has a scheduled trip starting in a few minutes
 insert into trips (id, company_id, route_id, bus_id, driver_id, departure_at, arrival_at, price, capacity, status)
-select t.u(9201), t.u(101), t.u(201), t.u(9145), t.u(9155), now() + interval '5 minutes', now() + interval '25 minutes', 50, 4, 'scheduled';
+select t.u(9201), t.u(101), t.u(201), t.u(9145), t.u(9155), now() - interval '1 minute', now() + interval '25 minutes', 50, 4, 'scheduled';
 
 select t.eq('s7a: the day starts (4 buses: three forward, bus 3 backward from the last station)', t.e83(t.x83(t.u(3), 'shuttle_start_day', t.u(9121)::text,
   (select (now() at time zone coalesce((select timezone from public.company_settings where company_id = t.u(101)), 'UTC'))::date)::text,

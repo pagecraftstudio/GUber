@@ -14,6 +14,8 @@ create or replace function t.w65() returns timestamptz language sql as $$ select
 
 delete from public.analytics_events; delete from public.search_events;
 delete from public.analytics_daily; delete from public.demand_gaps_daily; delete from public.analytics_cohorts_weekly;
+-- the events are three weeks old: make sure their monthly partitions exist (a fresh database only has the current and next months)
+select app_private.ensure_analytics_partition(d::date) from (select t.w65() + interval '1 day' as d union select t.w65() + interval '8 days') x;
 -- visitor A active in week W0 and W1; visitor B only W0; three searches for the same route typed three ways
 insert into public.analytics_events (occurred_at, session_id, surface, event, locale, device_class) values
   (t.w65() + interval '1 day',  'sess_A_00000000000001', 'marketplace', 'page_view', 'ar', 'mobile'),

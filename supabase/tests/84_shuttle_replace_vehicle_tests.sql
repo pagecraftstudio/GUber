@@ -43,7 +43,7 @@ insert into drivers (id, company_id, user_id, full_name, phone, status) values
   (t.u(9351), t.u(101), t.u(6), 'S7b driver 1', '+201000093051', 'active'), (t.u(9352), t.u(101), null, 'S7b driver 2', '+201000093052', 'active'),
   (t.u(9358), t.u(101), null, 'S7b trip driver', '+201000093058', 'active');
 insert into trips (id, company_id, route_id, bus_id, driver_id, departure_at, arrival_at, price, capacity, status)
-select t.u(9361), t.u(101), t.u(201), t.u(9346), t.u(9358), now() + interval '5 minutes', now() + interval '25 minutes', 50, 4, 'scheduled';
+select t.u(9361), t.u(101), t.u(201), t.u(9346), t.u(9358), now() - interval '1 minute', now() + interval '25 minutes', 50, 4, 'scheduled';
 
 select t.eq('s7b: the day starts (two buses, both forward from A)', t.e84(t.x84(t.u(3), 'shuttle_start_day', t.u(9321)::text,
   (select (now() at time zone coalesce((select timezone from public.company_settings where company_id = t.u(101)), 'UTC'))::date)::text,
