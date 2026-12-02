@@ -8,7 +8,7 @@ import { toCloseAnswer, toDayLedger, toReconcileAnswer } from './types';
 const D = '00000000-0000-4000-8000-000000009401';
 const C = '00000000-0000-4000-8000-000000009402';
 const repo = (): ShuttleCloseRepository => ({
-  ledger: vi.fn(async () => toDayLedger({})), close: vi.fn(async () => toCloseAnswer({})), reconcile: vi.fn(async () => toReconcileAnswer({})),
+  ledger: vi.fn(async () => toDayLedger({})), close: vi.fn(async () => toCloseAnswer({})), reconcile: vi.fn(async () => toReconcileAnswer({})), attention: vi.fn(async () => ({ halted: 0, overdueLegs: 0, requestsWaiting: 0 })),
 });
 
 describe('permission matrix', () => {
@@ -20,6 +20,8 @@ describe('permission matrix', () => {
     await s.reconcile(tenantCtx(['shuttle.config']), { dayId: D, declared: [] });
     await expect(s.ledger(tenantCtx(['shuttle.cash']), D)).rejects.toMatchObject({ code: 'forbidden' });
     await s.ledger(tenantCtx(['shuttle.read']), D);
+    await s.attention(tenantCtx(['shuttle.read']), D);
+    await expect(s.attention(tenantCtx(['shuttle.cash']), D)).rejects.toMatchObject({ code: 'forbidden' });
     expect([r.close, r.reconcile, r.ledger].map((f) => (f as ReturnType<typeof vi.fn>).mock.calls.length)).toEqual([1, 1, 1]);
   });
   it('validates after authorizing, and never reaches the database on bad input', async () => {

@@ -19,5 +19,6 @@ export default async function ShuttleClosePage({ searchParams }: { searchParams:
   const serviceId = services.find((s) => s.id === wanted)?.id ?? services[0]?.id ?? null; // only a live service of this company can be picked
   const overview = serviceId ? await shuttleService.overview(ctx, { serviceId }) : null;
   const ledger = overview?.day ? await shuttleCloseService.ledger(ctx, overview.day.id) : null;
-  return <CloseView services={services.map((s) => ({ id: s.id, name: s.name }))} serviceId={serviceId} ledger={ledger} canClose={has(PERMISSIONS.shuttleOperate)} canReconcile={has(PERMISSIONS.shuttleConfig)} />;
+  const attention = overview?.day ? await shuttleCloseService.attention(ctx, overview.day.id) : null;
+  return <CloseView services={services.map((s) => ({ id: s.id, name: s.name }))} serviceId={serviceId} ledger={ledger} canClose={has(PERMISSIONS.shuttleOperate)} canReconcile={has(PERMISSIONS.shuttleConfig)} attention={attention} />;
 }
