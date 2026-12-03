@@ -9,6 +9,7 @@ import { PageHeaderMasar } from '@/features/dashboard/masar/PageHeaderMasar';
 import { useActionForm } from '@/features/dashboard/useActionForm';
 import { ASSIGN } from '@/features/shuttle-assign/text';
 import { CASH } from '@/features/shuttle-cash/text';
+import { MT } from './textManifest';
 import { CLOSE } from '@/features/shuttle-close/text';
 import { cancelShuttleDayFormAction } from './actions';
 import { ST } from './text';
@@ -59,6 +60,7 @@ export function ShuttleOverviewView(p: ShuttleOverviewProps) {
                 className={buttonClass(x.id === p.serviceId ? 'primary' : 'secondary', 'md', false)}>{x.name}</Link>
             ))}
             <Link href={`/dashboard/shuttle/requests${p.serviceId ? `?service=${p.serviceId}` : ''}`} className={buttonClass('secondary', 'md', false)}>{SB[lang].requestsLink}</Link>
+            {p.serviceId && <Link href={`/dashboard/shuttle/manifest?service=${p.serviceId}`} className={buttonClass('secondary', 'md', false)}>{MT[lang].title}</Link>}
             {p.canOperate && p.serviceId && <Link href={`/dashboard/shuttle/assignments?service=${p.serviceId}`} className={buttonClass('secondary', 'md', false)}>{ASSIGN[lang].title}</Link>}
             {p.canOperate && <Link href={`/dashboard/shuttle/close${p.serviceId ? `?service=${p.serviceId}` : ''}`} className={buttonClass('secondary', 'md', false)}>{CLOSE[lang].title}</Link>}
             {p.canCash && <Link href={`/dashboard/shuttle/cash${p.serviceId ? `?service=${p.serviceId}` : ''}`} className={buttonClass('secondary', 'md', false)}>{CASH[lang].pageTitle}</Link>}
