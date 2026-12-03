@@ -20,6 +20,7 @@ import { SHELL_TEXT } from '@/ds/shell/text';
 import { formatYear } from '@/ds/format';
 import { DigitalTicketView } from '../public/DigitalTicketView';
 import { MarketplaceMasarView } from '../masar/MarketplaceMasarView';
+import { MarketplaceFastTrips } from '@/features/fast-trips/MarketplaceFastTrips';
 
 import { ToastContainer, ToastMessage } from '../common/Toast';
 import { demoDate, demoDestLocationId } from '../../lib/demoDefaults';
@@ -199,6 +200,7 @@ export const MasterMarketplace: React.FC = () => {
           onSearch={handleSearch} onFilter={handleFilterChange} onReset={handleResetFilters}
           freeFor={freeFor} companyRatings={companyRatings} onBook={handleStartBooking} onOperator={(cid) => setSelectedCompanyId(cid)}
         />
+        <MarketplaceFastTrips />
       </div>
       <QuietFooter credit={SHELL_TEXT[locale].poweredBy}>© {formatYear(new Date(), locale)} {SHELL_TEXT[locale].productName}{isMockMode() ? ' · ' : ''}{isMockMode() ? t('demoDataNotice') : ''}</QuietFooter>
       <CompanyProfileModal isOpen={!!selectedCompanyId} onClose={() => setSelectedCompanyId(null)} company={selectedCompanyObj} companyTrips={companyTrips} onBookTrip={handleStartBooking} />

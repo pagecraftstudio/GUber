@@ -12,6 +12,8 @@ import { findPage, SiteView, type SiteLinks } from './SiteView';
 import { DEFAULT_SITE_LOCALE, parseLocale, pick, type SiteLocale } from './text';
 import { getSiteTrips, type SiteTrip } from './trips-data';
 import { getSitePlans } from './plans-data';
+import { getFastTrips } from '@/features/fast-trips/data';
+import type { FastTripRow } from '@/features/fast-trips/schema';
 import { needsPlans, type SitePlan } from './plans';
 import { getSiteRating } from './rating-data';
 import type { SiteRating } from './SiteRatingBadge';
@@ -65,6 +67,14 @@ export async function renderSitePage(slug: string, pageSlug: string | null, sp: 
     if (!tenant) notFound();
     plans = await getSitePlans(tenant.companyId);
   }
+  // Fast trips (home page only). Like the rating, they never block the page: any failure, including resolving the tenant, just means no section.
+  let fastTrips: FastTripRow[] = [];
+  if (pageSlug === null) {
+    try {
+      const tenant = await tenantOf();
+      if (tenant) fastTrips = await getFastTrips(tenant.companyId);
+    } catch { fastTrips = []; }
+  }
   // The rating never blocks the page: any failure (including resolving the tenant) just means no badge.
   let rating: SiteRating | null = null;
   try {
@@ -79,7 +89,7 @@ export async function renderSitePage(slug: string, pageSlug: string | null, sp: 
   };
   return (
     <>
-      <SiteView data={data} page={page} pageSlug={pageSlug} locale={locale} supabaseUrl={env.NEXT_PUBLIC_SUPABASE_URL} trips={trips} plans={plans} links={links} rating={rating} track />
+      <SiteView data={data} page={page} pageSlug={pageSlug} locale={locale} supabaseUrl={env.NEXT_PUBLIC_SUPABASE_URL} trips={trips} plans={plans} fastTrips={fastTrips} links={links} rating={rating} track />
       {/* Consent banner + page views for THIS site (P10). Consent is per host, so a visitor is asked here too. The privacy notice lives on the platform host in both tenant modes. */}
       <AnalyticsRoot site locale={locale} privacyHref={platformUrl(cfg, '/privacy')} />
     </>
