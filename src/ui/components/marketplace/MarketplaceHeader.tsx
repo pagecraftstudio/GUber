@@ -32,7 +32,7 @@ export const MarketplaceHeader: React.FC<MarketplaceHeaderProps> = ({ onBrowseOp
       isDark={resolvedTheme === 'dark'}
       onToggleTheme={toggleTheme}
       user={isAuthenticated && user ? { fullName: user.fullName, email: user.email, studentId: user.studentId } : null}
-      text={{ logIn: t('logIn'), register: t('register'), myBookings: t('myBookings'), portal: t('customerPortal'), signOut: t('signOut') }}
+      text={{ logIn: t('logIn'), register: t('register'), myBookings: t('myBookings'), portal: t('customerPortal'), signOut: t('signOut'), myDashboard: t('myDashboard') }}
       onMyBookings={() => setActiveView('customer')}
       onPortal={() => setActiveView('customer')}
       onSignOut={() => { void signOut(); }}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accessState, can, canAny, hasPlatformRole, homePathFor } from './permissions';
+import { accessState, can, canAny, hasPlatformRole, homePathFor, landingPathFor } from './permissions';
 import type { AuthContext } from './types';
 
 const base: AuthContext = {
@@ -89,5 +89,20 @@ describe('accessState() / homePathFor()', () => {
   });
   it('deactivated beats everything', () => {
     expect(accessState({ ...tenant(), platformRole: 'super_admin', isActive: false })).toBe('deactivated');
+  });
+});
+
+describe('landingPathFor(): nobody is pushed into an operator area by logging in', () => {
+  it('staff, drivers and platform admins land on the public side; customers keep their portal; deactivated accounts see the notice', () => {
+    expect(landingPathFor(null)).toBe('/');
+    expect(landingPathFor({ ...base, platformRole: 'super_admin' })).toBe('/');
+    expect(landingPathFor(tenant())).toBe('/');
+    expect(landingPathFor(tenant({ roleKey: 'driver', permissions: ['trips.read_assigned'] }))).toBe('/');
+    expect(landingPathFor(tenant({ companyStatus: 'suspended' }))).toBe('/');
+    expect(landingPathFor(base)).toBe('/my-bookings');
+    expect(landingPathFor({ ...base, isActive: false })).toBe('/no-access');
+  });
+  it('the operator area is still resolved by homePathFor (the "My dashboard" button)', () => {
+    expect(homePathFor(tenant())).toBe('/dashboard');
   });
 });

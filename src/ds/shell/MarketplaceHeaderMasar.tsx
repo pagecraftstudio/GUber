@@ -9,6 +9,7 @@ import { buttonClass } from '../primitives/button-class';
 import { cx, FOCUS } from '../primitives/cx';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { AccountMenu, MenuAction } from './AccountMenu';
+import { DashboardMenuAction } from './DashboardMenuAction';
 import { PoweredByMalaky } from './PoweredByMalaky';
 import { SHELL_TEXT } from './text';
 
@@ -21,7 +22,7 @@ export interface MarketplaceHeaderMasarProps {
   isDark: boolean;
   onToggleTheme: () => void;
   user?: { fullName: string; email?: string | null; studentId?: string | null } | null;
-  text: { logIn: string; register: string; myBookings: string; portal: string; signOut: string };
+  text: { logIn: string; register: string; myBookings: string; portal: string; signOut: string; myDashboard: string };
   onMyBookings: () => void;
   onPortal: () => void;
   onSignOut: () => void;
@@ -53,6 +54,7 @@ export function MarketplaceHeaderMasar(p: MarketplaceHeaderMasarProps) {
             <AccountMenu label={st.account} name={p.user.fullName} detail={p.user.studentId ? <Identifier value={p.user.studentId} /> : p.user.email ?? undefined}>
               <MenuAction icon={<Ticket size={16} strokeWidth={1.5} />} onClick={p.onMyBookings}>{p.text.myBookings}</MenuAction>
               <MenuAction icon={<User size={16} strokeWidth={1.5} />} onClick={p.onPortal}>{p.text.portal}</MenuAction>
+              <DashboardMenuAction label={p.text.myDashboard} />
               <MenuAction tone="destructive" icon={<LogOut size={16} strokeWidth={1.5} />} onClick={p.onSignOut}>{p.text.signOut}</MenuAction>
             </AccountMenu>
             </>

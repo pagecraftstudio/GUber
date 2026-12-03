@@ -8,7 +8,7 @@ vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({ redirect: (to: string) => redirectSpy(to) }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: { signInWithPassword, resetPasswordForEmail, signUp, signOut: vi.fn() }, rpc: vi.fn(async () => ({ data: [{ email: 'a@b.test' }] })) }) }));
 vi.mock('@/lib/auth/context', () => ({ loadContext: async () => ({ home: '/dashboard' }) }));
-vi.mock('@/lib/auth/permissions', () => ({ homePathFor: () => '/dashboard' }));
+vi.mock('@/lib/auth/permissions', () => ({ homePathFor: () => '/dashboard', landingPathFor: () => '/' }));
 vi.mock('@/lib/auth/guards', () => ({ requireUser: async () => ({}) }));
 vi.mock('@/lib/env', () => ({ getEnv: () => ({ NEXT_PUBLIC_SITE_URL: 'https://app.example.test' }) }));
 import { forgotPasswordAction, loginAction } from './actions';

@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { UiRoot } from '@/ui/UiRoot';
 import { getAuthContext } from '@/lib/auth/context';
-import { homePathFor } from '@/lib/auth/permissions';
+import { landingPathFor } from '@/lib/auth/permissions';
 import { safeNextPath } from '@/lib/auth/redirect';
 
 export const metadata = { title: 'Create account', robots: { index: false, follow: true } };
@@ -11,6 +11,6 @@ export default async function CustomerRegisterPage({ searchParams }: { searchPar
   const raw = (await searchParams).next;
   const next = safeNextPath(Array.isArray(raw) ? raw[0] : raw, '');
   const ctx = await getAuthContext();
-  if (ctx) redirect(safeNextPath(next, homePathFor(ctx)));
+  if (ctx) redirect(safeNextPath(next, landingPathFor(ctx)));
   return <UiRoot authPage="register" nextAfterAuth={next || undefined} />;
 }

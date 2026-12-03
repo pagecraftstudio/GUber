@@ -14,6 +14,7 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/auth/context', () => ({ getAuthContext: async () => ctxHolder.ctx }));
 vi.mock('@/lib/auth/permissions', () => ({
   homePathFor: (c: { home: string } | null) => (c ? c.home : '/'),
+  landingPathFor: (c: { home: string; landing?: string } | null) => (c ? (c.landing ?? c.home) : '/'),
   accessState: (c: { state?: string }) => c.state ?? 'customer',
 }));
 const recordServerEvent = vi.fn(async () => undefined);
@@ -52,9 +53,9 @@ describe('GET /auth/confirm', () => {
       expect(r.location, bad).toBe('https://app.example.test/my-bookings');
     }
   });
-  it('operator session with no next -> the operator home resolved from the session', async () => {
-    ctxHolder.ctx = { home: '/driver' };
-    expect((await call('token_hash=h&type=email')).location).toBe('https://app.example.test/driver');
+  it('operator session with no next -> the public side, NOT their operator area (that is a click on "My dashboard")', async () => {
+    ctxHolder.ctx = { home: '/driver', landing: '/' };
+    expect((await call('token_hash=h&type=email')).location).toBe('https://app.example.test/');
   });
   it('recovery link lands on the password form even without next', async () => {
     expect((await call('token_hash=h&type=recovery')).location).toBe('https://app.example.test/reset-password');

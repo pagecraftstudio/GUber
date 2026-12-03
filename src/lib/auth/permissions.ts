@@ -53,7 +53,23 @@ export function accessState(ctx: AuthContext | null): AccessState {
   return 'customer';
 }
 
-/** Where a signed-in user belongs after login. */
+/**
+ * Where a signed-in user lands after login when nothing asked for a specific page: the public side, for EVERYONE (staff included).
+ * Nobody is pushed into an operator area automatically; staff reach theirs through the "My dashboard" button, which uses homePathFor.
+ * A deactivated account still goes to its notice page; a customer keeps their portal.
+ */
+export function landingPathFor(ctx: AuthContext | null): string {
+  switch (accessState(ctx)) {
+    case 'customer':
+      return CUSTOMER_HOME_PATH;
+    case 'deactivated':
+      return '/no-access';
+    default:
+      return MARKETPLACE_PATH;
+  }
+}
+
+/** The operator area a signed-in user belongs to (dashboard, driver app, admin, suspended notice). Reached by a click, never by login. */
 export function homePathFor(ctx: AuthContext | null): string {
   switch (accessState(ctx)) {
     case 'platform':
