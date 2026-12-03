@@ -8,7 +8,7 @@ import { AuthCaptchaField } from '@/components/captcha/AuthCaptchaField';
 import { loginAction } from '@/features/auth/actions';
 import { readFlash, type RawSearchParams } from '@/features/auth/search-params';
 import { getAuthContext } from '@/lib/auth/context';
-import { homePathFor } from '@/lib/auth/permissions';
+import { landingPathFor } from '@/lib/auth/permissions';
 import { safeNextPath } from '@/lib/auth/redirect';
 import { CUSTOMER_LOGIN_PATH } from '@/lib/auth/paths';
 
@@ -17,7 +17,7 @@ export const metadata = { title: 'Operator sign in' };
 export default async function LoginPage({ searchParams }: { searchParams: RawSearchParams }) {
   const ctx = await getAuthContext();
   const { error, notice, next } = await readFlash(searchParams);
-  if (ctx) redirect(safeNextPath(next, homePathFor(ctx)));
+  if (ctx) redirect(safeNextPath(next, landingPathFor(ctx)));
 
   return (
     <AuthCard title="Operator sign in" subtitle="For transport company staff, drivers and platform administrators.">

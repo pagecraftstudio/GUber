@@ -64,28 +64,28 @@ describe('customer (signed in, no membership, no platform role)', () => {
 });
 
 describe('company staff', () => {
-  it('reach the dashboard, not the customer portal, not /admin', async () => {
+  it('reach the dashboard and the customer side (nothing bounces them), not /admin', async () => {
     current = staff;
     expect(await dest(() => requireTenant())).toBe('ALLOWED');
-    expect(await dest(() => requireCustomer())).toBe('/dashboard');
+    expect(await dest(() => requireCustomer())).toBe('ALLOWED');
     expect(await dest(() => requirePlatform())).toBe('404');
   });
   it('missing permission is refused even inside their own company', async () => {
     current = staff;
     expect(await dest(() => requireTenant('billing.write'))).toBe('/dashboard?error=forbidden');
   });
-  it('staff of a suspended company are locked out, not downgraded to customers', async () => {
+  it('staff of a suspended company are locked out of the company area but may still use the customer side', async () => {
     current = member(['trips.read'], { companyStatus: 'suspended' });
     expect(await dest(() => requireTenant())).toBe('/suspended');
-    expect(await dest(() => requireCustomer())).toBe('/suspended');
+    expect(await dest(() => requireCustomer())).toBe('ALLOWED');
   });
 });
 
 describe('driver', () => {
-  it('reaches /driver, is sent back to /driver from customer portal, and cannot use staff-only pages as a staff user', async () => {
+  it('reaches /driver and may use the customer side', async () => {
     current = driver;
     expect(await dest(() => requireDriver())).toBe('ALLOWED');
-    expect(await dest(() => requireCustomer())).toBe('/driver');
+    expect(await dest(() => requireCustomer())).toBe('ALLOWED');
   });
   it('plain staff without trips.read_assigned cannot enter /driver', async () => {
     current = staff;
@@ -94,10 +94,10 @@ describe('driver', () => {
 });
 
 describe('platform admin', () => {
-  it('reaches /admin and is kept out of the customer portal', async () => {
+  it('reaches /admin and may use the customer side', async () => {
     current = admin;
     expect(await dest(() => requirePlatform())).toBe('ALLOWED');
-    expect(await dest(() => requireCustomer())).toBe('/admin');
+    expect(await dest(() => requireCustomer())).toBe('ALLOWED');
   });
   it('deactivated super admin gets nothing', async () => {
     current = { ...admin, isActive: false };

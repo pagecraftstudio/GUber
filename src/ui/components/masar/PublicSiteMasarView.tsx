@@ -13,6 +13,7 @@ import { formatClock, formatMoney, formatNumber, formatYear } from '@/ds/format'
 import { TripCard } from '@/ds/domain/Trip';
 import { morphOpen } from '@/ds/motion/morph';
 import { AccountMenu, MenuAction } from '@/ds/shell/AccountMenu';
+import { DashboardMenuAction } from '@/ds/shell/DashboardMenuAction';
 import { QuietFooter } from '@/ds/shell/MarketplaceHeaderMasar';
 import { useLocale } from '../../context/LocaleContext';
 import { useTenant } from '../../context/TenantContext';
@@ -63,6 +64,7 @@ export function PublicHeaderMasar({ onBook }: { onBook: () => void }) {
             <AccountMenu label={x.account} name={user.fullName} detail={user.studentId ? <Identifier value={user.studentId} /> : user.email}>
               <MenuAction icon={<Ticket size={16} strokeWidth={1.5} />} onClick={() => setActiveView('customer')}>{t('myBookings')}</MenuAction>
               <MenuAction icon={<User size={16} strokeWidth={1.5} />} onClick={() => setActiveView('customer')}>{t('customerPortal')}</MenuAction>
+              <DashboardMenuAction label={t('myDashboard')} />
               <MenuAction tone="destructive" icon={<LogOut size={16} strokeWidth={1.5} />} onClick={() => { void signOut(); }}>{t('signOut')}</MenuAction>
             </AccountMenu>
           ) : (

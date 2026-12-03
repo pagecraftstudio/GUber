@@ -166,7 +166,7 @@ describe('driver shell', () => {
 });
 
 describe('marketplace header and footer', () => {
-  const base = { links: [{ label: 'Search trips', href: '#search-section' }, { label: 'My bookings', href: '/my-bookings' }, { label: 'Operator login', href: '/company/login', quiet: true }], langLabel: 'عربي', onToggleLang: vi.fn(), isDark: false, onToggleTheme: vi.fn(), onMyBookings: vi.fn(), onPortal: vi.fn(), onSignOut: vi.fn(), text: { logIn: 'Log in', register: 'Register', myBookings: 'My trips', portal: 'Portal', signOut: 'Sign out' } };
+  const base = { links: [{ label: 'Search trips', href: '#search-section' }, { label: 'My bookings', href: '/my-bookings' }, { label: 'Operator login', href: '/company/login', quiet: true }], langLabel: 'عربي', onToggleLang: vi.fn(), isDark: false, onToggleTheme: vi.fn(), onMyBookings: vi.fn(), onPortal: vi.fn(), onSignOut: vi.fn(), text: { logIn: 'Log in', register: 'Register', myBookings: 'My trips', portal: 'Portal', signOut: 'Sign out', myDashboard: 'My dashboard' } };
   it('signed out: log in is a text link and Register is the one button-styled action', () => {
     render(<MarketplaceHeaderMasar lang="en" {...base} />);
     expect(screen.getAllByRole('link', { name: 'Log in' })[0]).toBeTruthy();
@@ -218,7 +218,7 @@ describe('axe on every shell, both languages', () => {
   it('admin', async () => { path = '/admin'; expect(await run(<AdminShellMasar fullName="Mona" roleLabel="staff" items={[{ href: '/admin', label: 'Overview', available: true }, { href: '/admin/x', label: 'X', available: false }]} logoutAction={() => {}}><h1>Overview</h1></AdminShellMasar>)).toEqual([]); });
   it('driver', async () => { expect(await run(<DriverShellMasar companyName="Delta" driverName="Karim" logoutAction={() => {}}><h1>Trips</h1></DriverShellMasar>)).toEqual([]); });
   for (const lang of ['en', 'ar'] as const) {
-    it(`marketplace header ${lang}`, async () => { expect(await run(<><MarketplaceHeaderMasar lang={lang} {...{ links: [{ label: 'Search', href: '#s' }], langLabel: 'x', onToggleLang() {}, isDark: false, onToggleTheme() {}, onMyBookings() {}, onPortal() {}, onSignOut() {}, text: { logIn: 'a', register: 'b', myBookings: 'c', portal: 'd', signOut: 'e' } }} /><main><h1>Trips</h1></main></>)).toEqual([]); });
+    it(`marketplace header ${lang}`, async () => { expect(await run(<><MarketplaceHeaderMasar lang={lang} {...{ links: [{ label: 'Search', href: '#s' }], langLabel: 'x', onToggleLang() {}, isDark: false, onToggleTheme() {}, onMyBookings() {}, onPortal() {}, onSignOut() {}, text: { logIn: 'a', register: 'b', myBookings: 'c', portal: 'd', signOut: 'e', myDashboard: 'f' } }} /><main><h1>Trips</h1></main></>)).toEqual([]); });
   }
 });
 

@@ -456,6 +456,7 @@ export const translations = {
 
     // Phase B Auth & Customer Portal
     customerPortal: 'Customer Portal',
+    myDashboard: 'My dashboard',
     myBookings: 'My Trips & Bookings',
     signIn: 'Sign In',
     logIn: 'Log In',
@@ -976,6 +977,7 @@ export const translations = {
 
     // Phase B Auth & Customer Portal
     customerPortal: 'بوابة الراكب',
+    myDashboard: 'لوحة التحكم الخاصة بي',
     myBookings: 'رحلاتي وحجوزاتي',
     signIn: 'تسجيل الدخول',
     logIn: 'تسجيل الدخول',

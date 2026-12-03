@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { audienceFrom, confirmFailurePath, confirmLandingPath } from '@/lib/auth/redirect';
 import { CUSTOMER_LOGIN_PATH, MARKETPLACE_PATH } from '@/lib/auth/paths';
 import { getAuthContext } from '@/lib/auth/context';
-import { accessState, homePathFor } from '@/lib/auth/permissions';
+import { accessState, landingPathFor } from '@/lib/auth/permissions';
 import { getEnv } from '@/lib/env';
 import { isFreshAccount, recordServerEvent } from '@/lib/analytics/server-event';
 
@@ -59,7 +59,7 @@ async function finishGoogleSignIn(code: string, rawNext: string | null, origin: 
   // Analytics (P10): sent from here because the browser has left the site. Only a customer who passed the gate above is counted.
   const u = exchanged?.user;
   if (u) await recordServerEvent(supabase, u.id, isFreshAccount(u.created_at, u.last_sign_in_at) ? 'sign_up' : 'sign_in', { method: 'google' }, '/auth/confirm');
-  return NextResponse.redirect(new URL(confirmLandingPath(rawNext, null, homePathFor(ctx)), origin));
+  return NextResponse.redirect(new URL(confirmLandingPath(rawNext, null, landingPathFor(ctx)), origin));
 }
 
 export async function GET(request: NextRequest) {
@@ -88,7 +88,7 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.verifyOtp({ type: type as EmailOtpType, token_hash: tokenHash });
     if (!error) {
       const ctx = await getAuthContext();
-      const home = ctx ? homePathFor(ctx) : MARKETPLACE_PATH;
+      const home = ctx ? landingPathFor(ctx) : MARKETPLACE_PATH;
       return NextResponse.redirect(new URL(confirmLandingPath(rawNext, type, home), origin));
     }
   }

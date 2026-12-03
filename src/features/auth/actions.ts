@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { loadContext } from '@/lib/auth/context';
 import { recordPlatformLogin } from '@/lib/auth/record-platform-login';
-import { homePathFor } from '@/lib/auth/permissions';
+import { landingPathFor } from '@/lib/auth/permissions';
 import { audienceFrom, safeNextPath } from '@/lib/auth/redirect';
 import { COMPANY_LOGIN_PATH } from '@/lib/auth/paths';
 import { getEnv } from '@/lib/env';
@@ -63,7 +63,7 @@ export async function loginAction(formData: FormData): Promise<void> {
     redirect(url(COMPANY_LOGIN_PATH, { error: 'login_failed' }));
   }
   if (ctx.platformRole) await recordPlatformLogin(supabase);   // new-device alert (0067); never blocks the sign-in
-  redirect(safeNextPath(next, homePathFor(ctx)));
+  redirect(safeNextPath(next, landingPathFor(ctx))); // staff are not sent to the dashboard: the public side, or the page they came for
 }
 
 export async function logoutAction(): Promise<void> {
@@ -103,7 +103,7 @@ export async function resetPasswordAction(formData: FormData): Promise<void> {
   if (error) redirect(url('/reset-password', { error: error.code === 'weak_password' ? 'weak_password' : 'generic' }));
 
   await supabase.auth.signOut({ scope: 'others' }); // a reset must kill every other session
-  redirect(url(homePathFor(ctx), { notice: 'password_updated' }));
+  redirect(url(landingPathFor(ctx), { notice: 'password_updated' }));
 }
 
 // ---------------------------------------------------------------- invitations

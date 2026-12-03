@@ -20,15 +20,15 @@ export async function requireUser(): Promise<AuthContext> {
 }
 
 /**
- * Signed-in marketplace customer (no staff membership, no platform role). Staff, drivers and platform admins are
- * bounced to their own area, so the customer portal and the operator areas never overlap. Data access is still
- * enforced by RLS (own customers rows only); this is routing + defence in depth.
+ * Any signed-in, active account may use the customer side: browse, book, subscribe. Company staff, drivers and platform admins are people too,
+ * and they are NOT bounced to their operator area (they open it with the "My dashboard" button). Being a customer is not a role: it is owning
+ * customers rows (user_id = auth.uid()), and data access is enforced by RLS on those rows, never by this guard. A deactivated account is the only exception.
  */
 export async function requireCustomer(next: string = CUSTOMER_HOME_PATH): Promise<AuthContext> {
   const ctx = await getAuthContext();
   // `next` is where the sign-in brings them back to; it is re-checked against the allow-list on the login page and /continue.
   if (!ctx) redirect(`${CUSTOMER_LOGIN_PATH}?next=${encodeURIComponent(safeNextPath(next, CUSTOMER_HOME_PATH))}`);
-  if (accessState(ctx) !== 'customer') redirect(homePathFor(ctx));
+  if (accessState(ctx) === 'deactivated') redirect(homePathFor(ctx));
   return ctx;
 }
 
