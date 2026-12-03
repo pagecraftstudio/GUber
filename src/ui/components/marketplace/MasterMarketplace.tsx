@@ -194,13 +194,13 @@ export const MasterMarketplace: React.FC = () => {
     <div className="flex min-h-screen flex-col justify-between bg-surface-page">
       <div>
         <MarketplaceHeader onBrowseOperators={() => setSelectedCompanyId(companies[0]?.id || null)} />
+        <MarketplaceFastTrips />
         <MarketplaceMasarView
           locations={locations} companies={companies} params={searchParams} trips={trips} total={totalResults} loading={loading}
           page={currentPage} pageSize={pageSize} onPage={setCurrentPage}
           onSearch={handleSearch} onFilter={handleFilterChange} onReset={handleResetFilters}
           freeFor={freeFor} companyRatings={companyRatings} onBook={handleStartBooking} onOperator={(cid) => setSelectedCompanyId(cid)}
         />
-        <MarketplaceFastTrips />
       </div>
       <QuietFooter credit={SHELL_TEXT[locale].poweredBy}>© {formatYear(new Date(), locale)} {SHELL_TEXT[locale].productName}{isMockMode() ? ' · ' : ''}{isMockMode() ? t('demoDataNotice') : ''}</QuietFooter>
       <CompanyProfileModal isOpen={!!selectedCompanyId} onClose={() => setSelectedCompanyId(null)} company={selectedCompanyObj} companyTrips={companyTrips} onBookTrip={handleStartBooking} />

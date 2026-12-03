@@ -58,8 +58,8 @@ export function SiteView({ data, page, pageSlug, locale, supabaseUrl, trips, pla
         </div>
       </header>
       <main>
-        <Sections sections={page.sections} ctx={ctx} {...(editor ? { editor } : {})} />
         {pageSlug === null && !editor ? <FastTripsSection rows={fastTrips} locale={locale} /> : null}
+        <Sections sections={page.sections} ctx={ctx} {...(editor ? { editor } : {})} />
       </main>
       <SiteFooter ctx={ctx} name={name} />
     </div>
