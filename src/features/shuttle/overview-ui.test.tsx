@@ -55,4 +55,16 @@ describe('ShuttleOverviewView (grouped links)', () => {
     const r = await axe.run(container, { rules: { region: { enabled: false } } });
     expect(r.violations).toEqual([]);
   });
+  it('lists earlier open days with a link to each, so a forgotten day can be closed; nothing when there are none', () => {
+    view(props('ready', { earlier: ['2026-12-03', '2026-12-02'] }));
+    expect(screen.getByText('A shuttle day was never closed')).toBeTruthy();
+    expect(screen.getByRole('link', { name: '2026-12-03' }).getAttribute('href')).toBe('/dashboard/shuttle?service=s&date=2026-12-03');
+    cleanup();
+    view(props('ready', { earlier: [] }));
+    expect(screen.queryByText('A shuttle day was never closed')).toBeNull();
+  });
+  it('viewing a past day sends the Close link to that same day', () => {
+    view(props('completed', { date: '2026-12-03' }));
+    expect(screen.getAllByRole('link').find((a) => a.getAttribute('href')?.startsWith('/dashboard/shuttle/close'))!.getAttribute('href')).toBe('/dashboard/shuttle/close?service=s&date=2026-12-03');
+  });
 });
