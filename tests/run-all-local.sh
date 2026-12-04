@@ -41,18 +41,13 @@ for f in 02_tests 03_auth_tests 04_tenant_guard_tests 05_booking_tests 06_trip_m
 done
 DB=bus_sql bash supabase/tests/lock-oracle.sh; rc=$?; echo "lock-oracle exit $rc"; [ $rc = 0 ] || fail=1
 DB=bus_sql bash supabase/tests/publish-race.sh; rc=$?; echo "publish-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-day-race.sh; rc=$?; echo "shuttle-day-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-leg-race.sh; rc=$?; echo "shuttle-leg-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-capacity-race.sh; rc=$?; echo "shuttle-capacity-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-intake-race.sh; rc=$?; echo "shuttle-intake-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-ticket-race.sh; rc=$?; echo "shuttle-ticket-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-boarding-race.sh; rc=$?; echo "shuttle-boarding-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-alight-race.sh; rc=$?; echo "shuttle-alight-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-entitlement-race.sh; rc=$?; echo "shuttle-entitlement-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-replace-race.sh; rc=$?; echo "shuttle-replace-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-swap-race.sh; rc=$?; echo "shuttle-swap-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-halt-race.sh; rc=$?; echo "shuttle-halt-race exit $rc"; [ $rc = 0 ] || fail=1
-DB=bus_sql bash supabase/tests/shuttle-close-race.sh; rc=$?; echo "shuttle-close-race exit $rc"; [ $rc = 0 ] || fail=1
+# Each shuttle race gets its own database (migrations + fixtures + suite 70, plan caps lifted): they leave fixtures behind and need real caps headroom.
+for r in day leg capacity intake ticket boarding alight entitlement replace swap halt close; do
+  DB=bus_sql bash tests/integration/reset-db.sh >/dev/null || fail=1
+  $PSQL -q -d bus_sql -f supabase/tests/70_shuttle_days_sessions_tests.sql >/dev/null 2>&1
+  $PSQL -q -d bus_sql -c "update plan_entitlements set int_value = 400 where key in ('max_shuttle_vehicles','max_buses','max_drivers','max_routes') and plan_id = (select id from plans where code = 'professional')" -c "update plan_entitlements set bool_value = true where key = 'feature_shuttle_ops' and plan_id = (select id from plans where code = 'professional')" >/dev/null
+  DB=bus_sql bash supabase/tests/shuttle-$r-race.sh; rc=$?; echo "shuttle-$r-race exit $rc"; [ $rc = 0 ] || fail=1
+done
 
 step "integration: services + booking on pristine bus_int"
 DB=bus_int bash tests/integration/reset-db.sh >/dev/null || fail=1
