@@ -6,6 +6,7 @@ import { InlineAlert } from '@/ds/feedback/InlineAlert';
 import { Button } from '@/ds/primitives/Button';
 import { buttonClass } from '@/ds/primitives/button-class';
 import { useDashLang } from '@/features/dashboard/lang';
+import { BackToShuttle } from '@/features/shuttle/BackToShuttle';
 import { EarlierOpenDays } from '@/features/shuttle/EarlierOpenDays';
 import { closeDayAction, reconcileDayAction } from '../actions';
 import { CLOSE, closeError } from '../text';
@@ -96,6 +97,7 @@ export function CloseView({ services, serviceId, ledger, canClose, canReconcile,
   const cash = ledger?.cash ?? null; const status = ledger?.day.status ?? '';
   return (
     <div className="space-y-6">
+      <BackToShuttle lang={lang} serviceId={serviceId} />
       <h1 className="text-xl font-bold">{t.title}</h1>
       {serviceId && <EarlierOpenDays lang={lang} basePath="/dashboard/shuttle/close" serviceId={serviceId} dates={earlier} />}
       {services.length > 1 && (

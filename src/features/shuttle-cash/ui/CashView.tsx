@@ -5,6 +5,7 @@ import { formatDateTime, formatMoney } from '@/ds/format';
 import { InlineAlert } from '@/ds/feedback/InlineAlert';
 import { Button } from '@/ds/primitives/Button';
 import { buttonClass } from '@/ds/primitives/button-class';
+import { BackToShuttle } from '@/features/shuttle/BackToShuttle';
 import { useDashLang } from '@/features/dashboard/lang';
 import { newKey } from '@/features/shuttle-customer/ui/useShuttleAction';
 import { collectLatePaymentAction, collectPaymentAction, voidPaymentAction } from '../actions';
@@ -84,6 +85,7 @@ export function CashView({ services, serviceId, unpaid, payments, canConfig }: C
   const voided = new Set(payments.filter((p) => p.kind === 'void').map((p) => p.voidsPaymentId));
   return (
     <div className="space-y-6">
+      <BackToShuttle lang={lang} serviceId={serviceId} />
       <h1 className="text-xl font-bold">{t.pageTitle}</h1>
       {services.length > 1 && (
         <nav aria-label={t.service}><ul className="flex flex-wrap gap-2">{services.map((s) => (

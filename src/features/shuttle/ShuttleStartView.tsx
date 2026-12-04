@@ -7,6 +7,7 @@ import { controlClass } from '@/ds/primitives/Input';
 import { buttonClass } from '@/ds/primitives/button-class';
 import { fieldErr } from '@/features/dashboard/CreateForms';
 import { useDashLang } from '@/features/dashboard/lang';
+import { BackToShuttle } from './BackToShuttle';
 import { PageHeaderMasar } from '@/features/dashboard/masar/PageHeaderMasar';
 import { useActionForm } from '@/features/dashboard/useActionForm';
 import { startShuttleDayFormAction } from './actions';
@@ -31,6 +32,7 @@ export function ShuttleStartView(p: StartViewProps) {
   const ready = rows.every((r) => r.busId && r.driverId);
   return (
     <div className="space-y-6">
+      <BackToShuttle lang={lang} serviceId={p.serviceId} />
       <PageHeaderMasar title={`${t.startTitle}: ${p.serviceName}`} description={t.startIntro} />
       {p.buses.length === 0 && <InlineAlert tone="warning">{t.noBuses}</InlineAlert>}
       {p.drivers.length === 0 && <InlineAlert tone="warning">{t.noDrivers}</InlineAlert>}
