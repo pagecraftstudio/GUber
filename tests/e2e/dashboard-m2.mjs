@@ -26,7 +26,7 @@ const browser = await L.launch();
 async function login(email, viewport) {
   const ctx = await browser.createBrowserContext(); const p = await L.newPage(ctx);
   if (viewport) await p.setViewport(viewport);
-  await p.goto(base + '/company/login', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await p.goto(base + '/company/login?next=%2Fdashboard', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await typeInto(p, 'input[name=email]', email); await typeInto(p, 'input[name=password]', PW);
   await clickText(p, 'Sign in', { sel: 'button[type=submit]' });
   await p.waitForFunction(() => location.pathname.startsWith('/dashboard'), { timeout: 20000 }).catch(() => {});

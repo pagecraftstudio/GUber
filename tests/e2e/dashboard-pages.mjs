@@ -41,7 +41,7 @@ const browser = await L.launch();
 async function login(email, viewport) {
   const ctx = await browser.createBrowserContext(); const p = await L.newPage(ctx);
   if (viewport) await p.setViewport(viewport);
-  await p.goto(base + '/company/login', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await p.goto(base + '/company/login?next=%2Fdashboard', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await typeInto(p, 'input[name=email]', email); await typeInto(p, 'input[name=password]', PW);
   await L.clickText(p, 'Sign in', { sel: 'button[type=submit]' });
   await p.waitForFunction(() => location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/driver'), { timeout: 20000 }).catch(() => {});
@@ -61,12 +61,13 @@ async function axeScan(p, name) {
 
 // =================================================================================================================
 // 1. role-based navigation + server guards (the guard, not the menu, is the control)
+// plans <- routes.read, shuttle <- shuttle.read, subscriptions <- bookings.read (src/components/dashboard/nav.ts)
 // =================================================================================================================
 const NAV = {
-  owner: ['/dashboard', '/dashboard/bookings', '/dashboard/buses', '/dashboard/customers', '/dashboard/drivers', '/dashboard/routes', '/dashboard/settings', '/dashboard/trips', '/dashboard/users', '/dashboard/website'],
-  manager: ['/dashboard', '/dashboard/bookings', '/dashboard/buses', '/dashboard/customers', '/dashboard/drivers', '/dashboard/routes', '/dashboard/settings', '/dashboard/trips', '/dashboard/users', '/dashboard/website'],
-  operations: ['/dashboard', '/dashboard/bookings', '/dashboard/buses', '/dashboard/drivers', '/dashboard/routes', '/dashboard/settings', '/dashboard/trips'],
-  booking: ['/dashboard', '/dashboard/bookings', '/dashboard/customers', '/dashboard/routes', '/dashboard/settings', '/dashboard/trips'],
+  owner: ['/dashboard', '/dashboard/bookings', '/dashboard/buses', '/dashboard/customers', '/dashboard/drivers', '/dashboard/plans', '/dashboard/routes', '/dashboard/settings', '/dashboard/shuttle', '/dashboard/subscriptions', '/dashboard/trips', '/dashboard/users', '/dashboard/website'],
+  manager: ['/dashboard', '/dashboard/bookings', '/dashboard/buses', '/dashboard/customers', '/dashboard/drivers', '/dashboard/plans', '/dashboard/routes', '/dashboard/settings', '/dashboard/shuttle', '/dashboard/subscriptions', '/dashboard/trips', '/dashboard/users', '/dashboard/website'],
+  operations: ['/dashboard', '/dashboard/bookings', '/dashboard/buses', '/dashboard/drivers', '/dashboard/plans', '/dashboard/routes', '/dashboard/settings', '/dashboard/shuttle', '/dashboard/subscriptions', '/dashboard/trips'],
+  booking: ['/dashboard', '/dashboard/bookings', '/dashboard/customers', '/dashboard/plans', '/dashboard/routes', '/dashboard/settings', '/dashboard/shuttle', '/dashboard/subscriptions', '/dashboard/trips'],
   driver: ['/dashboard'],
 };
 const pages = {};
@@ -95,19 +96,19 @@ check('billing: operations staff cannot read subscriptions', (await subs(tokOps)
 // =================================================================================================================
 const owner = pages.owner;
 await go(owner, '/dashboard/customers'); let t = await text(owner);
-check('customers: list shows the first page and the total', /Pager Cust/.test(t) && /\d+ customers · page 1 of 2/.test(t), t.slice(0, 300));
-check('customers: page 1 has 25 rows and a Next link', (await owner.evaluate(() => document.querySelectorAll('tbody tr').length)) === 25 && /Next page/.test(t));
+check('customers: list shows the first page and the total', /Pager Cust/.test(t) && /\d+ customers/.test(t), t.slice(0, 300));
+check('customers: page 1 has 25 rows and a Next link', (await owner.evaluate(() => document.querySelectorAll('tbody tr').length)) === 25 && (await owner.evaluate(() => !!document.querySelector('nav[aria-label=Pagination] a[aria-label=Next]'))));
 check('customers: Company B customers are never listed', !/Hidden Bee/.test(t));
-await owner.evaluate(() => [...document.querySelectorAll('a')].find((a) => /Next page/.test(a.innerText))?.click()); await sleep(1500); t = await text(owner);
-check('customers: page 2 loads the remaining rows', /page 2 of 2/.test(t) && (await owner.evaluate(() => document.querySelectorAll('tbody tr').length)) >= 1);
-await go(owner, '/dashboard/customers'); await typeInto(owner, '#customer-q', 'Cust 07'); await owner.keyboard.press('Enter'); await sleep(1500); t = await text(owner);
-check('customers: search by name finds exactly one', /Pager Cust 07/.test(t) && (await owner.evaluate(() => document.querySelectorAll('tbody tr').length)) === 1 && /1 customer found/.test(t), t.slice(0, 300));
+await owner.evaluate(() => document.querySelector('nav[aria-label=Pagination] a[aria-label=Next]')?.click()); await sleep(1500); t = await text(owner);
+check('customers: page 2 loads the remaining rows', (await owner.evaluate(() => document.querySelector('nav[aria-label=Pagination] [aria-current=page]')?.textContent?.trim())) === '2' && (await owner.evaluate(() => document.querySelectorAll('tbody tr').length)) >= 1);
+await go(owner, '/dashboard/customers'); await typeInto(owner, 'input[name=q]', 'Cust 07'); await owner.keyboard.press('Enter'); await sleep(1500); t = await text(owner);
+check('customers: search by name finds exactly one', /Pager Cust 07/.test(t) && (await owner.evaluate(() => document.querySelectorAll('tbody tr').length)) === 1 && /\b1 customers/.test(t), t.slice(0, 300));
 await go(owner, '/dashboard/customers?q=99900013'); t = await text(owner);
 check('customers: search by part of a phone number works', /Pager Cust 13/.test(t));
 await go(owner, '/dashboard/customers?q=Hidden'); t = await text(owner);
-check('customers: searching for another company\'s customer finds nothing', /No customers match your search/.test(t) && !/Hidden Bee/.test(t));
+check('customers: searching for another company\'s customer finds nothing', /No matching customers/.test(t) && !/Hidden Bee/.test(t));
 await go(owner, '/dashboard/customers?q=Pager%2507'); t = await text(owner);
-check('customers: LIKE wildcards in the search box are stripped, not used as a pattern', !/Pager Cust 07/.test(t) && /No customers match your search/.test(t), t.slice(0, 200));
+check('customers: LIKE wildcards in the search box are stripped, not used as a pattern', !/Pager Cust 07/.test(t) && /No matching customers/.test(t), t.slice(0, 200));
 await go(owner, '/dashboard/customers?page=999'); t = await text(owner);
 check('customers: an out-of-range page shows an empty page, not an error', !/Application error|500/.test(t));
 await go(owner, `/dashboard/customers/${custA}`); t = await text(owner);
