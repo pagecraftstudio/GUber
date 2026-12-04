@@ -77,7 +77,17 @@ Test a restore into a throw-away project once before launch. An untested backup 
 - **Alerts worth having first**: `/api/health` down; error-rate spike on `request.unhandled_error`; `operation.failed` with `outcome=internal` > 0 over 5 min; Supabase project paused / DB CPU or connections high (Supabase dashboard notifications).
 - Do not send any monitor request bodies, headers or QR payloads. Treat third-party monitors as processors of personal data: check their data-region and retention.
 
-## 6. Not done / needs you
+## 6. Shuttle (continuous mode)
+Run these in the Supabase SQL editor (`app_private` is not exposed to the API).
+- **Seat counters healthy?** `select * from app_private.shuttle_segment_drift();` must return no rows. A row means a run segment's held seats differ from the sum of its live bookings. Stop confirming on that run and tell development; do not edit counters by hand.
+- **Jobs running?** `select name, last_ok_at, last_error from app_private.jobs where name in ('expire-shuttle-requests','shuttle-overdue-legs','notify-pending-requests') order by 1;` They run from the `masar-run-due-jobs` cron every minute. A stale `last_ok_at` or a `last_error` is the first thing to read.
+- **Requests stuck as "waiting"** past their time limit: `select app_private.expire_shuttle_requests();` runs the expiry once by hand (safe to repeat).
+- **A day left open from an earlier date:** the dashboard shows a banner with a link to close it. Closing refuses while blockers remain; the dashboard shows which.
+- **`40P01` (deadlock):** one action lost a race. Fixed for the known case in 0097; if it reappears, note both actions and the time, and retry once.
+- **Load test (local Postgres only):** `DB=bus_sql ./tests/load/shuttle-load.sh 32 20` fires concurrent seat requests, then checks no counter drift, no failed transaction and average latency under 250 ms. Last local result at 32 clients: ~350 requests/s, ~91 ms average, 0 failures. It shows contention and plan problems, not Supabase capacity.
+- **Known limit:** the staff requests board returns every pending request for the day with no page limit (about 0.3 s at 5,000 pending). Pending requests expire after their time limit, so this stays small unless something floods the form.
+
+## 7. Not done / needs you
 - Nothing here has run on a real Vercel or Supabase project.
 - Uptime monitor, error monitor, log drain, backup settings: your accounts and decisions.
 - Restore drill: needs a throw-away Supabase project.
