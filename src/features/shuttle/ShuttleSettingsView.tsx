@@ -8,6 +8,7 @@ import { buttonClass } from '@/ds/primitives/button-class';
 import { useDashLang } from '@/features/dashboard/lang';
 import { useActionForm } from '@/features/dashboard/useActionForm';
 import { fieldErr } from '@/features/dashboard/CreateForms';
+import { BackToShuttle } from './BackToShuttle';
 import { PageHeaderMasar } from '@/features/dashboard/masar/PageHeaderMasar';
 import { saveShuttleFaresFormAction, saveShuttleServiceFormAction, setShuttleServiceActiveFormAction } from './actions';
 import { ST } from './text';
@@ -117,6 +118,7 @@ export function ShuttleSettingsView(p: ShuttleSettingsProps) {
   const t = ST[lang];
   return (
     <div className="space-y-6">
+      <BackToShuttle lang={lang} />
       <PageHeaderMasar title={t.title} description={t.intro} />
       {!p.enabled && <InlineAlert tone="warning" title={t.notInPlan}>{t.notInPlanHint}</InlineAlert>}
       {p.enabled && !p.canWrite && <InlineAlert tone="info">{t.readOnly}</InlineAlert>}

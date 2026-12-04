@@ -68,3 +68,13 @@ describe('ShuttleOverviewView (grouped links)', () => {
     expect(screen.getAllByRole('link').find((a) => a.getAttribute('href')?.startsWith('/dashboard/shuttle/close'))!.getAttribute('href')).toBe('/dashboard/shuttle/close?service=s&date=2026-12-03');
   });
 });
+
+describe('BackToShuttle', () => {
+  it('goes back to the overview keeping the service, in both languages', async () => {
+    const { BackToShuttle } = await import('./BackToShuttle');
+    const { container } = render(<><BackToShuttle lang="en" serviceId="s1" /><BackToShuttle lang="ar" /></>);
+    const links = container.querySelectorAll('a');
+    expect(links[0]!.getAttribute('href')).toBe('/dashboard/shuttle?service=s1'); expect(links[0]!.textContent).toBe('Back to shuttle');
+    expect(links[1]!.getAttribute('href')).toBe('/dashboard/shuttle'); expect(links[1]!.textContent).toBe('العودة إلى الشاتل');
+  });
+});
