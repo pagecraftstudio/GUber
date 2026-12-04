@@ -26,14 +26,16 @@ function CancelDay({ dayId }: { dayId: string }) {
   const t = SD[lang];
   const { state, pending, onSubmit } = useActionForm(cancelShuttleDayFormAction);
   return (
-    <form onSubmit={onSubmit} className="space-y-3 rounded-2xl border border-line-default bg-surface-card p-5">
-      <h2 className="font-bold">{t.cancelDay}</h2>
+    <details className="rounded-2xl border border-line-default bg-surface-card p-5">
+      <summary className="cursor-pointer font-bold">{t.cancelDay}</summary>
+    <form onSubmit={onSubmit} className="mt-3 space-y-3">
       <p className="text-[13px] text-ink-muted">{t.cancelHint}</p>
       <input type="hidden" name="dayId" value={dayId} />
       <FormField name="reason" label={t.cancelReason} required error={fieldErr(state, lang, 'reason')} />
       <SubmitButton pending={pending} blocked={false}>{t.cancelSubmit}</SubmitButton>
       <FormResult state={state} />
     </form>
+    </details>
   );
 }
 
@@ -43,6 +45,19 @@ export function ShuttleOverviewView(p: ShuttleOverviewProps) {
   const s = ST[lang];
   const day = p.overview?.day ?? null;
   const allReady = !!p.overview && p.overview.sessions.every((x) => x.state === 'ready');
+  const allDone = !!p.overview && p.overview.sessions.length > 0 && p.overview.sessions.every((x) => x.state === 'completed' || x.state === 'out_of_service');
+  // The one next step while the day is open; every other page stays one click away in its group.
+  const next = day?.status === 'open' ? (allDone && p.canOperate ? 'close' : 'requests') : null;
+  const q = p.serviceId ? `?service=${p.serviceId}` : '';
+  const link = (key: string, href: string, label: string) => <Link key={key} href={href} className={buttonClass(key === next ? 'primary' : 'secondary', 'md', false)}>{label}</Link>;
+  const groups = [
+    { name: t.groupDay, links: [link('requests', `/dashboard/shuttle/requests${q}`, SB[lang].requestsLink),
+      ...(p.serviceId ? [link('manifest', `/dashboard/shuttle/manifest${q}`, MT[lang].title)] : []),
+      ...(p.canOperate && p.serviceId ? [link('assignments', `/dashboard/shuttle/assignments${q}`, ASSIGN[lang].title)] : [])] },
+    { name: t.groupEnd, links: [...(p.canOperate ? [link('close', `/dashboard/shuttle/close${q}`, CLOSE[lang].title)] : []),
+      ...(p.canCash ? [link('cash', `/dashboard/shuttle/cash${q}`, CASH[lang].pageTitle)] : [])] },
+    { name: t.groupSetup, links: p.canConfig ? [link('settings', '/dashboard/shuttle/settings', t.settings)] : [] },
+  ].filter((g) => g.links.length > 0);
   return (
     <div className="space-y-6">
       <PageHeaderMasar title={t.title} description={t.intro} />
@@ -59,13 +74,12 @@ export function ShuttleOverviewView(p: ShuttleOverviewProps) {
               <Link key={x.id} href={`/dashboard/shuttle?service=${x.id}`} aria-current={x.id === p.serviceId ? 'page' : undefined}
                 className={buttonClass(x.id === p.serviceId ? 'primary' : 'secondary', 'md', false)}>{x.name}</Link>
             ))}
-            <Link href={`/dashboard/shuttle/requests${p.serviceId ? `?service=${p.serviceId}` : ''}`} className={buttonClass('secondary', 'md', false)}>{SB[lang].requestsLink}</Link>
-            {p.serviceId && <Link href={`/dashboard/shuttle/manifest?service=${p.serviceId}`} className={buttonClass('secondary', 'md', false)}>{MT[lang].title}</Link>}
-            {p.canOperate && p.serviceId && <Link href={`/dashboard/shuttle/assignments?service=${p.serviceId}`} className={buttonClass('secondary', 'md', false)}>{ASSIGN[lang].title}</Link>}
-            {p.canOperate && <Link href={`/dashboard/shuttle/close${p.serviceId ? `?service=${p.serviceId}` : ''}`} className={buttonClass('secondary', 'md', false)}>{CLOSE[lang].title}</Link>}
-            {p.canCash && <Link href={`/dashboard/shuttle/cash${p.serviceId ? `?service=${p.serviceId}` : ''}`} className={buttonClass('secondary', 'md', false)}>{CASH[lang].pageTitle}</Link>}
-            {p.canConfig && <Link href="/dashboard/shuttle/settings" className={buttonClass('secondary', 'md', false)}>{t.settings}</Link>}
           </nav>
+          {groups.map((g) => (
+            <div key={g.name} role="group" aria-label={g.name} className="flex flex-wrap items-center gap-2">
+              <span className="text-[13px] text-ink-muted">{g.name}</span>{g.links}
+            </div>
+          ))}
           {!day ? (
             <div className="space-y-3">
               <p className="text-sm text-ink-secondary">{t.noDay}</p>
