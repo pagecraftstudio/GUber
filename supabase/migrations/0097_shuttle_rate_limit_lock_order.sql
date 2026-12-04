@@ -3,6 +3,8 @@
 -- A holds the counter and waits for the day, B holds the day and waits for the counter -> 40P01. Found by shuttle-close-race (end vs close).
 -- Only the position of one statement moves in each function. Also pins search_path on two helpers the advisor flagged.
 
+-- ROLLBACK: re-run the create or replace of shuttle_close_day from 0093 and of shuttle_replace_driver from 0089 (the old order re-opens the 40P01 deadlock);
+-- alter function app_private.subscription_notice_days() reset search_path; alter function app_private.site_publish_guard() reset search_path;
 CREATE OR REPLACE FUNCTION public.shuttle_close_day(p_day_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
