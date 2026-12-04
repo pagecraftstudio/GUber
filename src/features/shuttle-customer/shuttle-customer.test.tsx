@@ -16,6 +16,8 @@ const requestA = vi.fn();
 const cancelA = vi.fn();
 const ticketsA = vi.fn();
 let enforced = false;
+const trackEv = vi.fn();
+vi.mock('@/lib/analytics/events', () => ({ track: (...a: unknown[]) => trackEv(...a) }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => <a href={href} {...r}>{children}</a> }));
 vi.mock('@/features/captcha/actions', () => ({ captchaEnforcedAction: async () => enforced }));
@@ -33,7 +35,7 @@ const av = (over: Partial<Availability['runs'][number]> = {}): Availability => (
 });
 const bk = (status: MyShuttleBooking['status'], id = ID): MyShuttleBooking => ({ bookingId: id, status, seats: 2, runId: ID, runNo: 1, fromPos: 0, toPos: 2, fromName: 'Campus', toName: 'Port', serviceName: 'Campus', serviceDate: '2026-12-01', requestedAt: '2026-12-01T08:00:00Z', expiresAt: null, decidedAt: null, cancelledAt: null, replayed: false });
 
-beforeEach(() => { enforced = false; refresh.mockClear(); requestA.mockReset(); cancelA.mockReset(); ticketsA.mockReset(); });
+beforeEach(() => { enforced = false; refresh.mockClear(); trackEv.mockReset(); requestA.mockReset(); cancelA.mockReset(); ticketsA.mockReset(); });
 afterEach(cleanup);
 
 describe('S4e data layer', () => {
@@ -116,8 +118,20 @@ describe('S4e request form', () => {
     expect(requestA.mock.calls[0]![0]).toMatchObject({ runId: ID, fromPos: 0, toPos: 2, seats: 2, fullName: 'Lina Ali', phone: '+201000000001' });
     expect(requestA.mock.calls[0]![0]).not.toHaveProperty('companyId');
     expect(await screen.findByText('Request sent')).toBeTruthy();
+    // funnel: shown once, one press, one success, and never a property (nothing about the rider or the run)
+    expect(trackEv.mock.calls.map((c) => c.slice(1))).toEqual([['shuttle_view'], ['shuttle_request_submit'], ['shuttle_request_sent']]);
     expect(screen.getByText('The company will confirm it. It is not a seat until then.')).toBeTruthy();
     expect((screen.getByRole('link', { name: 'Track your request' }) as HTMLAnchorElement).getAttribute('href')).toBe('/my-bookings/shuttle');
+  });
+  it('a refused request counts the press but not a success', async () => {
+    const u = userEvent.setup();
+    requestA.mockResolvedValue({ ok: false, code: 'conflict' });
+    view();
+    await u.selectOptions(screen.getByLabelText('Get on at'), '0');
+    await u.selectOptions(screen.getByLabelText('Get off at'), '2');
+    await u.click(screen.getByRole('button', { name: 'Send request' }));
+    await waitFor(() => expect(requestA).toHaveBeenCalledTimes(1));
+    expect(trackEv.mock.calls.map((c) => c[1])).toEqual(['shuttle_view', 'shuttle_request_submit']);
   });
   it('words a refusal and keeps the form so the customer can fix it', async () => {
     const u = userEvent.setup();
