@@ -16,7 +16,7 @@ sql(`update plan_entitlements set int_value = null where key = 'max_routes' and 
 const browser = await L.launch();
 const ctx = await browser.createBrowserContext(); const p = await L.newPage(ctx);
 await p.setViewport({ width: 1100, height: 1400 });
-await p.goto(base + '/company/login', { waitUntil: 'domcontentloaded', timeout: 60000 });
+await p.goto(base + '/company/login?next=%2Fdashboard', { waitUntil: 'domcontentloaded', timeout: 60000 });
 await typeInto(p, 'input[name=email]', email); await typeInto(p, 'input[name=password]', PW);
 await L.clickText(p, 'Sign in', { sel: 'button[type=submit]' });
 await p.waitForFunction(() => location.pathname.startsWith('/dashboard'), { timeout: 20000 }).catch(() => {});
