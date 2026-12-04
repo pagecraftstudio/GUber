@@ -2,7 +2,7 @@ import { trackEvents } from './client';
 import type { AnalyticsLocale } from './copy';
 
 /**
- * Typed mirror of public.analytics_event_catalog (migrations 0068 + 0069). Change both together.
+ * Typed mirror of public.analytics_event_catalog (migrations 0068 + 0069 + 0098). Change both together.
  * Properties are scalars only and never personal or free text; the database refuses anything else.
  */
 export const EVENT_KEYS = {
@@ -29,6 +29,9 @@ export const EVENT_KEYS = {
   ui_error: ['screen', 'code'],
   scan_outcome: ['verdict'],
   scan_offline: [],
+  shuttle_view: [],
+  shuttle_request_submit: [],
+  shuttle_request_sent: [],
 } as const satisfies Record<string, readonly string[]>;
 
 export type EventName = keyof typeof EVENT_KEYS;

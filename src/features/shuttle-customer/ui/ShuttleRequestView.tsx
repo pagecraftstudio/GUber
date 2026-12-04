@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCaptchaGate } from '@/components/captcha/useCaptchaGate';
+import { track } from '@/lib/analytics/events';
 import { normalizeDigits } from '@/ds/format/normalize-digits';
 import { InlineAlert } from '@/ds/feedback/InlineAlert';
 import { Button } from '@/ds/primitives/Button';
@@ -40,6 +41,9 @@ export function ShuttleRequestView({ lang, availability, profile }: { lang: 'en'
   const gate = useCaptchaGate('booking', lang);
   const act = useShuttleAction(lang);
 
+  const shown = open.length > 0 && !sent;
+  useEffect(() => { if (shown) track(lang, 'shuttle_view'); }, [shown, lang]); // fires when the form appears (again only if every bus closed and one reopened)
+
   const run = open.find((r) => r.runId === runId) ?? open[0] ?? null; // a bus that stopped taking requests silently falls back to the first open one
   const boardable = run?.stations.filter((s) => s.canBoard) ?? [];
   const from = Number(fromPos);
@@ -58,9 +62,10 @@ export function ShuttleRequestView({ lang, availability, profile }: { lang: 'en'
     e.preventDefault();
     if (!run || !canSend) return;
     const input = { runId: run.runId, fromPos: from, toPos: to, seats: seatsN, fullName: fullName.trim(), phone: normalizeDigits(phone.trim()) };
+    track(lang, 'shuttle_request_submit');
     const sig = JSON.stringify(input);
     if (attempt.current?.sig !== sig) attempt.current = { sig, key: newKey() };
-    act.run(() => requestShuttleAction({ ...input, key: attempt.current!.key }, gate.token), (b) => { setSent(b); attempt.current = null; }, () => gate.spent());
+    act.run(() => requestShuttleAction({ ...input, key: attempt.current!.key }, gate.token), (b) => { setSent(b); attempt.current = null; track(lang, 'shuttle_request_sent'); }, () => gate.spent());
   };
 
   if (sent) {
