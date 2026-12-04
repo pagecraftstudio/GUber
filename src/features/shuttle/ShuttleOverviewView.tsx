@@ -9,6 +9,7 @@ import { PageHeaderMasar } from '@/features/dashboard/masar/PageHeaderMasar';
 import { useActionForm } from '@/features/dashboard/useActionForm';
 import { ASSIGN } from '@/features/shuttle-assign/text';
 import { CASH } from '@/features/shuttle-cash/text';
+import { EarlierOpenDays } from './EarlierOpenDays';
 import { MT } from './textManifest';
 import { CLOSE } from '@/features/shuttle-close/text';
 import { cancelShuttleDayFormAction } from './actions';
@@ -19,6 +20,8 @@ import type { ShuttleOverview } from './types';
 
 export type ShuttleOverviewProps = {
   services: { id: string; name: string }[]; serviceId: string | null; overview: ShuttleOverview | null; canOperate: boolean; canConfig: boolean; canCash?: boolean; enabled: boolean;
+  /** Dates before the viewed one that are still open, and the date asked for in the URL (absent = today). */
+  earlier?: string[]; date?: string;
 };
 
 function CancelDay({ dayId }: { dayId: string }) {
@@ -54,13 +57,14 @@ export function ShuttleOverviewView(p: ShuttleOverviewProps) {
     { name: t.groupDay, links: [link('requests', `/dashboard/shuttle/requests${q}`, SB[lang].requestsLink),
       ...(p.serviceId ? [link('manifest', `/dashboard/shuttle/manifest${q}`, MT[lang].title)] : []),
       ...(p.canOperate && p.serviceId ? [link('assignments', `/dashboard/shuttle/assignments${q}`, ASSIGN[lang].title)] : [])] },
-    { name: t.groupEnd, links: [...(p.canOperate ? [link('close', `/dashboard/shuttle/close${q}`, CLOSE[lang].title)] : []),
+    { name: t.groupEnd, links: [...(p.canOperate ? [link('close', `/dashboard/shuttle/close${q}${p.date ? `&date=${p.date}` : ''}`, CLOSE[lang].title)] : []),
       ...(p.canCash ? [link('cash', `/dashboard/shuttle/cash${q}`, CASH[lang].pageTitle)] : [])] },
     { name: t.groupSetup, links: p.canConfig ? [link('settings', '/dashboard/shuttle/settings', t.settings)] : [] },
   ].filter((g) => g.links.length > 0);
   return (
     <div className="space-y-6">
       <PageHeaderMasar title={t.title} description={t.intro} />
+      {p.serviceId && <EarlierOpenDays lang={lang} basePath="/dashboard/shuttle" serviceId={p.serviceId} dates={p.earlier ?? []} />}
       {!p.enabled && <InlineAlert tone="warning" title={s.notInPlan}>{s.notInPlanHint}</InlineAlert>}
       {p.services.length === 0 ? (
         <div className="space-y-3">

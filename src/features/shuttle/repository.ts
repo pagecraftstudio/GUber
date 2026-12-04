@@ -13,6 +13,7 @@ export type ShuttleRepository = {
   saveFares(ctx: TenantServiceContext, i: FaresSave): Promise<number>;
   listLiveServices(ctx: TenantServiceContext): Promise<ShuttleService[]>;
   overview(ctx: TenantServiceContext, q: OverviewQuery): Promise<ShuttleOverview>;
+  openDays(ctx: TenantServiceContext, serviceId: string): Promise<{ id: string; serviceDate: string }[]>;
   startDay(ctx: TenantServiceContext, i: StartDay): Promise<StartDayResult>;
   cancelDay(ctx: TenantServiceContext, i: CancelDay): Promise<void>;
   vehicleDetail(ctx: TenantServiceContext, sessionId: string): Promise<VehicleDetail>;
@@ -83,6 +84,12 @@ export const shuttleRepository: ShuttleRepository = {
     const { data, error } = await ctx.db.rpc('shuttle_overview', { p_service_id: q.serviceId, p_date: q.date ?? null });
     if (error) throw mapDbError(error);
     return toOverview(data);
+  },
+
+  async openDays(ctx, serviceId) {
+    const { data, error } = await ctx.db.from('shuttle_operating_days').select('id, service_date').eq('company_id', ctx.companyId).eq('service_id', serviceId).eq('status', 'open').order('service_date').limit(30);
+    if (error) throw mapDbError(error);
+    return (data ?? []).map((d) => ({ id: String(d.id), serviceDate: String(d.service_date) }));
   },
 
   async startDay(ctx, i) {

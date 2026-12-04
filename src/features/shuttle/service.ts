@@ -42,6 +42,11 @@ export function makeShuttleService(repo: ShuttleRepository) {
       requirePermission(ctx, PERMISSIONS.shuttleRead);
       return repo.overview(ctx, parseInput(overviewQuerySchema, input));
     },
+    /** Every day of the service still open (the page shows the ones before the viewed date: a forgotten day must stay reachable so it can be closed). */
+    async openDays(ctx: TenantServiceContext, input: unknown): Promise<{ id: string; serviceDate: string }[]> {
+      requirePermission(ctx, PERMISSIONS.shuttleRead);
+      return repo.openDays(ctx, parseInput(overviewQuerySchema.pick({ serviceId: true }), input).serviceId);
+    },
     /** Starting or cancelling a day runs the operation: shuttle.operate (owner, manager, operations). */
     async startDay(ctx: TenantServiceContext, input: unknown): Promise<StartDayResult> {
       requirePermission(ctx, PERMISSIONS.shuttleOperate);

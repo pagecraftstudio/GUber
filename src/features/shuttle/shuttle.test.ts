@@ -17,6 +17,7 @@ const repo = (): ShuttleRepository => ({
   isEnabled: vi.fn(async () => true), liveServiceForRoute: vi.fn(async () => null), listFares: vi.fn(async () => []),
   saveService: vi.fn(async () => ID), setServiceActive: vi.fn(async () => undefined), saveFares: vi.fn(async () => 0),
   listLiveServices: vi.fn(async () => []), overview: vi.fn(async () => ({ serviceDate: '2026-12-01', day: null, sessions: [] })),
+  openDays: vi.fn(async () => [{ id: 'd1', serviceDate: '2026-11-30' }]),
   startDay: vi.fn(async () => ({ dayId: ID, replayed: false, sessionCount: 1 })), cancelDay: vi.fn(async () => undefined),
   vehicleDetail: vi.fn(async () => toVehicleDetail({ session: { id: ID }, run: {} })), openLoading: vi.fn(async () => RES), closeLoading: vi.fn(async () => RES), depart: vi.fn(async () => RES),
   arrive: vi.fn(async () => RES), setOutOfService: vi.fn(async () => RES), returnToService: vi.fn(async () => RES), endSession: vi.fn(async () => RES),
@@ -152,6 +153,16 @@ describe('startDaySchema (mirrors shuttle_start_day input checks, migration 0075
     expect(cancelDaySchema.safeParse({ dayId: ID, reason: 'mistake' }).success).toBe(true);
     expect(cancelDaySchema.safeParse({ dayId: ID, reason: 'x' }).success).toBe(false);
     expect(cancelDaySchema.safeParse({ dayId: ID, reason: 'x'.repeat(301) }).success).toBe(false);
+  });
+});
+
+describe('shuttle service: open days (forgotten day stays reachable)', () => {
+  it('needs shuttle.read, validates the service id, and returns the repository list', async () => {
+    const r = repo();
+    const s = makeShuttleService(r);
+    await expect(s.openDays(tenantCtx(['shuttle.read']), { serviceId: ID })).resolves.toEqual([{ id: 'd1', serviceDate: '2026-11-30' }]);
+    await expect(s.openDays(tenantCtx(['shuttle.drive']), { serviceId: ID })).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(s.openDays(tenantCtx(['shuttle.read']), { serviceId: 'nope' })).rejects.toMatchObject({ code: 'validation' });
   });
 });
 

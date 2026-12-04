@@ -6,11 +6,12 @@ import { InlineAlert } from '@/ds/feedback/InlineAlert';
 import { Button } from '@/ds/primitives/Button';
 import { buttonClass } from '@/ds/primitives/button-class';
 import { useDashLang } from '@/features/dashboard/lang';
+import { EarlierOpenDays } from '@/features/shuttle/EarlierOpenDays';
 import { closeDayAction, reconcileDayAction } from '../actions';
 import { CLOSE, closeError } from '../text';
 import type { Attention, DayLedger, ExpectedLine, Reconciliation } from '../types';
 
-export type CloseViewProps = { services: { id: string; name: string }[]; serviceId: string | null; ledger: DayLedger | null; canClose: boolean; canReconcile: boolean; attention: Attention | null };
+export type CloseViewProps = { services: { id: string; name: string }[]; serviceId: string | null; ledger: DayLedger | null; canClose: boolean; canReconcile: boolean; attention: Attention | null; earlier?: string[] };
 type Msg = { tone: 'success' | 'warning' | 'error'; text: string };
 const lineKey = (l: ExpectedLine) => `${l.collectorId ?? ''}|${l.method}`;
 
@@ -90,12 +91,13 @@ function CloseBox({ ledger }: { ledger: DayLedger }) {
   );
 }
 
-export function CloseView({ services, serviceId, ledger, canClose, canReconcile, attention }: CloseViewProps) {
+export function CloseView({ services, serviceId, ledger, canClose, canReconcile, attention, earlier = [] }: CloseViewProps) {
   const lang = useDashLang(); const t = CLOSE[lang]; const money = useMoney();
   const cash = ledger?.cash ?? null; const status = ledger?.day.status ?? '';
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-bold">{t.title}</h1>
+      {serviceId && <EarlierOpenDays lang={lang} basePath="/dashboard/shuttle/close" serviceId={serviceId} dates={earlier} />}
       {services.length > 1 && (
         <nav aria-label={t.service}><ul className="flex flex-wrap gap-2">{services.map((s) => (
           <li key={s.id}><Link href={`/dashboard/shuttle/close?service=${s.id}`} aria-current={s.id === serviceId ? 'page' : undefined} className={buttonClass(s.id === serviceId ? 'primary' : 'secondary', 'md', false)}>{s.name}</Link></li>
