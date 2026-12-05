@@ -36,10 +36,9 @@ const axePath = [`${process.env.NODE_PATH || ''}/axe-core/axe.min.js`, 'node_mod
 async function axeScan(p, name) {
   if (!axePath) { console.log(`SKIP  axe ${name}: axe-core not installed in E2E_TOOLS`); return; }
   await p.evaluate(readFileSync(axePath, 'utf8'));
-  const res = await p.evaluate(() => axe.run({ exclude: [['.rounded-full[aria-expanded]']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }).then((r) => r.violations.map((v) => `${v.id}(${v.nodes.length}): ${v.nodes.map((n) => n.target.join(' ') + ' => ' + n.html.slice(0, 140)).join(' ; ')}`)));
+  const res = await p.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }).then((r) => r.violations.map((v) => `${v.id}(${v.nodes.length}): ${v.nodes.map((n) => n.target.join(' ') + ' => ' + n.html.slice(0, 140)).join(' ; ')}`)));
   check(`axe: ${name}`, res.length === 0, res.join(', '));
 }
-// The shell's avatar button (aria-label over visible initials) trips label-content-name-mismatch on every page: a shell issue, excluded here and reported.
 const browser = await L.launch();
 async function login(email) {
   const ctx = await browser.createBrowserContext(); const p = await L.newPage(ctx);

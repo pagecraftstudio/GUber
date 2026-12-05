@@ -21,8 +21,8 @@ export function AccountMenu({ label, name, detail, children }: { label: string; 
   }, [open]);
   return (
     <div ref={root} className="relative">
-      <button ref={trigger} type="button" aria-label={label} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
-        className={cx('inline-flex size-9 items-center justify-center rounded-full bg-surface-sunken text-[13px] font-medium text-ink-primary hover:bg-line-default', FOCUS)}>{initials(name)}</button>
+      <button ref={trigger} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
+        className={cx('inline-flex size-9 items-center justify-center rounded-full bg-surface-sunken text-[13px] font-medium text-ink-primary hover:bg-line-default', FOCUS)}><span className="sr-only">{label}</span><span aria-hidden="true">{initials(name)}</span></button>
       <div id={id} hidden={!open} className="absolute end-0 top-full z-50 mt-2 w-64 rounded-ds-md border border-line-default bg-surface-card p-1 shadow-md">
         <div className="px-3 py-2"><p className="truncate text-sm font-medium text-ink-primary">{name}</p>{detail ? <div className="truncate text-[13px] text-ink-muted">{detail}</div> : null}</div>
         <div className="my-1 border-t border-line-default" />
