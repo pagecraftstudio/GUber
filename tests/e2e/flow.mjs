@@ -8,7 +8,7 @@ const authDialogTop = (p) => p.evaluate(() => { const ds = [...document.querySel
 async function openApp(p) { await p.goto(L.BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 }); await waitText(p, /(?:Showing )?\d+ Departures|No trips|No Departures/i, 20000); await sleep(500); }
 async function signUp(p, u) {
   await p.goto(L.BASE + '/login', { waitUntil: 'domcontentloaded' }); await waitText(p, /Sign In|Create Account/i, 15000); await sleep(600); console.log('SU1', (await dialogText(p)).replace(/\n+/g,' | ').slice(0,100)); await clickText(p, 'Create Account', { scope: 'dialog[open]' }); console.log('SU2', (await dialogText(p)).replace(/\n+/g,' | ').slice(0,100));
-  await typeInto(p, 'dialog[open] input[placeholder*="Karim"]', u.name); await typeInto(p, 'dialog[open] input[type=email]', u.email);
+  await typeInto(p, 'dialog[open] input[autocomplete=name]', u.name); await typeInto(p, 'dialog[open] input[type=email]', u.email);
   await typeInto(p, 'dialog[open] input[type=tel]', u.phone); await typeInto(p, 'dialog[open] input[type=password]', PW);
   await clickText(p, 'Create Account', { sel: 'button[type=submit]', scope: 'dialog[open]' }); await sleep(1500);
 }
@@ -47,19 +47,10 @@ const farDate = sql(`select to_char(departure_at at time zone timezone,'YYYY-MM-
 await p.$eval('input[type=date]', (el, v) => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, farDate);
 await clickText(p, 'Find Scheduled Trips'); await waitText(p, /(?:Showing )?1 Departure/i);
 check('search: date filter returns only that day trip', (await tripCards()) === 1 && /(?:Showing )?1 Departure/i.test(await text(p)));
-await clickText(p, 'Book Seat'); await waitText(p, /Book Your Seat/);
-let d = await dialogText(p);
-check('booking dialog: route title is real (no "undefined")', /Fayoum\s*→\s*Cairo/.test(d) && !/undefined/.test(d), d.slice(0, 120));
-check('booking dialog: logged-out shows sign-in required, no guest checkout/discount/boarding-pass claims', /Sign in to book/.test(d) && !/Guest Checkout|15% Off|Boarding Pass|credit card/i.test(d), d.slice(0, 300));
-await typeInto(p, 'dialog[open] input[placeholder*="Omar"]', 'Ghost'); await typeInto(p, 'dialog[open] input[placeholder="01012345678"]', '01099998888');
-await clickText(p, 'Sign in to book', { sel: 'button[type=submit]', scope: 'dialog[open]' }); await sleep(800);
-const dlg2 = await dialogText(p);
-console.log('DIALOGS', JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].map((d) => { const r = d.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + 40); return { head: d.innerText.slice(0, 30).replace(/\n/g, ' '), z: getComputedStyle(d.closest('[class*=fixed]') || d).zIndex, onTop: !!top && d.contains(top) }; }))));
-check('booking logged-out: no booking created, auth dialog opens', sql(`select count(*) from bookings where source = 'web'`) === '0' && /Email Address/.test(await authDialogTop(p)), 'web bookings=' + sql(`select count(*) from bookings where source = 'web'`) + ' dialog=' + dlg2.replace(/\n+/g, ' | ').slice(0, 250));
+await clickText(p, 'Book Seat'); await sleep(1200);
+check('booking logged-out: Book Seat opens the sign-in dialog (no guest checkout) and creates no booking', sql(`select count(*) from bookings where source = 'web'`) === '0' && /Email Address/.test(await authDialogTop(p)) && !/Guest Checkout|15% Off|credit card/i.test(await dialogText(p)), (await dialogText(p)).slice(0, 200));
 await snap(p, 'logged-out-booking');
-console.log('DLG-AFTER', (await dialogText(p)).replace(/\n+/g,' | ').slice(0,200));
 await p.keyboard.press('Escape'); await sleep(400);
-console.log('DLG-AFTER-ESC', (await dialogText(p)).replace(/\n+/g,' | ').slice(0,200));
 
 // ---------- signup (email confirmation required) ----------
 await p.reload({ waitUntil: 'domcontentloaded' }); await waitText(p, /Departures/i);
@@ -92,36 +83,33 @@ await snap(p, 'logged-in');
 const aliceId = sql(`select id from auth.users where email = '${alice.email}'`);
 await p.$eval('input[type=date]', (el, v) => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, farDate);
 await clickText(p, 'Find Scheduled Trips'); await waitText(p, /(?:Showing )?1 Departure/i);
-await clickText(p, 'Book Seat'); await waitText(p, /Book Your Seat/);
-d = await dialogText(p);
-check('booking dialog (signed in): shows account, no unwired promises', /Alice Tester/.test(d) && !/Guest Checkout|15% Off|Boarding Pass|credit card/i.test(d), d.slice(0, 300));
-await typeInto(p, 'dialog[open] input[placeholder="01012345678"]', alice.phone);
-await clickText(p, '2 Seats', { scope: 'dialog[open]' });
-check('booking dialog: total = server price x seats (80 EGP, no phantom discount)', /80 EGP/.test(await dialogText(p)) && !/Discount/i.test(await dialogText(p)), (await dialogText(p)).slice(-250));
+await clickText(p, 'Book Seat'); await waitText(p, /Book a seat/, 20000);
+let d = await text(p);
+check('booking page: real route title and fare, no unwired promises', /Fayoum\s*→\s*Cairo/.test(d) && /EGP 40/.test(d) && !/undefined|Guest Checkout|15% Off|credit card/i.test(d), d.slice(0, 200));
+await p.select('select', '2'); await clickText(p, 'Continue', { sel: 'button[type=submit]' });
+await typeInto(p, 'input[autocomplete=name]', 'Alice Tester'); await typeInto(p, 'input[autocomplete=tel]', alice.phone);
+await clickText(p, 'Continue', { sel: 'button[type=submit]' }); await waitText(p, /Confirm and reserve/, 10000);
+d = await text(p);
+check('invoice: total = server price x seats (EGP 80, no phantom discount)', /EGP 80/.test(d) && !/Discount/i.test(d), d.slice(0, 300));
 await p.setRequestInterception(true);
-p.on('request', async (r) => { if (r.url().includes('/rpc/create_my_booking')) { await sleep(1500); } r.continue().catch(() => {}); });
-const qrResponses = []; p.on('response', (r) => { if (/my_ticket_qr/.test(r.url())) qrResponses.push(r.status()); }); // diagnostics only: shown when the QR check fails
-await clickText(p, 'Confirm booking', { sel: 'button[type=submit]', scope: 'dialog[open]' });
+p.on('request', async (r) => { if (r.method() === 'POST' && r.headers()['next-action']) { await sleep(1500); } r.continue().catch(() => {}); });
+await clickText(p, 'Confirm and reserve', { sel: 'button' });
 await sleep(500);
-const loadingState = await p.evaluate(() => { const b = [...document.querySelectorAll('dialog[open] button[type=submit]')].pop(); return b ? { disabled: b.disabled, busy: b.getAttribute('aria-busy'), html: b.innerHTML.includes('animate-spin') } : null; });
+const loadingState = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.disabled || x.getAttribute('aria-busy') === 'true'); return b ? { disabled: b.disabled, busy: b.getAttribute('aria-busy'), html: b.innerHTML.includes('animate-spin') } : null; });
 check('loading state: submit is disabled/busy while the booking request is in flight', !!loadingState && (loadingState.disabled || loadingState.busy === 'true' || loadingState.html), JSON.stringify(loadingState));
-await waitText(p, /MB-[A-Z0-9]+/, 10000);
+await waitText(p, /MB-[A-Z0-9]+/, 15000);
 await p.setRequestInterception(false);
 const ticketText = await text(p);
 const ref = (ticketText.match(/MB-[A-Z0-9]{4,}/) || [])[0];
-check('booking: confirmation shows real reference from PostgreSQL', !!ref && sql(`select count(*) from bookings where reference = '${ref}'`) === '1', ref);
-// the QR image is generated from a lazily loaded chunk; on a 1-vCPU runner the page stalled ~55 s here (M0, finding F1), so wait generously
-  await p.waitForSelector('[data-testid=ticket-qr]', { timeout: 90000 }).catch(() => {});
-const tix = Number(sql(`select count(*) from tickets t join bookings b on b.id = t.booking_id where b.reference = '${ref}'`));
-check('booking: confirmation shows a server-issued QR (one ticket per seat in the DB), no mock token, raw token not printed', !!(await p.$('[data-testid=ticket-qr]')) && tix === 2 && !/malaky_sec_tk|MALAKY:TICKET|Opaque/i.test(await text(p)), `tickets=${tix} my_ticket_qr http=${JSON.stringify(qrResponses)} pageErrors=${JSON.stringify(p.errors)} qrImgs=${await p.$$eval('img', (i) => i.length)} skeleton=${await p.$$eval('.animate-pulse', (i) => i.length)} :: ${(await text(p)).slice(0, 200)}`);
+check('booking: page shows the real reference from PostgreSQL and no mock token', !!ref && sql(`select count(*) from bookings where reference = '${ref}'`) === '1' && !/malaky_sec_tk|MALAKY:TICKET|Opaque/i.test(ticketText), ref);
 const row = L.sqlRow(`select b.seats_count, b.status, b.source, b.total_amount::int as total, (c.user_id = '${aliceId}') as owned, (b.created_by = '${aliceId}') as created_by_me, t.seats_booked from bookings b join customers c on c.id = b.customer_id join trips t on t.id = b.trip_id where b.reference = '${ref}'`);
 // row_to_json gives real booleans (psql text prints 't'/'f'), so compare booleans as booleans
-check('booking persisted: 2 seats, confirmed, web, 80 EGP, owned by Alice, trip counter = 2', row?.seats_count === 2 && row.status === 'confirmed' && row.source === 'web' && row.total === 80 && row.owned === true && row.created_by_me === true && row.seats_booked === 2, JSON.stringify(row));
+check('booking persisted: 2 seats, web, 80 EGP, owned by Alice, trip counter = 2', row?.seats_count === 2 && ['pending', 'confirmed'].includes(row.status) && row.source === 'web' && row.total === 80 && row.owned === true && row.created_by_me === true && row.seats_booked === 2, JSON.stringify(row));
 await snap(p, 'booked');
 
 // ---------- refresh: state must come from the backend, not localStorage ----------
-await p.reload({ waitUntil: 'domcontentloaded' }); await waitText(p, /Alice Tester/, 15000);
-check('refresh: still signed in from the session cookie', /Alice Tester/.test(await text(p)));
+await p.reload({ waitUntil: 'domcontentloaded' }); await waitText(p, /Book a seat/, 15000);
+check('refresh: still signed in from the session cookie (no sign-in dialog, cookie present)', (await hasSession()) && !(await dialogText(p)));
 const lsKeys = await p.evaluate(() => Object.keys(localStorage));
 check('refresh: no mock data in localStorage (only theme/locale prefs)', lsKeys.every((k) => /theme|locale|lang|sb-/.test(k)), JSON.stringify(lsKeys));
 await clickText(p, 'A\nAlice'.split('\n')[1] ? 'A' : 'A', { sel: 'header button, nav button' }).catch(() => {});

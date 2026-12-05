@@ -45,7 +45,7 @@ for (const r of ['/admin', '/dashboard', '/driver']) {
 }
 await p.goto(L.BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 }); await waitText(p, /(?:Showing )?\d+ Departures?/i, 20000);
 // open the account menu and sign out
-const menu = await p.evaluateHandle(() => [...document.querySelectorAll('button')].find((e) => e.offsetParent && e.innerText.includes('Signout')));
+const menu = await p.evaluateHandle(() => [...document.querySelectorAll('button')].find((e) => e.offsetParent && e.innerText.includes('Account menu')));
 if (menu.asElement()) { await menu.asElement().click(); await sleep(300); }
 await clickText(p, 'Sign Out', { sel: 'button' }); await sleep(2500);
 check('customer sign-out: session cookie is gone', (await sbCookies(p)).length === 0, JSON.stringify((await p.cookies()).map((c) => c.name)));
@@ -60,8 +60,9 @@ check('no uncaught page errors (customer)', p.errors.length === 0, JSON.stringif
 // ---------- staff (driver) ----------
 const c2 = await browser.createBrowserContext();
 const d = await staffLogin(c2, 'so-drv@e2e.test');
+await d.goto(L.BASE + '/driver', { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(1500);
 check('driver: signed in and on /driver', path(d).startsWith('/driver'), path(d));
-await clickText(d, 'Sign out', { sel: 'button' }); await sleep(2500);
+await clickText(d, 'تسجيل الخروج', { sel: 'button' }); await sleep(2500);
 check('driver sign-out: lands on the staff login', path(d).startsWith('/company/login'), path(d));
 check('driver sign-out: session cookie is gone', (await sbCookies(d)).length === 0);
 await d.goto(L.BASE + '/driver', { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(800);

@@ -38,7 +38,7 @@ async function axeScan(p, name) {
 }
 const geometry = (p) => p.evaluate(() => {
   const r = (e) => e.getBoundingClientRect(); const aside = document.querySelector('aside'); const th = document.querySelector('main th');
-  return { vw: innerWidth, asideLeft: Math.round(r(aside).left), asideRight: Math.round(r(aside).right), dir: document.querySelector('.dashboard-root').dir, htmlDir: document.documentElement.dir, thAlign: th ? getComputedStyle(th).textAlign : null, h1: document.querySelector('h1')?.textContent ?? '', over: document.documentElement.scrollWidth > innerWidth + 1 };
+  return { vw: innerWidth, asideLeft: Math.round(r(aside).left), asideRight: Math.round(r(aside).right), dir: aside.closest('[dir]').dir, htmlDir: document.documentElement.dir, thAlign: th ? getComputedStyle(th).textAlign : null, h1: document.querySelector('h1')?.textContent ?? '', over: document.documentElement.scrollWidth > innerWidth + 1 };
 });
 
 const p = await login();
@@ -52,32 +52,32 @@ check('Arabic: page title and table headers are Arabic, headers start-aligned (r
 
 // reload: the server must already render rtl (cookie), not flip after hydration
 await p.goto(base + '/dashboard/drivers', { waitUntil: 'domcontentloaded' });
-const early = await p.evaluate(() => document.querySelector('.dashboard-root')?.dir);
+const early = await p.evaluate(() => document.querySelector('aside')?.closest('[dir]')?.dir);
 check('Arabic persists across reload and the first server-rendered paint is already rtl (no flash)', early === 'rtl', String(early));
 
 const PAGES = ['/dashboard', '/dashboard/routes', '/dashboard/buses', '/dashboard/drivers', '/dashboard/trips', '/dashboard/trips/new', '/dashboard/bookings', '/dashboard/customers', '/dashboard/users', '/dashboard/settings', '/dashboard/website'];
 for (const path of PAGES) {
   await go(p, path);
-  const x = await p.evaluate(() => ({ h1: document.querySelector('h1')?.textContent ?? '', eyebrow: document.querySelector('main p')?.textContent ?? '', over: document.documentElement.scrollWidth > innerWidth + 1, dir: document.querySelector('.dashboard-root').dir }));
+  const x = await p.evaluate(() => ({ h1: document.querySelector('h1')?.textContent ?? '', eyebrow: document.querySelector('main p')?.textContent ?? '', over: document.documentElement.scrollWidth > innerWidth + 1, dir: document.querySelector('aside').closest('[dir]').dir }));
   check(`Arabic ${path}: rtl, Arabic heading, no horizontal page scroll`, x.dir === 'rtl' && AR.test(x.h1) && !x.over, JSON.stringify(x));
 }
 await go(p, '/dashboard/customers');
-check('Arabic customers: phone numbers are isolated as left-to-right', await p.evaluate(() => [...document.querySelectorAll('main td span[dir=ltr]')].some((e) => e.textContent.includes('+2010900005'))));
+check('Arabic customers: phone numbers are isolated as left-to-right', await p.evaluate(() => [...document.querySelectorAll('main td[dir=ltr], main td [dir=ltr]')].some((e) => e.textContent.includes('+2010900005'))));
 await go(p, '/dashboard/buses');
-check('Arabic buses: plate number is isolated as left-to-right', await p.evaluate(() => [...document.querySelectorAll('main td span[dir=ltr]')].some((e) => e.textContent === 'RTL-123')));
+check('Arabic buses: plate number is isolated as left-to-right', await p.evaluate(() => [...document.querySelectorAll('main td[dir=ltr], main td [dir=ltr]')].some((e) => e.textContent === 'RTL-123')));
 await go(p, '/dashboard/drivers');
-check('Arabic drivers: phone is isolated as left-to-right', await p.evaluate(() => [...document.querySelectorAll('main td span[dir=ltr]')].some((e) => e.textContent.includes('+2010900005'))));
+check('Arabic drivers: phone is isolated as left-to-right', await p.evaluate(() => [...document.querySelectorAll('main td[dir=ltr], main td [dir=ltr]')].some((e) => e.textContent.includes('+2010900005'))));
 for (const [path, name] of [['/dashboard/routes/new', 'route form'], ['/dashboard/customers', 'customers'], ['/dashboard/users', 'users'], ['/dashboard/settings', 'settings'], ['/dashboard/buses', 'buses'], ['/dashboard/trips/new', 'trip form']]) { await go(p, path); await axeScan(p, name); }
 
 // 320 px in RTL: drawer off-canvas on the right, opens, no page scroll
 const mob = await login({ width: 320, height: 800 });
 await go(mob, '/dashboard/buses');
 await L.clickText(mob, 'العربية', { sel: 'button' }); await sleep(600);
-const closed = await mob.evaluate(() => { const a = document.querySelector('aside'); const s = getComputedStyle(a); return { right: Math.round(a.getBoundingClientRect().right), vis: s.visibility, vw: innerWidth }; });
-check('RTL 320px: sidebar drawer is off-canvas to the right and hidden', closed.right > closed.vw && closed.vis === 'hidden', JSON.stringify(closed));
+const closed = await mob.evaluate(() => { const d = document.querySelector('dialog[data-side="start"]'); return { open: d.open, vw: innerWidth }; });
+check('RTL 320px: the navigation drawer is closed (off-screen) until opened', closed.open === false, JSON.stringify(closed));
 await mob.click('button[aria-label="فتح التنقل"]'); await sleep(500);
-const open = await mob.evaluate(() => ({ right: Math.round(document.querySelector('aside').getBoundingClientRect().right), vw: innerWidth }));
-check('RTL 320px: opening the menu slides the drawer in from the right edge', open.right === open.vw, JSON.stringify(open));
+const open = await mob.evaluate(() => { const d = document.querySelector('dialog[data-side="start"]'); return { open: d.open, right: Math.round(d.getBoundingClientRect().right), vw: innerWidth }; });
+check('RTL 320px: opening the menu slides the drawer in from the right edge', open.open && open.right === open.vw, JSON.stringify(open));
 for (const path of ['/dashboard/buses', '/dashboard/customers', '/dashboard/users', '/dashboard/settings', '/dashboard/routes/new']) {
   await go(mob, path);
   check(`RTL 320px ${path}: no page-level horizontal scroll`, !(await geometry(mob)).over);

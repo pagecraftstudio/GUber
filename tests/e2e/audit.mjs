@@ -72,7 +72,7 @@ const rowIds = (p) => p.$$eval('tbody tr a[href^="/admin/audit-logs/"]', (as) =>
 {
   const { ctx, p } = await login('aud-support@e2e.test');
   let t = await go(p, '/admin/audit-logs');
-  check('support: sees summary and list', /MALAKY staff activity/i.test(t) && /By area/i.test(t) && (await rowIds(p)).length > 0, `rows=${(await rowIds(p)).length}`);
+  check('support: sees summary and list', /Audit logs/i.test(t) && /By area/i.test(t) && (await rowIds(p)).length > 0, `rows=${(await rowIds(p)).length}`);
   t = await go(p, `/admin/audit-logs/${entryId}`);
   check('support: detail shows the diff and the actor email', /Old Name/.test(t) && /aud-super@e2e\.test/.test(t), t.slice(0, 250));
   await ctx.close();
@@ -128,7 +128,7 @@ check('detail: shows action, actor, company, entry id', /Company profile updated
 check('detail: diff table shows changed and unchanged fields', /name/.test(t) && /Old Name/.test(t) && /country/.test(t) && /phone/.test(t));
 check('detail: the hostile value is shown as literal text', t.includes(XSS), t.slice(0, 400));
 check('detail: the hostile value did not execute and created no element', (await p.evaluate(() => window.__xss)) === undefined && !(await p.$('img[src="x"]')));
-check('detail: changed rows are marked for assistive tech', (await p.$$eval('tbody tr', (r) => r.filter((x) => /\(changed\)/.test(x.innerText)).length)) >= 2);
+check('detail: changed rows are marked for assistive tech', (await p.$$eval('tbody tr', (r) => r.filter((x) => /· changed/.test(x.innerText)).length)) >= 2);
 check('detail: unknown id is a 404', is404(await go(p, '/admin/audit-logs/00000000-0000-4000-8000-0000000fffff')));
 check('detail: malformed id is a 404', is404(await go(p, '/admin/audit-logs/not-a-uuid')));
 

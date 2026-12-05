@@ -61,7 +61,7 @@ const driver = (n, ph) => sqlId(`insert into drivers (company_id, full_name, pho
 const bus1 = bus('TRP-001'), bus2 = bus('TRP-002'), drv1 = driver('Trip Driver 1', '+201234500001'), drv2 = driver('Trip Driver 2', '+201234500002');
 const day = (n, hm) => { const d = new Date(Date.now() + n * 86400000); return `${d.toISOString().slice(0, 10)}T${hm}`; };
 const tripsWhere = (w) => Number(sql(`select count(*) from trips where company_id = '${A}' and route_id = '${ID.route}' and ${w}`));
-const tstatus = (dep) => sql(`select status from trips where company_id = '${A}' and route_id = '${ID.route}' and departure_at = '${dep}Z'`);
+const tstatus = (dep) => sql(`select status from trips where company_id = '${A}' and route_id = '${ID.route}' and departure_at = ('${dep}'::timestamp at time zone (select timezone from company_settings where company_id = '${A}'))`); // the form's time is in the company's time zone
 const setField = (p, name, value) => p.evaluate((n, v) => { const el = document.querySelector(`[name="${n}"]`); const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v); el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, name, value);
 const btn = (p, text, scope) => p.evaluate((t, sc) => { const root = sc ? [...document.querySelectorAll('tbody tr')].find((r) => r.textContent.includes(sc)) : document; const b = root && [...root.querySelectorAll('button')].find((x) => x.textContent.replace(/\s+/g, ' ').trim().startsWith(t)); if (b) b.click(); return !!b; }, text, scope);
 const hasBtn = (p, text, scope) => p.evaluate((t, sc) => { const root = [...document.querySelectorAll('tbody tr')].find((r) => r.textContent.includes(sc)); return !!root && [...root.querySelectorAll('button')].some((x) => x.textContent.replace(/\s+/g, ' ').trim().startsWith(t)); }, text, scope);
@@ -126,13 +126,13 @@ check('cancel: clicking Cancel trip asks for confirmation and moves focus to "Ke
 await owner.evaluate(() => document.activeElement.click()); await sleep(500);
 check('cancel: Keep changes nothing', tripsWhere(`status = 'cancelled'`) === 0);
 await clickInStatus('draft', 'Cancel trip'); await sleep(400);
-check('cancel: confirming cancels exactly one trip', await owner.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim().startsWith('Yes, cancel trip')); if (b) b.click(); return !!b; }) && (await sleep(2000), tripsWhere(`status = 'cancelled'`) === 1));
+{ const found = await owner.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && x.textContent.trim().startsWith('Yes, cancel trip')); if (b) b.click(); return !!b; }); await sleep(2500); check('cancel: confirming cancels exactly one trip', found && tripsWhere(`status = 'cancelled'`) === 1, `found=${found} cancelled=${tripsWhere(`status = 'cancelled'`)} alert=${await owner.evaluate(() => (document.querySelector('[role=alert],[role=status]') || {}).innerText)}`); }
 check('cancel: a cancelled trip frees its bus: a new overlapping trip can now be created', (await createTrip(owner, { b: bus1, d: drv2, dep: day(10, '11:00'), arr: day(10, '12:30') }), tripsWhere(`status = 'draft' and bus_id = '${bus1}'`) >= 1));
 
 // ---- delete (drafts only, asks once) ----
 await go(owner, '/dashboard/trips');
 const before = tripsWhere(`true`);
-check('delete: Delete asks for confirmation', await clickInStatus('draft', 'Delete') && (await sleep(400), await owner.evaluate(() => !!document.querySelector('[role=alertdialog]'))));
+{ const clicked = await clickInStatus('draft', 'Delete'); await sleep(500); const dlg = await owner.evaluate(() => [...document.querySelectorAll('[role=alertdialog],[role=dialog],dialog')].map((d) => `${d.tagName}[${d.getAttribute('role')}]${d.offsetParent ? '' : ' hidden'}`).join(',')); check('delete: Delete asks for confirmation', clicked && /dialog/i.test(dlg), `clicked=${clicked} dialogs=${dlg}`); }
 await owner.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim().startsWith('Yes, delete')); if (b) b.click(); }); await sleep(2000);
 check('delete: the draft is gone from the database', tripsWhere(`true`) === before - 1);
 
