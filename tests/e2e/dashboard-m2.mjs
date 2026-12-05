@@ -40,7 +40,7 @@ async function fieldId(p, i, labelStart) {
   return p.evaluate((s, i, lab) => { const li = document.querySelectorAll(s)[i]; const l = [...li.querySelectorAll('label')].find((x) => x.innerText.trim().startsWith(lab)); return l ? l.htmlFor : null; }, rowsSel, i, labelStart);
 }
 async function addStop(p, name, offset, type = 'both') {
-  await clickText(p, 'Add stop', { sel: 'button' });
+  await p.evaluate(() => document.querySelector('button[id$="-add"]').click()); await sleep(400); // DOM click: a sticky bar can cover the button once the list is long
   const i = (await stopCount(p)) - 1;
   await typeInto(p, q(await fieldId(p, i, 'Stop name')), name);
   await typeInto(p, q(await fieldId(p, i, 'Minutes after departure')), String(offset));
@@ -51,7 +51,9 @@ const stopNames = (p) => p.evaluate((s) => [...document.querySelectorAll(s)].map
 const dbStops = (routeId) => sql(`select name || ':' || offset_minutes from route_stops where route_id = '${routeId}' order by stop_order`).split('\n').filter(Boolean);
 const dbStopIds = (routeId) => sql(`select id from route_stops where route_id = '${routeId}' order by id`).split('\n').filter(Boolean);
 const clickByLabel = async (p, label) => { const h = await p.$(`button[aria-label="${label}"]`); if (!h) throw new Error('no button: ' + label); await h.click(); await sleep(250); };
-const submitRoute = async (p, label) => { await clickText(p, label, { sel: 'button[type=submit]' }); await sleep(1800); };
+const submitRoute = async (p, label) => { // DOM click: a sticky bar can cover the button once the list is long
+  const ok = await p.evaluate((l) => { const b = [...document.querySelectorAll('button[type=submit]')].find((e) => e.offsetParent && e.innerText.trim().startsWith(l)); b?.click(); return !!b; }, label);
+  if (!ok) throw new Error('no submit button: ' + label); await sleep(1800); };
 
 // =====================================================================================================================
 // 1. owner creates a route with multiple stops
@@ -61,7 +63,7 @@ await go(owner, '/dashboard/routes/new');
 check('routes/new: loads for an owner (stops editor + empty state)', /Add a route/.test(await text(owner)) && /No stops yet/.test(await text(owner)));
 await typeInto(owner, 'input[name=name]', 'M2 Alpha'); await typeInto(owner, 'input[name=originName]', 'Fayoum'); await typeInto(owner, 'input[name=destinationName]', 'Cairo University');
 await addStop(owner, 'Alpha Gate', 0, 'pickup'); await addStop(owner, 'Alpha Mall', 10); await addStop(owner, 'Alpha Bridge', 10); await addStop(owner, 'Alpha Campus', 45, 'dropoff');
-check('create: four rows are on screen in the order added', JSON.stringify(await stopNames(owner)) === JSON.stringify(['Alpha Gate', 'Alpha Mall', 'Alpha Bridge', 'Alpha Campus']));
+{ const got = JSON.stringify(await stopNames(owner)); check('create: four rows are on screen in the order added', got === JSON.stringify(['Alpha Gate', 'Alpha Mall', 'Alpha Bridge', 'Alpha Campus']), got); }
 await snap(owner, 'm2-create-filled');
 
 // ---------- validation: nothing is sent while the list is invalid ----------
@@ -171,7 +173,7 @@ check('permission (UI): booking staff do not see an "add route" entry point', !(
 // 4. plan-limit messages (professional plan on company A; limits are rewritten per scenario in the throw-away DB)
 // =====================================================================================================================
 const setLimit = (key, n) => sql(`update plan_entitlements set int_value = ${n} where key = '${key}' and plan_id = (select id from plans where code = 'professional')`);
-const used = { max_buses: () => Number(sql(`select count(*) from buses where company_id = '${A}'`)), max_drivers: () => Number(sql(`select count(*) from drivers where company_id = '${A}'`)), max_routes: () => Number(sql(`select count(*) from routes where company_id = '${A}' and deleted_at is null`)) };
+const used = { max_buses: () => Number(sql(`select count(*) from buses where company_id = '${A}'`)), max_drivers: () => Number(sql(`select count(*) from drivers where company_id = '${A}'`)), max_routes: () => Number(sql(`select count(*) from routes where company_id = '${A}' and deleted_at is null and (return_route_id is null or id < return_route_id)`)) }; // a return pair counts once (0033)
 
 // ---- buses: room left, shows "N of M buses used" ----
 const busesUsed = used.max_buses(); setLimit('max_buses', busesUsed + 3);
@@ -212,7 +214,7 @@ setLimit('max_drivers', 20);
 // ---- routes ----
 const rtUsed = used.max_routes(); setLimit('max_routes', rtUsed);
 await go(owner, '/dashboard/routes'); t = await text(owner);
-check('routes list: shows the plan limit notice to someone who can add routes', new RegExp(`Plan limit reached: ${rtUsed} of ${rtUsed} routes used`).test(t));
+check('routes list: shows the plan limit notice to someone who can add routes', new RegExp(`Plan limit reached: ${rtUsed} of ${rtUsed} routes used`).test(t), `${rtUsed} :: ${t.replace(/\n/g, ' / ').slice(0, 700)}`);
 await go(owner, '/dashboard/routes/new'); t = await text(owner);
 check('routes/new (limit reached): explanation + blocked submit', /Plan limit reached/.test(t) && /Adding is paused/.test(t));
 setLimit('max_routes', rtUsed + 1); await go(owner, '/dashboard/routes/new');
