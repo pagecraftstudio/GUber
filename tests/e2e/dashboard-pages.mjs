@@ -51,7 +51,7 @@ const go = async (p, path) => { await p.goto(base + path, { waitUntil: 'domconte
 const forbidden = (p) => new URL(p.url()).pathname === '/dashboard' && /error=forbidden/.test(p.url());
 const navLinks = (p) => p.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="/dashboard"]')].filter((a) => !a.closest('main')).map((a) => a.getAttribute('href')))].sort());
 const setVal = (p, sel, v) => p.evaluate((sel, v) => { const e = document.querySelector(sel); const proto = e.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, sel, v);
-const axePath = [`${process.env.NODE_PATH || ''}/axe-core/axe.min.js`].find((f) => existsSync(f));
+const axePath = [`${process.env.NODE_PATH || ''}/axe-core/axe.min.js`, 'node_modules/axe-core/axe.min.js'].find((f) => existsSync(f));
 async function axeScan(p, name) {
   if (!axePath) { console.log(`SKIP  axe ${name}: axe-core not installed in E2E_TOOLS`); return; }
   await p.evaluate(readFileSync(axePath, 'utf8'));
@@ -134,24 +134,24 @@ check('settings: owner sees the read-only company profile and the editable setti
 check('settings: the profile section says who changes the profile', /managed by the platform team/.test(t));
 await setVal(owner, 'input[name=bookingCutoffMinutes]', '120'); await setVal(owner, 'input[name=maxSeatsPerBooking]', '6');
 await owner.evaluate(() => { const c = document.querySelector('input[name=allowGuestBooking]'); if (c.checked) c.click(); });
-await L.clickText(owner, 'Save settings', { sel: 'button[type=submit]' }); await sleep(1800); t = await text(owner);
-check('settings: save shows a success message', /Saved\./.test(t), t.slice(0, 300));
+await sleep(2600) /* settings autosave on change (debounced) and blur */; t = await text(owner);
+check('settings: save shows a success message', /Saved/.test(t), t.slice(0, 300));
 check('settings: values persisted for company A', dbs('booking_cutoff_minutes') === '120' && dbs('max_seats_per_booking') === '6' && dbs('allow_guest_booking') === 'f');
 await go(owner, '/dashboard/settings');
 check('settings: reopening shows the saved values', (await owner.$eval('input[name=bookingCutoffMinutes]', (e) => e.value)) === '120' && !(await owner.$eval('input[name=allowGuestBooking]', (e) => e.checked)));
 await setVal(owner, 'input[name=timezone]', 'Mars/Phobos');
-await L.clickText(owner, 'Save settings', { sel: 'button[type=submit]' }); await sleep(1800); t = await text(owner);
-check('settings: an invalid time zone is refused and nothing changes', !/Saved\./.test(t) && dbs('timezone') !== 'Mars/Phobos' && (await owner.evaluate(() => document.querySelector('input[name=timezone]').getAttribute('aria-invalid'))) === 'true', t.slice(0, 300));
+await sleep(2600) /* settings autosave on change (debounced) and blur */; t = await text(owner);
+check('settings: an invalid time zone is refused and nothing changes', !/Saved/.test(t) && dbs('timezone') !== 'Mars/Phobos' && (await owner.evaluate(() => document.querySelector('input[name=timezone]').getAttribute('aria-invalid'))) === 'true', t.slice(0, 300));
 await setVal(owner, 'input[name=timezone]', 'Africa/Cairo');
 await owner.evaluate(() => { const c = document.querySelector('input[name=supportedLocales][value=ar]'); if (c.checked) c.click(); });
 await setVal(owner, 'select[name=defaultLocale]', 'ar');
-await L.clickText(owner, 'Save settings', { sel: 'button[type=submit]' }); await sleep(1800);
-check('settings: default language must be one of the supported languages', !/Saved\./.test(await text(owner)) && dbs('default_locale') === 'ar' && dbs('supported_locales').includes('ar'));
+await sleep(2600) /* settings autosave on change (debounced) and blur */;
+check('settings: default language must be one of the supported languages', !/Saved/.test(await text(owner)) && dbs('default_locale') === 'ar' && dbs('supported_locales').includes('ar'));
 await go(owner, '/dashboard/settings'); await setVal(owner, 'input[name=maxSeatsPerBooking]', '99');
-await L.clickText(owner, 'Save settings', { sel: 'button[type=submit]' }); await sleep(1500);
+await sleep(2600) /* settings autosave on change (debounced) and blur */;
 check('settings: out-of-range seats per booking refused', dbs('max_seats_per_booking') === '6');
 await go(pages.manager, '/dashboard/settings'); await setVal(pages.manager, 'input[name=bookingCutoffMinutes]', '45');
-await L.clickText(pages.manager, 'Save settings', { sel: 'button[type=submit]' }); await sleep(1800);
+await sleep(2600) /* settings autosave on change (debounced) and blur */;
 check('settings: a manager (settings.write) can save', dbs('booking_cutoff_minutes') === '45');
 for (const r of ['operations', 'booking']) {
   await go(pages[r], '/dashboard/settings'); t = await text(pages[r]);
@@ -224,9 +224,9 @@ check('isolation (API): Company B cannot move a Company A trip through the lifec
 // =================================================================================================================
 for (const [path, name] of [['/dashboard/customers', 'customers list'], [`/dashboard/customers/${custA}`, 'customer detail'], ['/dashboard/customers?q=zzzz', 'customers, no results'], ['/dashboard/settings', 'settings (owner form)'], ['/dashboard/trips/new', 'trips new']]) { await go(owner, path); await axeScan(owner, name); }
 await go(pages.booking, '/dashboard/settings'); await axeScan(pages.booking, 'settings (read-only)');
-await go(owner, '/dashboard/settings'); await setVal(owner, 'input[name=timezone]', 'Mars/Phobos'); await L.clickText(owner, 'Save settings', { sel: 'button[type=submit]' }); await sleep(1500); await axeScan(owner, 'settings, validation error shown');
+await go(owner, '/dashboard/settings'); await setVal(owner, 'input[name=timezone]', 'Mars/Phobos'); await sleep(2600) /* settings autosave on change (debounced) and blur */; await axeScan(owner, 'settings, validation error shown');
 await go(owner, '/dashboard/customers');
-check('a11y: the search box has a visible label and the results announce their count in a status region', (await owner.evaluate(() => !!document.querySelector('label[for=customer-q]') && !!document.querySelector('[role=status]'))));
+check('a11y: the search box has a visible label and the results announce their count in a status region', (await owner.evaluate(() => { const i = document.querySelector('input[name=q]'); return !!i && !!i.labels?.length && !!document.querySelector('[role=status]'); })));
 const mob = await login('p-owner-a@e2e.test', { width: 320, height: 800 });
 for (const path of ['/dashboard/customers', `/dashboard/customers/${custA}`, '/dashboard/settings', '/dashboard/trips/new']) {
   await go(mob, path);
