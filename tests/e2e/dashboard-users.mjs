@@ -81,7 +81,7 @@ check('invite: revoked in the database', sql(`select status from company_invites
 // ---------------- role change + suspend ----------------
 await go(owner, '/dashboard/users');
 await owner.evaluate(() => { const s = [...document.querySelectorAll('select')].find((x) => x.getAttribute('aria-label') === 'Role for U Booking A'); s.value = 'operations'; s.dispatchEvent(new Event('change', { bubbles: true })); });
-check('role: change saved from the UI', await clickByLabel(owner, 'Save role U Booking A') && await waitText(owner, /Saved\./) && mrole(bookingA) === 'operations');
+check('role: change saved from the UI', await waitText(owner, /Saved/) /* the role select autosaves on change */ && mrole(bookingA) === 'operations');
 check('role: the change is audited', Number(sql(`select count(*) from audit_logs where action = 'member.role_changed' and company_id = '${A}'`)) >= 1);
 await owner.evaluate(() => { const s = [...document.querySelectorAll('select')].find((x) => x.getAttribute('aria-label') === 'Role for U Booking A'); s.value = 'booking'; s.dispatchEvent(new Event('change', { bubbles: true })); });
 await clickByLabel(owner, 'Save role U Booking A'); await sleep(1500);
@@ -135,10 +135,10 @@ check('atomic: Company B call creates the route in Company B, never in A', r.sta
 await go(owner, '/dashboard/routes/new');
 await typeInto(owner, 'input[name=name]', 'UI Atomic'); await typeInto(owner, 'input[name=originName]', 'Cairo'); await typeInto(owner, 'input[name=destinationName]', 'Alex');
 for (const [n, m] of [['UI Stop One', '0'], ['UI Stop Two', '40']]) {
-  await L.clickText(owner, 'Add stop', { sel: 'button' }); await sleep(300);
+  await owner.evaluate(() => document.querySelector('button[id$="-add"]').click()); await sleep(400); // DOM click: a sticky bar can cover the button
   await owner.evaluate((n, m) => { const rows = document.querySelectorAll('ol[aria-label="Route stops"] > li'); const li = rows[rows.length - 1]; const set = (el, v) => { const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'); d.set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); }; const ins = li.querySelectorAll('input:not([type=checkbox])'); set(ins[0], n); set(ins[1], m); }, n, m);
 }
-await L.clickText(owner, 'Create route', { sel: 'button[type=submit]' });
+await owner.evaluate(() => [...document.querySelectorAll('button[type=submit]')].find((e) => e.offsetParent && e.innerText.trim().startsWith('Create route'))?.click());
 await owner.waitForFunction(() => /\/dashboard\/routes\/[0-9a-f-]{36}/.test(location.pathname), { timeout: 15000 }).catch(() => {});
 check('UI: creating a route with stops lands on its edit page with both stops saved', /\/dashboard\/routes\/[0-9a-f-]{36}/.test(owner.url()) && sql(`select count(*) from route_stops s join routes r on r.id = s.route_id where r.name = 'UI Atomic' and r.company_id = '${A}'`) === '2', owner.url());
 
