@@ -57,10 +57,21 @@ describe('passenger sign-in dialog, MASAR look', () => {
     await u.type(screen.getByLabelText(/الاسم/), 'كريم');
     await u.type(screen.getAllByLabelText(/البريد/)[0]!, 'k@b.co');
     await u.type(screen.getByLabelText(/الهاتف/), '٠١٠١٢٣٤٥٦٧٨');
-    await u.type(screen.getAllByLabelText(/كلمة المرور/)[0]!, 'secret1');
+    await u.type(screen.getAllByLabelText(/كلمة المرور/)[0]!, 'secret12');
     await u.click(screen.getAllByRole('button').find((b) => b.getAttribute('type') === 'submit')!);
     await waitFor(() => expect(auth.signUp).toHaveBeenCalledTimes(1));
     expect((auth.signUp.mock.calls[0] as unknown as [{ phone: string }])[0].phone).toBe('01012345678');
+  });
+  it('register: a 7-character password is refused before any request', async () => {
+    const u = userEvent.setup();
+    open('en', 'register');
+    await u.type(screen.getByLabelText(/Full name/i), 'Karim');
+    await u.type(screen.getAllByLabelText(/Email/i)[0]!, 'k@b.co');
+    await u.type(screen.getByLabelText(/phone/i), '01012345678');
+    await u.type(screen.getAllByLabelText(/Password/i)[0]!, 'secret1');
+    await u.click(screen.getAllByRole('button').find((b) => b.getAttribute('type') === 'submit')!);
+    expect(screen.getByRole('alert').textContent).toMatch(/at least 8/);
+    expect(auth.signUp).not.toHaveBeenCalled();
   });
   it('forgot password: sends the reset email and confirms', async () => {
     const u = userEvent.setup();

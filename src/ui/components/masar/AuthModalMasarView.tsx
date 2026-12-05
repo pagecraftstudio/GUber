@@ -88,7 +88,7 @@ export function AuthModalMasarView(p: AuthModalMasarProps) {
               <Field label={t('emailLabel')} required><Input type="email" size="lg" autoComplete="email" dir="ltr" value={p.register.email} onChange={(e) => p.register.setEmail(e.target.value)} /></Field>
               <Field label={t('phoneLabel')} required hint={ar ? 'رقم هاتف مصري محلي' : 'Egyptian mobile number'}><DigitInput kind="tel" size="lg" autoComplete="tel" dir="ltr" placeholder="01012345678" value={p.register.phone} onChange={(e) => p.register.setPhone(e.target.value)} /></Field>
             </div>
-            <Field label={t('passwordLabel')} required hint={ar ? '٦ أحرف على الأقل' : 'Minimum 6 characters'}><Input type="password" size="lg" autoComplete="new-password" dir="ltr" value={p.register.password} onChange={(e) => p.register.setPassword(e.target.value)} /></Field>
+            <Field label={t('passwordLabel')} required hint={ar ? '٨ أحرف على الأقل' : 'Minimum 8 characters'}><Input type="password" size="lg" autoComplete="new-password" dir="ltr" value={p.register.password} onChange={(e) => p.register.setPassword(e.target.value)} /></Field>
             {p.register.showStudentId ? (
               <Field label={t('optionalStudentId')} hint={t('studentIdHint')}><DigitInput kind="identifier" size="lg" dir="ltr" value={p.register.studentId} onChange={(e) => p.register.setStudentId(e.target.value)} /></Field>
             ) : null}
