@@ -127,8 +127,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setError(locale === 'ar' ? 'يرجى إدخال رقم الهاتف' : 'Please enter your phone number.');
       return;
     }
-    if (regPassword.length < 6) {
-      setError(locale === 'ar' ? 'كلمة المرور يجب أن تكون ٦ أحرف على الأقل' : 'Password must be at least 6 characters.');
+    if (regPassword.length < 8) {
+      setError(locale === 'ar' ? 'كلمة المرور يجب أن تكون ٨ أحرف على الأقل' : 'Password must be at least 8 characters.');
       return;
     }
 
