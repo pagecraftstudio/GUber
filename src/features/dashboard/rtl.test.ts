@@ -101,8 +101,8 @@ describe('RTL: page chrome translation', () => {
 describe('sidebar navigation', () => {
   const keys = (p: string[]) => visibleNav(p).map((n) => n.key);
   it('hides modules the member cannot read, keeps overview', () => {
-    expect(keys([])).toEqual(['overview']);
-    expect(keys(['customers.read', 'settings.read', 'users.read'])).toEqual(['overview', 'users', 'customers', 'settings']);
+    expect(keys([])).toEqual(['overview', 'account']);
+    expect(keys(['customers.read', 'settings.read', 'users.read'])).toEqual(['overview', 'users', 'customers', 'settings', 'account']);
   });
   it('marks a module active on its sub-pages only', () => {
     expect(isNavActive('/dashboard', '/dashboard')).toBe(true);

@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Field } from '@/components/ui/Field';
 import { SubmitButton } from '@/components/ui/SubmitButton';
 import { AuthCaptchaField } from '@/components/captcha/AuthCaptchaField';
+import { OperatorGoogleButton } from '@/features/auth/OperatorGoogleButton';
 import { loginAction } from '@/features/auth/actions';
 import { readFlash, type RawSearchParams } from '@/features/auth/search-params';
 import { getAuthContext } from '@/lib/auth/context';
@@ -30,6 +31,7 @@ export default async function LoginPage({ searchParams }: { searchParams: RawSea
         <AuthCaptchaField action="login" />
         <SubmitButton>Sign in</SubmitButton>
       </form>
+      <OperatorGoogleButton />
       <p className="text-center text-sm text-ink-muted">
         <Link href="/forgot-password?from=operator" className="underline underline-offset-2 hover:text-ink-primary">
           Forgot your password?
