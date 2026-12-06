@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import type { EmailOtpType, SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { audienceFrom, confirmFailurePath, confirmLandingPath } from '@/lib/auth/redirect';
-import { CUSTOMER_LOGIN_PATH, MARKETPLACE_PATH } from '@/lib/auth/paths';
+import { COMPANY_LOGIN_PATH, CUSTOMER_LOGIN_PATH, MARKETPLACE_PATH } from '@/lib/auth/paths';
 import { getAuthContext } from '@/lib/auth/context';
 import { accessState, landingPathFor } from '@/lib/auth/permissions';
 import { getEnv } from '@/lib/env';
@@ -17,8 +17,9 @@ import { isFreshAccount, recordServerEvent } from '@/lib/analytics/server-event'
  * password form, anything else lands on the home that matches the SERVER-resolved role of the new session.
  * A missing/invalid ?next= never defaults to the operator dashboard.
  *
- * P6b: Google sign-in returns here with ?code=... (PKCE). Google is CUSTOMER-ONLY: staff, drivers and platform admins
- * sign in with a password, because those accounts carry tenant authority. The gate is here, on the server, against the
+ * P6b: Google sign-in returns here with ?code=... (PKCE). Google is for customers by default. A staff member or driver
+ * (an active tenant membership) gets in only after switching it on for their own account (staff_sign_in_methods, set by
+ * set_my_google_sign_in); platform admins and every other state never do. The gate is here, on the server, against the
  * role resolved from the database after the code exchange; hiding the button is not the control.
  */
 const ALLOWED_TYPES: readonly EmailOtpType[] = ['email', 'recovery'];
@@ -44,15 +45,23 @@ async function rejectNonCustomer(supabase: SupabaseClient): Promise<void> {
   }
 }
 
-async function finishGoogleSignIn(code: string, rawNext: string | null, origin: string): Promise<NextResponse> {
-  const fail = (reason: 'google_failed' | 'google_not_allowed') => NextResponse.redirect(new URL(`${CUSTOMER_LOGIN_PATH}?error=${reason}`, origin));
+/** True only when this signed-in account has switched Google on for itself. RLS lets an account read just its own row. */
+async function staffGoogleEnabled(supabase: SupabaseClient): Promise<boolean> {
+  const { data, error } = await supabase.from('staff_sign_in_methods').select('google_enabled').maybeSingle();
+  return !error && data?.google_enabled === true;
+}
+
+async function finishGoogleSignIn(code: string, rawNext: string | null, origin: string, audience: 'customer' | 'operator'): Promise<NextResponse> {
+  const loginPath = audience === 'customer' ? CUSTOMER_LOGIN_PATH : COMPANY_LOGIN_PATH;
+  const fail = (reason: 'google_failed' | 'google_not_allowed') => NextResponse.redirect(new URL(`${loginPath}?error=${reason}`, origin));
 
   const supabase = await createClient();
   const { data: exchanged, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) return fail('google_failed');
 
   const ctx = await getAuthContext();
-  if (!ctx || accessState(ctx) !== 'customer') {
+  const state = ctx ? accessState(ctx) : null;
+  if (state !== 'customer' && !(state === 'tenant' && (await staffGoogleEnabled(supabase)))) {
     await rejectNonCustomer(supabase);
     return fail('google_not_allowed');
   }
@@ -73,9 +82,7 @@ export async function GET(request: NextRequest) {
   // ---- Google (OAuth, PKCE) ----
   const code = searchParams.get('code');
   if (code && !tokenHash) {
-    // Only the customer sign-in starts a Google flow. Anything else is refused before the code is exchanged.
-    if (audience !== 'customer') return NextResponse.redirect(new URL(`${CUSTOMER_LOGIN_PATH}?error=google_not_allowed`, origin));
-    return finishGoogleSignIn(code, rawNext, origin);
+    return finishGoogleSignIn(code, rawNext, origin, audience);
   }
   // The user cancelled on Google's screen, or Google refused: no code, an `error` parameter instead.
   if (!tokenHash && searchParams.get('error')) {

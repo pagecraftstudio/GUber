@@ -7,9 +7,10 @@ const getUserIdentities = vi.fn();
 const unlinkIdentity = vi.fn();
 const signOut = vi.fn();
 const ctxHolder: { ctx: unknown } = { ctx: null };
+const flag: { row: { google_enabled: boolean } | null; error: unknown } = { row: null, error: null };
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { verifyOtp, exchangeCodeForSession, getUserIdentities, unlinkIdentity, signOut } }),
+  createClient: async () => ({ from: () => ({ select: () => ({ maybeSingle: async () => ({ data: flag.row, error: flag.error }) }) }), auth: { verifyOtp, exchangeCodeForSession, getUserIdentities, unlinkIdentity, signOut } }),
 }));
 vi.mock('@/lib/auth/context', () => ({ getAuthContext: async () => ctxHolder.ctx }));
 vi.mock('@/lib/auth/permissions', () => ({
@@ -35,7 +36,7 @@ beforeEach(() => {
   unlinkIdentity.mockReset(); unlinkIdentity.mockResolvedValue({ error: null });
   signOut.mockReset(); signOut.mockResolvedValue({ error: null });
   recordServerEvent.mockClear();
-  ctxHolder.ctx = null;
+  ctxHolder.ctx = null; flag.row = null; flag.error = null;
 });
 
 describe('GET /auth/confirm', () => {
@@ -84,7 +85,7 @@ describe('GET /auth/confirm', () => {
   });
 });
 
-describe('GET /auth/confirm: Google sign-in (customers only)', () => {
+describe('GET /auth/confirm: Google sign-in (customers, plus opted-in staff)', () => {
   it('customer + allow-listed next -> that page', async () => {
     ctxHolder.ctx = { home: '/my-bookings', state: 'customer' };
     const r = await call('code=abc&from=customer&next=%2Fmy-subscriptions');
@@ -115,11 +116,35 @@ describe('GET /auth/confirm: Google sign-in (customers only)', () => {
       expect(r.location, bad).toBe('https://app.example.test/my-bookings');
     }
   });
-  it('a code without from=customer is refused BEFORE the exchange (operator login never offers Google)', async () => {
+  it('a code from the operator login (or a garbled from) goes through the same gate, failing back to the company login', async () => {
+    ctxHolder.ctx = { home: '/dashboard', state: 'tenant' };
     for (const q of ['code=abc', 'code=abc&from=operator', 'code=abc&from=https%3A%2F%2Fevil.test']) {
-      expect((await call(q)).location, q).toBe('https://app.example.test/login?error=google_not_allowed');
+      expect((await call(q)).location, q).toBe('https://app.example.test/company/login?error=google_not_allowed');
     }
-    expect(exchangeCodeForSession).not.toHaveBeenCalled();
+  });
+  it('opted-in STAFF (tenant + flag on) -> signed in, lands on the public side, nothing unlinked', async () => {
+    ctxHolder.ctx = { home: '/dashboard', landing: '/', state: 'tenant' };
+    flag.row = { google_enabled: true };
+    const r = await call('code=abc&from=operator');
+    expect(r.location).toBe('https://app.example.test/');
+    expect(unlinkIdentity).not.toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
+  });
+  it('staff with the flag off, no row, or an unreadable row are refused', async () => {
+    ctxHolder.ctx = { home: '/dashboard', state: 'tenant' };
+    for (const [row, error] of [[{ google_enabled: false }, null], [null, null], [null, { message: 'x' }]] as const) {
+      flag.row = row; flag.error = error; signOut.mockClear();
+      expect((await call('code=abc&from=operator')).location).toBe('https://app.example.test/company/login?error=google_not_allowed');
+      expect(signOut).toHaveBeenCalled();
+    }
+  });
+  it('platform admin, locked tenant and deactivated accounts are refused even with the flag on', async () => {
+    flag.row = { google_enabled: true };
+    for (const state of ['platform', 'tenant_locked', 'deactivated']) {
+      ctxHolder.ctx = { home: '/x', state }; signOut.mockClear();
+      expect((await call('code=abc&from=operator')).location, state).toBe('https://app.example.test/company/login?error=google_not_allowed');
+      expect(signOut, state).toHaveBeenCalled();
+    }
   });
   it('a STAFF account is rejected: Google identity removed, session ended, no landing on an operator page', async () => {
     ctxHolder.ctx = { home: '/dashboard', state: 'tenant' };
