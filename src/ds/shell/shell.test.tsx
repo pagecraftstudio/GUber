@@ -26,13 +26,13 @@ describe('dashboard shell: navigation and permissions', () => {
   it('shows only what the member may read, keeps overview, marks the current page', () => {
     dash();
     const links = within(sidebar()).getAllByRole('link').map((a) => a.textContent);
-    expect(links).toEqual(['Overview', 'Trips', 'Bookings', 'Requests']);
+    expect(links).toEqual(['Overview', 'Trips', 'Bookings', 'Requests', 'My account']);
     expect(within(sidebar()).getByRole('link', { name: 'Bookings' }).getAttribute('aria-current')).toBe('page');
     expect(within(sidebar()).getByRole('link', { name: 'Trips' }).hasAttribute('aria-current')).toBe(false);
   });
-  it('a member with no read permissions sees only the overview', () => {
+  it('a member with no read permissions sees only the overview and their account', () => {
     dash({ permissions: [] });
-    expect(within(sidebar()).getAllByRole('link').map((a) => a.textContent)).toEqual(['Overview']);
+    expect(within(sidebar()).getAllByRole('link').map((a) => a.textContent)).toEqual(['Overview', 'My account']);
   });
   it('a sub-page keeps its section active', () => {
     path = '/dashboard/trips/abc';

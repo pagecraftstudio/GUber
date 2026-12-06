@@ -15,6 +15,7 @@ const { trips, screens, inbox, nav } = vi.hoisted(() => ({
   inbox: { fetchInbox: vi.fn(), markRead: vi.fn() },
   nav: { path: '/driver' },
 }));
+vi.mock('@/features/auth/GoogleSignInSwitch', () => ({ GoogleSignInSwitch: () => null }));
 vi.mock('@/ui/lib/real/supabaseBrowser', () => ({ getSupabaseBrowser: () => ({}) }));
 vi.mock('./driverApi', async (orig) => ({ ...(await orig<typeof import('./driverApi')>()), createDriverApi: () => trips }));
 vi.mock('./driverScreensApi', async (orig) => ({ ...(await orig<typeof import('./driverScreensApi')>()), createDriverScreensApi: () => screens }));

@@ -7,6 +7,7 @@ import type { Lang } from '@/ds/format';
 import { formatNumber } from '@/ds/format';
 import { Identifier } from '@/ds/format/Identifier';
 import { StarsDisplay } from '@/features/ratings/ui/StarInput';
+import { GoogleSignInSwitch } from '@/features/auth/GoogleSignInSwitch';
 import { getSupabaseBrowser } from '@/ui/lib/real/supabaseBrowser';
 import { DRIVER_SCREENS_TEXT } from './driver-screens-text';
 import { createDriverScreensApi, licenseState, ScreenError, type DriverProfile as Profile } from './driverScreensApi';
@@ -78,6 +79,7 @@ export function DriverProfile({ lang = 'ar' }: { lang?: Lang }) {
           {[5, 4, 3, 2, 1].map((n) => <li key={n}>{p.ratingBar(n, rated.distribution[n - 1] ?? 0, lang)}</li>)}
         </ul>
       ) : null}
+      <GoogleSignInSwitch lang={lang} />
     </div>
   );
 }

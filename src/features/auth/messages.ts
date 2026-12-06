@@ -14,6 +14,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   plan_limit: 'The company has reached its plan limit for users. Ask the company owner to upgrade.',
   no_subscription: 'The company does not have an active subscription.',
   confirm_failed: 'This link is invalid or has expired. Please request a new one.',
+  google_failed: 'Google sign-in did not complete. Please try again, or sign in with your email and password.',
+  google_not_allowed: 'Google sign-in is not turned on for this account. Sign in with your password, then turn it on under My account.',
   forbidden: 'You do not have permission to open that page.',
   generic: 'Something went wrong. Please try again.',
 };

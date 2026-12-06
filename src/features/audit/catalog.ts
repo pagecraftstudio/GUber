@@ -2,7 +2,7 @@
  * What the UI knows about audit entries. Unknown actions still render (raw action string); the SQL suite 15 fails
  * when the log contains a namespace missing here, so the catalogue cannot silently fall behind new audit writers.
  */
-export const AUDIT_NAMESPACES = ['company', 'subscription', 'invite', 'booking', 'trip', 'ticket', 'route', 'member', 'driver', 'route_plan', 'route_subscription', 'domain', 'website', 'media', 'identity', 'payment_settings', 'captcha', 'rating', 'acting', 'plan', 'entitlement', 'platform', 'analytics', 'shuttle_service', 'shuttle_fares', 'shuttle_day', 'shuttle_booking', 'shuttle_session', 'shuttle_boarding', 'shuttle_payment'] as const;
+export const AUDIT_NAMESPACES = ['company', 'subscription', 'invite', 'booking', 'trip', 'ticket', 'route', 'member', 'driver', 'route_plan', 'route_subscription', 'domain', 'website', 'media', 'identity', 'payment_settings', 'captcha', 'auth', 'rating', 'acting', 'plan', 'entitlement', 'platform', 'analytics', 'shuttle_service', 'shuttle_fares', 'shuttle_day', 'shuttle_booking', 'shuttle_session', 'shuttle_boarding', 'shuttle_payment'] as const;
 export type AuditNamespace = (typeof AUDIT_NAMESPACES)[number];
 
 export const NAMESPACE_LABEL: Record<AuditNamespace, string> = {
@@ -30,6 +30,7 @@ export const NAMESPACE_LABEL: Record<AuditNamespace, string> = {
   identity: 'Identity scan',
   payment_settings: 'Payment settings',
   captcha: 'Captcha',
+  auth: 'Sign-in',
   rating: 'Rating',
   acting: 'Acting as a company',
   plan: 'Platform plan',
@@ -71,6 +72,8 @@ const ACTION_LABEL: Record<string, string> = {
   'ticket.boarded': 'Ticket boarded',
   'identity.scanned': 'Passenger identity scanned',
   'payment_settings.saved': 'Payment settings saved',
+  'auth.google_enabled': 'Google sign-in turned on',
+  'auth.google_disabled': 'Google sign-in turned off',
   'captcha.enforcement_changed': 'Captcha enforcement changed',
   'trip.completed': 'Trip completed',
   'rating.submitted': 'Rating submitted',
