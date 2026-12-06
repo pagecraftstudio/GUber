@@ -1,3 +1,4 @@
+import { an } from './arNum';
 import type { Lang } from '@/features/dashboard/messages';
 import type { ActionOutcome } from '@/features/dashboard/form-state';
 import type { BookingStatus } from './types';
@@ -57,12 +58,12 @@ export const SB: Record<Lang, BoardText> = {
     title: 'طلبات الحجز', subtitle: 'أكّد أو ارفض ما طلبه العملاء. الطلب لا يحجز مقعداً إلى أن يؤكده أحد.', back: 'العودة إلى اللوحة', requestsLink: 'الطلبات',
     service: 'الخدمة', noService: 'لا توجد خدمة شاتل مفعّلة بعد.', noDay: 'لم يبدأ يوم تشغيل في هذا التاريخ.', dayNotOpen: 'هذا اليوم غير مفتوح لذلك لا يمكن اتخاذ قرارات.',
     pending: (n) => (n === 0 ? 'لا طلبات بانتظار قرار' : n === 1 ? 'طلب واحد بانتظار قرار' : `${n} طلبات بانتظار قرار`), nothingPending: 'لا شيء بانتظار قرار.',
-    runTitle: (n, plate) => `${plate} · الدورة ${n}`, driver: 'السائق', now: 'الآن في', seats: 'المقاعد', accepting: 'يستقبل الطلبات',
+    runTitle: (n, plate) => `${plate} · الدورة ${an(n)}`, driver: 'السائق', now: 'الآن في', seats: 'المقاعد', accepting: 'يستقبل الطلبات',
     notAccepting: { out_of_service: 'لا يستقبل الطلبات: خارج الخدمة', run_closed: 'لا يستقبل الطلبات: انتهت هذه الدورة', no_stops_ahead: 'لا يستقبل الطلبات: لا توجد محطة أمامه', day_closed: 'لا يستقبل الطلبات: اليوم مغلق', run_not_found: 'لا يستقبل الطلبات' },
     hops: 'المقاعد الشاغرة لكل جزء من المسار', hopFree: 'شاغر', hopTaken: 'محجوز',
     requests: 'بانتظار قرار', confirmed: 'مؤكد وعلى المتن', closed: 'مغلق', noneConfirmed: 'لا ركاب مؤكدون في هذه الدورة.', noneClosed: 'لا شيء مغلق بعد.', finishedRuns: 'الدورات المنتهية',
     passenger: 'الراكب', trip: 'الرحلة', seatsCol: 'المقاعد', requestedAt: 'وقت الطلب', expiresAt: 'ينتهي', status: 'الحالة', actions: 'الإجراءات', ticketsCol: 'التذاكر', walkInTag: 'بدون حجز', staffTag: 'الموظفون', phoneHidden: 'رقم الهاتف مخفي لصلاحيتك',
-    fits: (f) => `يتسع: ${f} شاغر في هذا الجزء`, noFit: (f) => `لن يتسع: الشاغر ${f} فقط`, passed: 'غادرت الحافلة هذه المحطة بالفعل', previewHint: 'مجرد إشارة. يتحقق النظام مرة أخرى عند الضغط على تأكيد.',
+    fits: (f) => `يتسع: ${an(f)} شاغر في هذا الجزء`, noFit: (f) => `لن يتسع: الشاغر ${an(f)} فقط`, passed: 'غادرت الحافلة هذه المحطة بالفعل', previewHint: 'مجرد إشارة. يتحقق النظام مرة أخرى عند الضغط على تأكيد.',
     confirm: 'تأكيد', reject: 'رفض', cancel: 'إلغاء الحجز', rejectReason: 'السبب (اختياري)', cancelReason: 'السبب', cancelHint: 'تعود المقاعد فوراً.', working: 'جارٍ التنفيذ…',
     statusLabel: statusAr,
     decidedBy: (n, t) => `${n} · ${t}`, cancelledBy: (n, t) => `ألغاه ${n} · ${t}`,

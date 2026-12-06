@@ -1,3 +1,4 @@
+import { an } from './arNum';
 import type { Lang } from '@/features/dashboard/messages';
 import type { SessionState } from './types';
 
@@ -30,6 +31,6 @@ export const SD: Record<Lang, {
     cancelDay: 'إلغاء هذا اليوم', cancelReason: 'السبب', cancelHint: 'ممكن فقط والحافلات جميعها ما زالت جاهزة. يحرر الحافلات والسائقين.', cancelSubmit: 'إلغاء اليوم', dayCancelled: 'تم إلغاء اليوم.',
     startTitle: 'بدء يوم الشاتل', startIntro: 'اختر الحافلات وسائقيها ومحطة بدء كل واحدة. تُباع المقاعد لكل دورة ولا يوجد حجز بعد.', dateHint: 'اليوم أو أمس أو غداً.',
     vehicle: 'المركبة', addVehicle: 'إضافة حافلة', removeVehicle: 'حذف', startStation: 'تبدأ من', pickBus: 'اختر حافلة', pickDriver: 'اختر سائقاً', submit: 'بدء اليوم',
-    replayed: 'هذا اليوم بدأ بالفعل. نعرض اليوم الموجود.', started: (n) => `بدأ اليوم بعدد ${n} من الحافلات.`, openOverview: 'فتح اللوحة', noBuses: 'لا توجد حافلات نشطة.', noDrivers: 'لا يوجد سائقون نشطون.',
+    replayed: 'هذا اليوم بدأ بالفعل. نعرض اليوم الموجود.', started: (n) => `بدأ اليوم بعدد ${an(n)} من الحافلات.`, openOverview: 'فتح اللوحة', noBuses: 'لا توجد حافلات نشطة.', noDrivers: 'لا يوجد سائقون نشطون.',
   },
 };

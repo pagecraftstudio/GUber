@@ -33,7 +33,7 @@ const AR: Strings = {
   cashTitle: 'تسوية النقدية', cashHint: 'أدخل المبلغ الذي سلّمه كل شخص. أي فرق يحتاج ملاحظة.', expected: 'المتوقع', declared: 'المُسلَّم', difference: 'الفرق',
   note: 'ملاحظة', noteHint: 'مطلوبة عند وجود فرق.', reconcileBtn: 'سوِّ النقدية', noLines: 'لم تُحصَّل أي نقدية في هذا اليوم.', anonymous: 'محصّل غير معروف',
   due: 'المستحق', collected: 'المحصّل', outstanding: 'غير مدفوع بعد', passBookings: 'رحلات الباقة', unpaidBookings: 'رحلات غير مدفوعة', doneTitle: 'تمت التسوية', by: 'بواسطة', noCash: 'ليس لديك صلاحية عرض أرقام النقدية.', notYetClosed: 'أغلق اليوم أولًا.',
-  method_: { cash: 'نقدًا', vodafone_cash: 'فودافون كاش', instapay: 'إنستا باي' },
+  method_: { cash: 'نقدًا', vodafone_cash: 'فودافون كاش', instapay: 'إنستاباي' },
   closeOutcome: { closed: 'تم إغلاق اليوم.', already_closed: 'اليوم مغلق بالفعل.', blocked: 'لا يمكن إغلاق اليوم بعد.', not_open: 'هذا اليوم غير مفتوح.', unknown: 'لم يُقبل. حدّث الشاشة وحاول مرة أخرى.' },
   reconcileOutcome: { reconciled: 'تمت تسوية النقدية.', already_reconciled: 'تمت تسوية هذا اليوم من قبل.', not_closed: 'أغلق اليوم أولًا.', declaration_mismatch: 'تغيّرت الأرقام. تم تحديث الشاشة؛ أدخلها من جديد.', note_required: 'أضف ملاحظة: يوجد مبلغ يختلف عن المتوقع.', unknown: 'لم يُقبل. حدّث الشاشة وحاول مرة أخرى.' },
   errors: { forbidden: 'لا يمكنك تنفيذ ذلك.', not_found: 'غير موجود. تم تحديث الشاشة.', validation: 'راجع المبالغ والملاحظة (من 3 إلى 300 حرف).', rate_limited: 'محاولات كثيرة. انتظر دقيقة.', unauthenticated: 'سجّل الدخول مرة أخرى للمتابعة.', shuttle_not_in_plan: 'خدمة الشاتل غير متاحة الآن.' },
