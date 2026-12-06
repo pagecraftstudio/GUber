@@ -100,6 +100,7 @@ if [ -n "${E2E_TOOLS:-}" ]; then   # real browser (production build + next start
   step "browser e2e: customer portal, isolation, cancellation, capacity, history"
   EXTRA_SEED=tests/e2e/seed-portal.sql SKIP_BUILD=1 bash tests/e2e/run-e2e.sh portal.mjs 0; rc=$?; echo "e2e(portal) exit $rc"; [ $rc = 0 ] || fail=1
   EXTRA_SEED=tests/e2e/seed-portal.sql SKIP_BUILD=1 bash tests/e2e/run-e2e.sh booking-payment.mjs 0; rc=$?; echo "e2e(booking-payment) exit $rc"; [ $rc = 0 ] || fail=1
+  SKIP_BUILD=1 bash tests/e2e/run-e2e.sh staff-google.mjs 0; rc=$?; echo "e2e(staff-google) exit $rc"; [ $rc = 0 ] || fail=1
   step "browser e2e: platform audit logs viewer"
   SKIP_BUILD=1 bash tests/e2e/run-e2e.sh audit.mjs 1; rc=$?; echo "e2e(audit) exit $rc"; [ $rc = 0 ] || fail=1
   step "browser e2e: hosted-smoke script (scripts/smoke/flow-smoke.mjs) against the local stack"
