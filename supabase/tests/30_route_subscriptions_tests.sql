@@ -28,15 +28,15 @@ select public.create_route_pair('Sub-Go', 'SG', 'Cairo', 'Galala', null,
 select t.as_admin();
 select t.as_user(t.u(2));
 select public.create_route_plan(t.sub_route('Sub-Go'), 'Monthly', 900, 'duration', 1);
-select public.create_route_plan(t.sub_route('Sub-Go'), 'Term', 2500, 'range', null, current_date - 1, current_date + 120);
+select public.create_route_plan(t.sub_route('Sub-Go'), 'Term', 2500, 'range', null, t.today() - 1, t.today() + 120);
 select t.as_admin();
 select t.eq('plans: owner created two plans for their route', (select count(*) from route_plans where route_id = t.sub_route('Sub-Go')), 2::bigint);
 select t.eq('plans: company derived from the route', (select count(distinct company_id) from route_plans where route_id = t.sub_route('Sub-Go')), 1::bigint);
 select t.eq('plans: creation audited', (select count(*) from audit_logs where action = 'route_plan.created'), 2::bigint);
 select t.as_user(t.u(2));
-select t.eq('plans: duration plan must not carry dates', left(t.err_of(format($$select public.create_route_plan(%L, 'x', 1, 'duration', 1, current_date, null)$$, t.sub_route('Sub-Go'))), 5), '23514');
-select t.eq('plans: range plan needs both dates', left(t.err_of(format($$select public.create_route_plan(%L, 'x', 1, 'range', null, current_date, null)$$, t.sub_route('Sub-Go'))), 5), '23514');
-select t.eq('plans: range end before start refused', left(t.err_of(format($$select public.create_route_plan(%L, 'x', 1, 'range', null, current_date, current_date - 1)$$, t.sub_route('Sub-Go'))), 5), '23514');
+select t.eq('plans: duration plan must not carry dates', left(t.err_of(format($$select public.create_route_plan(%L, 'x', 1, 'duration', 1, t.today(), null)$$, t.sub_route('Sub-Go'))), 5), '23514');
+select t.eq('plans: range plan needs both dates', left(t.err_of(format($$select public.create_route_plan(%L, 'x', 1, 'range', null, t.today(), null)$$, t.sub_route('Sub-Go'))), 5), '23514');
+select t.eq('plans: range end before start refused', left(t.err_of(format($$select public.create_route_plan(%L, 'x', 1, 'range', null, t.today(), t.today() - 1)$$, t.sub_route('Sub-Go'))), 5), '23514');
 select t.eq('plans: negative price refused', left(t.err_of(format($$select public.create_route_plan(%L, 'x', -1, 'duration', 1)$$, t.sub_route('Sub-Go'))), 5), '23514');
 select t.as_user(t.u(5));
 select t.eq('plans: booking staff cannot create (routes.write)', t.err_of(format($$select public.create_route_plan(%L, 'x', 1, 'duration', 1)$$, t.sub_route('Sub-Go'))), 'P0002|route not found');
@@ -100,7 +100,7 @@ select t.as_user(t.u(5));
 select public.decide_route_subscription((select term from sub_ids), true);
 select public.decide_route_subscription((select monthly from sub_ids), true, 'welcome');
 select t.as_admin();
-select t.eq('decide: range plan, valid to the plan end, from today at the latest', (select status = 'active' and valid_from = current_date and valid_to = current_date + 120 and paid_at is not null from route_subscriptions where id = (select term from sub_ids)), true);
+select t.eq('decide: range plan, valid to the plan end, from today at the latest', (select status = 'active' and valid_from = t.today() and valid_to = t.today() + 120 and paid_at is not null from route_subscriptions where id = (select term from sub_ids)), true);
 select t.eq('decide: 1 month from approval, inclusive', (select valid_from = app_private.company_day(company_id, now()) and valid_to = valid_from + interval '1 month' - interval '1 day' from route_subscriptions where id = (select monthly from sub_ids)), true);
 select t.eq('decide: decider recorded, note kept', (select decided_by = t.u(5) and decision_note = 'welcome' from route_subscriptions where id = (select monthly from sub_ids)), true);
 select t.eq('decide: audited', (select count(*) from audit_logs where action = 'route_subscription.approved'), 2::bigint);
@@ -215,7 +215,7 @@ select t.eq('cancel: both seats released', t.seats(t.u(3001)) + t.seats(t.u(3011
 
 -- expired subscription cannot scan or book
 select t.as_admin();
-update route_subscriptions set valid_from = current_date - 40, valid_to = current_date - 10 where id = (select term from sub_ids);
+update route_subscriptions set valid_from = t.today() - 40, valid_to = t.today() - 10 where id = (select term from sub_ids);
 select t.as_user(t.u(5));
 select t.eq('expired: scan refused', t.err_of(format($$select public.scan_route_subscription(%L, %L)$$, t.masar(t.u(3001)), t.u(3021))), 'P0002|no valid subscription');
 select t.as_user(t.u(3001));

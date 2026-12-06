@@ -13,6 +13,10 @@ grant all on t.results to anon, authenticated;
 grant usage on sequence t.results_id_seq to anon, authenticated;
 create or replace function t.u(n int) returns uuid language sql immutable as
   $$ select ('00000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
+-- "Today" the way the app sees it: in the company's timezone (current_date is UTC and differs from it for part of every day).
+create or replace function t.today() returns date language sql stable security definer set search_path = '' as
+  $$ select (now() at time zone coalesce((select cs.timezone from public.company_settings cs where cs.company_id = t.u(101)), 'UTC'))::date $$;
+grant execute on function t.today() to anon, authenticated;
 create or replace function t.as_user(p uuid) returns void language plpgsql as
   $$ begin reset role; perform set_config('request.jwt.claim.sub', p::text, false); set role authenticated; end $$;
 create or replace function t.as_anon() returns void language plpgsql as

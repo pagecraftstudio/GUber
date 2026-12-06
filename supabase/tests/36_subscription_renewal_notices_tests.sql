@@ -9,7 +9,7 @@ create or replace function t.n36(p_sql text) returns bigint language plpgsql sec
 
 select t.as_user(t.u(2));
 select public.create_route_plan(t.sroute33('Sub-Go'), 'Renew Duration', 300, 'duration', 1);
-select public.create_route_plan(t.sroute33('Sub-Go'), 'Renew Range', 200, 'range', null, current_date - 1, current_date + 120);
+select public.create_route_plan(t.sroute33('Sub-Go'), 'Renew Range', 200, 'range', null, t.today() - 1, t.today() + 120);
 select t.as_user(t.u(3001)); select public.request_route_subscription(t.plan36('Renew Duration'));
 select t.as_user(t.u(3002)); select public.request_route_subscription(t.plan36('Renew Range'));
 select t.as_user(t.u(5));
@@ -24,7 +24,7 @@ select t.eq('renew: a fixed-window plan cannot be renewed while active', t.err_o
 
 -- the subscription now ends in 5 days
 select t.as_admin();
-update public.route_subscriptions set valid_from = current_date - 25, valid_to = current_date + 5 where id = t.sub36(3001, 'Renew Duration', 1);
+update public.route_subscriptions set valid_from = t.today() - 25, valid_to = t.today() + 5 where id = t.sub36(3001, 'Renew Duration', 1);
 
 -- 2. staff expiring list
 select t.as_user(t.u(5));
@@ -80,8 +80,8 @@ select t.eq('expiring: shows the renewal as pending', (select renewal_pending fr
 -- 5. approval starts the new period the day after the old one ends
 select public.decide_route_subscription(t.sub36(3001, 'Renew Duration', 2), true);
 select t.as_admin();
-select t.eq('renew: new period starts the day after the old one ends', (select valid_from from public.route_subscriptions where id = t.sub36(3001, 'Renew Duration', 2)), (current_date + 6));
-select t.eq('renew: and lasts the plan duration', (select valid_to from public.route_subscriptions where id = t.sub36(3001, 'Renew Duration', 2)), ((current_date + 6) + interval '1 month')::date - 1);
+select t.eq('renew: new period starts the day after the old one ends', (select valid_from from public.route_subscriptions where id = t.sub36(3001, 'Renew Duration', 2)), (t.today() + 6));
+select t.eq('renew: and lasts the plan duration', (select valid_to from public.route_subscriptions where id = t.sub36(3001, 'Renew Duration', 2)), ((t.today() + 6) + interval '1 month')::date - 1);
 select t.eq('renew: both periods are active and do not overlap', (select count(*) from public.route_subscriptions a join public.route_subscriptions b on a.user_id = b.user_id and a.plan_id = b.plan_id and a.id < b.id where a.plan_id = t.plan36('Renew Duration') and a.status = 'active' and b.status = 'active' and daterange(a.valid_from, a.valid_to, '[]') && daterange(b.valid_from, b.valid_to, '[]')), 0::bigint);
 select t.as_user(t.u(5));
 select t.eq('expiring: a renewed subscription leaves the list', (select count(*) from public.subscriptions_expiring(t.u(101)) where id = t.sub36(3001, 'Renew Duration', 1)), 0::bigint);

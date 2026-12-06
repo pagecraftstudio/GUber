@@ -61,9 +61,9 @@ select t.raises('draft outbound cannot be deleted once a return is scheduled', f
 select t.as_admin();
 insert into trip_templates (id, company_id, name, route_id, bus_id, driver_id, departure_time, duration_minutes, days_of_week, start_date, price, capacity,
                             return_route_id, return_price, round_trip_price, return_times, return_day_offset) values
-  (t.u(1031), t.u(101), 'S25 daily w/ return', t.u(1021), t.u(1001), t.u(1011), '05:00', 120, array[1,2,3,4,5,6,7]::smallint[], current_date + 1, 50, 20,
+  (t.u(1031), t.u(101), 'S25 daily w/ return', t.u(1021), t.u(1001), t.u(1011), '05:00', 120, array[1,2,3,4,5,6,7]::smallint[], t.today() + 1, 50, 20,
    t.u(1022), 45, 90, array['09:00','12:00']::time[], 0);
-select t.raises('return times without prices are refused', format($$insert into trip_templates (company_id, name, route_id, departure_time, duration_minutes, days_of_week, start_date, price, capacity, return_times) values (%L, 'bad', %L, '05:00', 60, array[1]::smallint[], current_date, 1, 5, array['09:00']::time[])$$, t.u(101), t.u(1021)), '23514');
+select t.raises('return times without prices are refused', format($$insert into trip_templates (company_id, name, route_id, departure_time, duration_minutes, days_of_week, start_date, price, capacity, return_times) values (%L, 'bad', %L, '05:00', 60, array[1]::smallint[], t.today(), 1, 5, array['09:00']::time[])$$, t.u(101), t.u(1021)), '23514');
 select t.as_user(t.u(2));
 insert into s25_r select 3, public.generate_template_trips(t.u(1031), 3);
 select t.as_admin();
