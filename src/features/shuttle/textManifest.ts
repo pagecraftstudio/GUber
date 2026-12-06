@@ -1,3 +1,4 @@
+import { an } from './arNum';
 import type { Lang } from '@/features/dashboard/messages';
 import type { ManifestPhase } from './manifestGroups';
 
@@ -22,7 +23,7 @@ export const MT: Record<Lang, ManifestText> = {
   },
   ar: {
     title: 'كشف الركاب', subtitle: 'من ينتظر ومن على الحافلة ومن نزل، حسب المحطة.', back: 'العودة إلى الشاتل', noService: 'لا توجد خدمة شاتل مفعّلة.', noDay: 'لا يوجد يوم تشغيل اليوم.', noRuns: 'لا يوجد ركاب في الكشف بعد.',
-    runTitle: (n, plate) => `الرحلة ${n} · ${plate}`, driver: 'السائق', now: 'الآن عند', onboard: (n) => `${n} على الحافلة`, waiting: (n) => `${n} بانتظار الصعود`, empty: 'لا أحد هنا.', finishedRuns: 'رحلات منتهية',
+    runTitle: (n, plate) => `الرحلة ${an(n)} · ${plate}`, driver: 'السائق', now: 'الآن عند', onboard: (n) => `${n} على الحافلة`, waiting: (n) => `${n} بانتظار الصعود`, empty: 'لا أحد هنا.', finishedRuns: 'رحلات منتهية',
     phase: { waiting: 'ينتظر', alighting: 'ينزل الآن', onboard: 'على الحافلة', alighted: 'نزل' },
     at: (p, s) => (p === 'waiting' ? `يصعد من ${s}` : p === 'alighted' ? `نزل في ${s}` : `ينزل في ${s}`),
     passenger: 'الراكب', trip: 'الرحلة', seats: 'المقاعد', ticket: 'التذكرة', payment: 'الدفع', anonymous: 'بدون حجز مسبق', walkInTag: 'بدون حجز مسبق',

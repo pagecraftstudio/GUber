@@ -178,7 +178,7 @@ describe('S4e request form', () => {
   });
   it('renders in Arabic with Arabic labels, and has no accessibility violations', async () => {
     const { container } = view(av(), 'ar');
-    expect(screen.getByLabelText('الصعود من')).toBeTruthy();
+    expect(screen.getByLabelText('الركوب من')).toBeTruthy();
     const r = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(r.violations.map((v) => v.id)).toEqual([]);
   });

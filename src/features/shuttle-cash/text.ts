@@ -41,7 +41,7 @@ const AR: Strings = {
   byCollector: 'المحصّل لكل شخص', byCollectorHint: 'قارنه بالنقدية التي يسلّمها كل شخص.', noCollector: 'لم يحصّل أحد بعد.', unpaidTitle: 'رحلات غير مدفوعة', unpaidNone: 'كل الرحلات المنتهية مدفوعة.',
   passenger: 'الراكب', trip: 'الرحلة', run: 'الدورة', override: 'السماح بأكثر من المتبقي', overrideHint: 'للمدير فقط. يُسجَّل.', ledger: 'آخر المدفوعات', ledgerNone: 'لا توجد مدفوعات بعد.',
   voidBtn: 'إلغاء', voidReason: 'السبب', voidConfirm: 'إلغاء هذه الدفعة', voided: 'مُلغاة', kindCollect: 'تحصيل', kindVoid: 'قيد إلغاء', anonymous: 'بدون حجز', seats: 'مقاعد', time: 'الوقت', amount: 'المبلغ', method: 'الطريقة', booking: 'الحجز',
-  method_: { cash: 'نقدًا', vodafone_cash: 'فودافون كاش', instapay: 'إنستا باي' },
+  method_: { cash: 'نقدًا', vodafone_cash: 'فودافون كاش', instapay: 'إنستاباي' },
   outcome: {
     collected: 'تم التحصيل.', already_paid: 'هذه الرحلة مدفوعة بالكامل.', over_collection: 'المبلغ أكبر من المتبقي.', pass_booking: 'هذه رحلة باقة. لا تُحصَّل عليها أجرة.',
     not_boarded: 'الراكب لم يصعد بعد.', method_unavailable: 'الشركة لا تقبل هذه الطريقة.', voided: 'أُلغيت الدفعة.', already_voided: 'أُلغيت هذه الدفعة من قبل.', not_reconciled: 'هذا اليوم لم تتم تسويته. استخدم «حصّل».', no_open_day: 'افتح اليوم التالي لهذه الخدمة أولًا. تُحتسب النقدية فيه.', unknown: 'لم يُقبل. حاول مرة أخرى.',

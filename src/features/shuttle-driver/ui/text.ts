@@ -1,3 +1,4 @@
+import { an } from '@/features/shuttle/arNum';
 import type { BoardOutcome } from '../types';
 
 /** Driver shuttle screens. Arabic first for drivers (D17). ARABIC IS A DRAFT for the named reviewer (O1/D10), same status as the rest of the driver app. */
@@ -46,17 +47,17 @@ const EN: Strings = {
 
 const AR: Strings = {
   title: 'الشاتل', none: 'لا توجد حافلة شاتل مسندة إليك', noneBody: 'عندما تسند لك الشركة حافلة لليوم ستظهر هنا.', pick: 'حافلاتك', bus: 'الحافلة', station: 'المحطة',
-  aboard: (n, cap) => `${n} على متنها من ${cap}`,
+  aboard: (n, cap) => `${an(n)} على متنها من ${an(cap)}`,
   state: { ready: 'جاهزة', loading: 'تحميل', in_transit: 'على الطريق', arrived: 'وصلت', completed: 'انتهت', out_of_service: 'خارج الخدمة' },
   openLoading: 'ابدأ التحميل', closeLoading: 'أغلق التحميل', depart: 'انطلق', arrive: 'وصلنا', startLoading: 'ابدأ التحميل هنا', reverseAtEnd: 'ابدأ رحلة العودة', working: 'جارٍ التنفيذ…',
   boardTitle: 'صعود راكب', code: 'رمز التذكرة', codeHint: 'امسح رمز QR أو اكتب رمز التذكرة أو رقم مسار.', board: 'صعود', checkId: 'تحقق من الهوية', scan: 'مسح QR', stopScan: 'إيقاف الكاميرا', camera: 'الكاميرا غير متاحة. اكتب الرمز.',
   walkTitle: 'راكب بدون حجز', walkTo: 'إلى', walkSeats: 'المقاعد', walkAdd: 'أضف واصعد', walkOff: 'الركاب بدون حجز غير مسموح بهم في هذه الخدمة.',
-  dueTitle: 'ينزلون هنا', dueNone: 'لا أحد ينزل هنا.', dropDue: (n) => `أنزل ${n} هنا`, aboardTitle: 'على الحافلة', hereTitle: 'بانتظار الصعود هنا', none2: 'لا أحد.', seatsOf: (a, b) => `صعد ${a} من ${b}`,
-  alighted: (n) => `نزل ${n}.`, nothingToAlight: 'لا أحد كان سينزل هنا.', completed: (n) => `انتهت ${n} رحلة.`,
-  boardedOk: (who) => `صعد ${who}.`, ticketOf: (n) => `تذكرة ${n}`, fullBooking: 'كل مقاعد هذا الحجز على الحافلة.',
+  dueTitle: 'ينزلون هنا', dueNone: 'لا أحد ينزل هنا.', dropDue: (n) => `أنزل ${an(n)} هنا`, aboardTitle: 'على الحافلة', hereTitle: 'بانتظار الصعود هنا', none2: 'لا أحد.', seatsOf: (a, b) => `صعد ${an(a)} من ${an(b)}`,
+  alighted: (n) => `نزل ${an(n)}.`, nothingToAlight: 'لا أحد كان سينزل هنا.', completed: (n) => `انتهت ${an(n)} رحلة.`,
+  boardedOk: (who) => `صعد ${who}.`, ticketOf: (n) => `تذكرة ${an(n)}`, fullBooking: 'كل مقاعد هذا الحجز على الحافلة.',
   outcome: {
     boarded: 'تم الصعود.', already_boarded: 'استُخدمت هذه التذكرة من قبل.', invalid_ticket: 'هذا الرمز ليس تذكرة صالحة. اطلب التذكرة مرة أخرى.', ticket_void: 'أُلغيت هذه التذكرة.',
-    wrong_run: 'هذه التذكرة لرحلة أخرى.', day_closed: 'اليوم مغلق.', not_loading: 'ابدأ التحميل أولاً.', loading_closed: 'أُغلق التحميل. لا يمكن لأحد الصعود الآن.',
+    wrong_run: 'هذه التذكرة لدورة أخرى.', day_closed: 'اليوم مغلق.', not_loading: 'ابدأ التحميل أولاً.', loading_closed: 'أُغلق التحميل. لا يمكن لأحد الصعود الآن.',
     wrong_station: 'هذا الراكب يصعد من محطة أخرى.', booking_not_found: 'الحجز غير موجود.', not_walk_in: 'هذا الحجز ليس لراكب بدون حجز.', unknown: 'لم تُقبل التذكرة. حاول مرة أخرى.',
   },
   verdict: {

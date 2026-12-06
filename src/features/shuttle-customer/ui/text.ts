@@ -1,3 +1,4 @@
+import { an } from '@/features/shuttle/arNum';
 /** Customer shuttle screens. English: sentence case, verb-first buttons. ARABIC IS A DRAFT for the named reviewer (O1/D10), same as the subscription screens. */
 const ERR_EN: Record<string, string> = {
   shuttle_not_accepting_day_closed: 'This shuttle is closed for today.', shuttle_not_accepting_run_closed: 'This bus has finished its run. Pick another bus.',
@@ -13,10 +14,10 @@ const ERR_EN: Record<string, string> = {
 };
 const ERR_AR: Record<string, string> = {
   shuttle_not_accepting_day_closed: 'هذه الخدمة مغلقة اليوم.', shuttle_not_accepting_run_closed: 'أنهت هذه الحافلة دورتها. اختر حافلة أخرى.',
-  shuttle_not_accepting_out_of_service: 'هذه الحافلة خارج الخدمة الآن. اختر حافلة أخرى.', shuttle_not_accepting_no_stops_ahead: 'لا توجد محطة أمام هذه الحافلة للصعود منها.',
+  shuttle_not_accepting_out_of_service: 'هذه الحافلة خارج الخدمة الآن. اختر حافلة أخرى.', shuttle_not_accepting_no_stops_ahead: 'لا توجد محطة أمام هذه الحافلة للركوب منها.',
   shuttle_station_passed: 'غادرت الحافلة تلك المحطة بالفعل. اختر محطة أمام الحافلة.', shuttle_full: 'لا توجد مقاعد كافية في هذا الجزء من المسار. جرّب عدد مقاعد أقل أو حافلة أخرى.',
   shuttle_too_many_open: 'لديك عدة طلبات بانتظار الرد. انتظر الرد أو ألغِ أحدها.', shuttle_invalid_seats: 'عدد المقاعد هذا غير مسموح.',
-  shuttle_invalid_stations: 'اختر محطة صعود ثم وجهة بعدها.', phone_taken_in_company: 'رقم الهاتف هذا يخص حساباً آخر لدى هذه الشركة. استخدم رقمك الخاص.',
+  shuttle_invalid_stations: 'اختر محطة ركوب ثم وجهة بعدها.', phone_taken_in_company: 'رقم الهاتف هذا يخص حساباً آخر لدى هذه الشركة. استخدم رقمك الخاص.',
   invalid_phone: 'أدخل رقم هاتف صحيحاً.', shuttle_tickets_unavailable: 'تتوفر التذاكر بعد تأكيد حجزك.',
   rate_limited: 'محاولات كثيرة. حاول بعد دقيقة.', not_found: 'لم نجد ذلك. حدّث الصفحة وحاول مرة أخرى.', validation: 'راجع البيانات وحاول مرة أخرى.',
   forbidden: 'لا يمكنك تنفيذ ذلك.', unauthenticated: 'سجّل الدخول مرة أخرى للمتابعة.', shuttle_not_in_plan: 'خدمة الشاتل غير متاحة الآن.',
@@ -47,18 +48,18 @@ export const CT = {
     sentTitle: 'Request sent', sentText: 'The company will confirm it. It is not a seat until then.', trackIt: 'Track your request',
   },
   ar: {
-    title: 'اركب شاتل الجامعة', intro: 'اختر الحافلة ومحطة الصعود ومحطة النزول. تؤكد الشركة طلبك. وإلى ذلك الحين لا يُعد مقعداً.',
-    noDay: 'الشاتل لا يعمل اليوم.', noBus: 'لا توجد حافلة تستقبل الطلبات الآن. تحقق مرة أخرى بعد قليل.', bus: (n: number) => `الحافلة ${n}`, nowAt: (s: string) => `الآن في ${s}`,
-    notTaking: 'لا تستقبل الطلبات', pickBus: 'أي حافلة', from: 'الصعود من', to: 'النزول في', pickFrom: 'اختر محطة', pickTo: 'اختر الوجهة', seats: 'المقاعد', free: (n: number) => `${n} شاغر`,
+    title: 'اركب شاتل الجامعة', intro: 'اختر الحافلة ومحطة الصعود ومحطة النزول. تؤكد الشركة طلبك. وحتى ذلك الحين ليس مقعداً مؤكداً.',
+    noDay: 'الشاتل لا يعمل اليوم.', noBus: 'لا توجد حافلة تستقبل الطلبات الآن. تحقق مرة أخرى بعد قليل.', bus: (n: number) => `الحافلة ${an(n)}`, nowAt: (s: string) => `الآن في ${s}`,
+    notTaking: 'لا تستقبل الطلبات', pickBus: 'أي حافلة', from: 'الركوب من', to: 'النزول في', pickFrom: 'اختر محطة', pickTo: 'اختر الوجهة', seats: 'المقاعد', free: (n: number) => `${an(n)} شاغر`,
     fullName: 'اسمك', phone: 'رقم الهاتف', phoneHint: 'تتصل بك الشركة على هذا الرقم عند الحاجة.', send: 'إرسال الطلب', sending: 'جارٍ الإرسال…',
-    ttl: (m: number) => `إذا لم يرد أحد خلال ${m} دقيقة ينتهي الطلب.`, myBookings: 'طلبات الشاتل الخاصة بي', back: 'حجوزاتي', language: 'English',
-    noFrom: 'لا توجد محطة متبقية للصعود منها.',
+    ttl: (m: number) => `إذا لم يرد أحد خلال ${an(m)} دقيقة ينتهي الطلب.`, myBookings: 'طلبات الشاتل الخاصة بي', back: 'حجوزاتي', language: 'English',
+    noFrom: 'لا توجد محطة متبقية للركوب منها.',
     listTitle: 'طلبات الشاتل الخاصة بي', listIntro: 'الطلب ليس مقعداً مؤكداً. اعرض تذكرتك فقط بعد أن تصبح الحالة «مؤكد».', none: 'لا توجد طلبات شاتل بعد.', askAgain: 'اطلب رحلة',
-    status: { requested: 'بانتظار الشركة', confirmed: 'مؤكد', rejected: 'غير مقبول', cancelled: 'ملغي', expired: 'منتهي', no_show: 'لم تصعد', boarded: 'على متن الحافلة', completed: 'مكتمل' } as Record<string, string>,
+    status: { requested: 'بانتظار الشركة', confirmed: 'مؤكد', rejected: 'غير مقبول', cancelled: 'ملغي', expired: 'منتهي', no_show: 'لم تركب', boarded: 'على متن الحافلة', completed: 'مكتمل' } as Record<string, string>,
     notSeat: 'ليس مقعداً مؤكداً بعد. الشركة تنظر في الطلب.', seatsOf: (n: number) => (n === 1 ? 'مقعد واحد' : `${n} مقاعد`), tripLine: (a: string, b: string) => `${a} ← ${b}`,
     cancel: 'إلغاء الطلب', cancelConfirmed: 'إلغاء الحجز', cancelling: 'جارٍ الإلغاء…', cancelled: 'تم الإلغاء.', alreadyProcessed: 'لم يعد ممكناً إلغاء هذا الحجز. تم تحديث القائمة.',
-    showTickets: 'اعرض تذاكري', hideTickets: 'إخفاء التذاكر', loading: 'جارٍ التحميل…', ticketN: (n: number) => `المقعد ${n}`, qrAlt: 'رمز QR لتذكرة الشاتل', boardedTicket: 'مستخدمة',
-    qrHint: 'اعرض هذا الرمز على السائق. عند فتحه مرة أخرى يتوقف الرمز القديم عن العمل لذلك لا تعتمد على صورة.', refreshes: 'تتحدث هذه الصفحة تلقائياً ما دام هناك طلب بانتظار الرد.',
+    showTickets: 'اعرض تذاكري', hideTickets: 'إخفاء التذاكر', loading: 'جارٍ التحميل…', ticketN: (n: number) => `المقعد ${an(n)}`, qrAlt: 'رمز QR لتذكرة الشاتل', boardedTicket: 'مستخدمة',
+    qrHint: 'اعرض هذا الرمز على السائق. عند فتحه مرة أخرى يتوقف الرمز القديم عن العمل، لذلك لا تعتمد على لقطة شاشة.', refreshes: 'تتحدث هذه الصفحة تلقائياً ما دام هناك طلب بانتظار الرد.',
     sentTitle: 'تم إرسال الطلب', sentText: 'ستؤكده الشركة. ولا يُعد مقعداً قبل ذلك.', trackIt: 'تابع طلبك',
   },
 } as const;
