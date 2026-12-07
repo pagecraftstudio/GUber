@@ -1,8 +1,8 @@
 -- 92: staff Google sign-in, phase 1 (0099). Own row only, no direct writes, never for platform users, only for company accounts, audited once per change.
 select t.as_admin();
 delete from t.results where name like 's92: %';
-insert into auth.users (id, email) values (t.u(92), 'customer92@test.dev');
-select t.eq('s92: customer fixture has a profile', (select count(*) from public.profiles where id = t.u(92)), 1::bigint);
+insert into auth.users (id, email) values (t.u(9290), 'customer9290@test.dev');
+select t.eq('s92: customer fixture has a profile', (select count(*) from public.profiles where id = t.u(9290)), 1::bigint);
 
 -- owner of company A turns it on
 select t.as_user(t.u(2));
@@ -39,11 +39,11 @@ select t.as_user(t.u(6)); select t.eq('s92: driver can switch it on', (public.se
 -- never for platform users, customers, signed-out callers, or a null value
 select t.as_user(t.u(1)); select t.raises('s92: platform super admin is refused', $$select public.set_my_google_sign_in(true)$$, '42501');
 select t.as_user(t.u(9)); select t.raises('s92: platform support is refused', $$select public.set_my_google_sign_in(true)$$, '42501');
-select t.as_user(t.u(92)); select t.raises('s92: a customer (no company) is refused', $$select public.set_my_google_sign_in(true)$$, '42501');
+select t.as_user(t.u(9290)); select t.raises('s92: a customer (no company) is refused', $$select public.set_my_google_sign_in(true)$$, '42501');
 select t.as_anon(); select t.raises('s92: signed-out caller cannot execute it', $$select public.set_my_google_sign_in(true)$$, '42501');
 select t.as_user(t.u(2)); select t.raises('s92: null value is refused', $$select public.set_my_google_sign_in(null)$$, '22023');
 select t.as_admin();
-select t.eq('s92: refused callers left no row', (select count(*) from public.staff_sign_in_methods where user_id in (t.u(1), t.u(9), t.u(92))), 0::bigint);
+select t.eq('s92: refused callers left no row', (select count(*) from public.staff_sign_in_methods where user_id in (t.u(1), t.u(9), t.u(9290))), 0::bigint);
 
 -- a suspended membership no longer counts as staff
 update public.company_users set status = 'suspended' where user_id = t.u(5);
