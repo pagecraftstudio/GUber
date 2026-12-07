@@ -9,8 +9,8 @@ const MESSAGES = {
     ar: 'تسجيل الدخول بجوجل ماكملش. جرّب تاني، أو سجّل دخول بالإيميل والباسورد.',
   },
   google_not_allowed: {
-    en: 'Google sign-in is for passenger accounts only. Staff and drivers sign in with email and password.',
-    ar: 'الدخول بجوجل للركّاب بس. الموظفين والسواقين بيدخلوا بالإيميل والباسورد.',
+    en: 'Google sign-in is not turned on for this account. Staff and drivers: sign in with your password, then turn it on under My account.',
+    ar: 'الدخول بجوجل مش شغّال للحساب ده. للموظفين والسواقين: ادخل بالباسورد، وبعدين شغّله من «حسابي».',
   },
   confirm_failed: {
     en: 'This link is invalid or has expired. Please request a new one.',
