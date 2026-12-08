@@ -1,8 +1,6 @@
 # One-off load test against a THROW-AWAY Supabase project (not production). Runs only on pushes to the loadtest/run branch.
 name: loadtest
-on:
-  push:
-    branches: [loadtest/run]
+on: workflow_dispatch  # the database load test is finished; run it by hand only
 permissions: { contents: read }
 jobs:
   load:
