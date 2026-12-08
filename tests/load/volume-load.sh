@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Volume load test for the main (non-shuttle) hot paths, on a LOCAL Postgres: it shows plan, index and lock problems at data volume, not Supabase capacity.
 # Usage: DB=bus_load PSQL=psql SCALE=1 ./tests/load/volume-load.sh [clients=32] [seconds=15]
+# Remote (Supabase): SKIP_RESET=1 DB=<pooler 6543 URL for the storms> DB_SEED=<session-mode 5432 URL for seeding>, after migrations + tests/01 fixtures + seed-customer-web are applied.
 # Prepares DB from migrations + fixtures (tests/integration/reset-db.sh), seeds company A with 400*SCALE buses and drivers, 40 routes, 150 days of trips (60k*SCALE),
 # 50k customers and 300k bookings, then runs three storms with pgbench:
 #   1. anonymous public_search_trips   2. staff dashboard reads (bookings + upcoming trips, under RLS)   3. staff create_booking on 8 hot trips (capacity 40 each)
@@ -10,13 +11,15 @@ set -u
 DB="${DB:-bus_load}"; PSQL="${PSQL:-psql}"; C="${1:-32}"; T="${2:-15}"; SCALE="${SCALE:-1}"; LIMIT_MS="${LIMIT_MS:-250}"; BOOK_LIMIT_MS="${BOOK_LIMIT_MS:-500}"
 A=00000000-0000-4000-8000-000000000101; OWNER=00000000-0000-4000-8000-000000000002
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-sql() { $PSQL -q -At -d "$DB" "$@"; }
+sql() { $PSQL -q -At -d "${DB_SEED:-$DB}" "$@"; }
 fail=0; ok() { echo "PASS  $1"; }; bad() { echo "FAIL  $1"; fail=1; }
 W=$(mktemp -d)
 
 echo "== preparing $DB (SCALE=$SCALE)"
-DB="$DB" PSQL="$PSQL" bash "$ROOT/tests/integration/reset-db.sh" >/dev/null 2>&1 || { echo "reset failed"; exit 1; }
-$PSQL -q -d "$DB" -f "$ROOT/tests/integration/seed-customer-web.sql" >/dev/null
+if [ "${SKIP_RESET:-0}" != 1 ]; then
+  DB="$DB" PSQL="$PSQL" bash "$ROOT/tests/integration/reset-db.sh" >/dev/null 2>&1 || { echo "reset failed"; exit 1; }
+  $PSQL -q -d "$DB" -f "$ROOT/tests/integration/seed-customer-web.sql" >/dev/null
+fi
 NB=$((400 * SCALE))
 t0=$(date +%s)
 sql <<SQL >/dev/null

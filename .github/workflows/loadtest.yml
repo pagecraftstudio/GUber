@@ -1,0 +1,36 @@
+# One-off load test against a THROW-AWAY Supabase project (not production). Runs only on pushes to the loadtest/run branch.
+name: loadtest
+on:
+  push:
+    branches: [loadtest/run]
+permissions: { contents: read }
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      REF: zashxadvlktnxdvfgafa
+      PGPASSWORD: ${{ secrets.LOADTEST_DB_PASSWORD }}
+      PGSSLMODE: require
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres client tools
+        run: echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"; ls /usr/lib/postgresql/16/bin | grep -E "^(psql|pgbench)$"
+      - name: Find the pooler host
+        run: |
+          for h in aws-0-eu-central-1 aws-1-eu-central-1; do
+            if psql "postgresql://postgres.$REF@$h.pooler.supabase.com:5432/postgres" -Atc "select 1" >/dev/null 2>&1; then echo "POOL=$h.pooler.supabase.com" >> "$GITHUB_ENV"; echo "pooler: $h"; exit 0; fi
+          done; echo "no pooler host answered"; exit 1
+      - name: Apply migrations and fixtures
+        run: |
+          S="postgresql://postgres.$REF@$POOL:5432/postgres"
+          for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 "$S" -f "$f" >/dev/null || { echo "FAILED: $f"; exit 1; }; done
+          psql -q -v ON_ERROR_STOP=1 "$S" -f supabase/tests/01_helpers_fixtures.sql >/dev/null
+          psql -q -v ON_ERROR_STOP=1 "$S" -f tests/integration/seed-customer-web.sql >/dev/null
+          psql -Atc "select 'migrations applied; companies=' || count(*) from public.companies" "$S"
+      - name: Seed volume and run the storms
+        run: |
+          SKIP_RESET=1 SCALE=1 \
+          DB_SEED="postgresql://postgres.$REF@$POOL:5432/postgres" \
+          DB="postgresql://postgres.$REF@$POOL:6543/postgres" \
+          bash tests/load/volume-load.sh 32 20 | tee load-result.txt
