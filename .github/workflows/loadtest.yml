@@ -25,14 +25,15 @@ jobs:
           for h in aws-0-eu-central-1 aws-1-eu-central-1; do
             if psql "postgresql://postgres.$REF@$h.pooler.supabase.com:5432/postgres" -Atc "select 1" >/dev/null 2>&1; then echo "POOL=$h.pooler.supabase.com" >> "$GITHUB_ENV"; echo "pooler: $h"; exit 0; fi
           done; echo "no pooler host answered"; exit 1
-      - name: Apply migrations and fixtures
+      - name: Apply migrations (once) and the minimal seed
         if: env.SKIP != '1'
         run: |
           S="postgresql://postgres.$REF@$POOL:5432/postgres"
-          for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 "$S" -f "$f" >/dev/null || { echo "FAILED: $f"; exit 1; }; done
-          psql -q -v ON_ERROR_STOP=1 "$S" -f supabase/tests/01_helpers_fixtures.sql >/dev/null
-          psql -q -v ON_ERROR_STOP=1 "$S" -f tests/integration/seed-customer-web.sql >/dev/null
-          psql -Atc "select 'migrations applied; companies=' || count(*) from public.companies" "$S"
+          if [ "$(psql -Atc "select to_regclass('public.companies') is not null" "$S")" = "t" ]; then echo "migrations already applied"; else
+            for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 "$S" -f "$f" >/dev/null || { echo "FAILED: $f"; exit 1; }; done
+          fi
+          psql -q -v ON_ERROR_STOP=1 "$S" -f tests/load/seed-remote.sql
+          psql -Atc "select 'ready; companies=' || count(*) from public.companies" "$S"
       - name: Seed volume and run the storms
         if: env.SKIP != '1'
         run: |
