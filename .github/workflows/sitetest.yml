@@ -24,7 +24,8 @@ jobs:
       - name: Smoke
         run: |
           for p in / /s/company-a '/api/public/trips?limit=3'; do
-            curl -s -o /tmp/o -w "$p -> %{http_code} %{size_download}B %{time_total}s\n" "$BASE$p"
+            curl -s -D /tmp/h -o /tmp/o -w "$p -> %{http_code} %{size_download}B %{time_total}s\n" "$BASE$p"
+            case "$p" in /s/*) head -c 600 /tmp/h; echo; sed 's/<[^>]*>/ /g' /tmp/o | tr -s ' \n' ' ' | head -c 700; echo;; esac
           done
       - name: Load
         run: |

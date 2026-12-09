@@ -21,12 +21,12 @@ const run = (c, connections) => new Promise((resolve) => {
   autocannon.track(inst, { renderProgressBar: false, renderResultsTable: false });
 });
 
-console.log('case | clients | req/s | p50 ms | p97.5 ms | p99 ms | max ms | 2xx | non-2xx | errors/timeouts');
+console.log('case | clients | req/s | p50 ms | p97.5 ms | p99 ms | max ms | 2xx | non-2xx | errors/timeouts | status codes');
 let bad = false;
 for (const c of cases) for (const n of [10, 50, 150]) {
   const r = await run(c, n);
   const ok = r['2xx'], non = r.non2xx;
   if (non || r.errors || r.timeouts) bad = true;
-  console.log([c.name, n, r.requests.average, r.latency.p50, r.latency.p97_5, r.latency.p99, r.latency.max, ok, non, `${r.errors}/${r.timeouts}`].join(' | '));
+  console.log([c.name, n, r.requests.average, r.latency.p50, r.latency.p97_5, r.latency.p99, r.latency.max, ok, non, `${r.errors}/${r.timeouts}`, JSON.stringify(Object.fromEntries(Object.entries(r.statusCodeStats).map(([k, v]) => [k, v.count])))].join(' | '));
 }
 process.exit(0 * Number(bad));
