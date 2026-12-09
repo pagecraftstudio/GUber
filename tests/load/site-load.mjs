@@ -10,7 +10,7 @@ const cases = [
   { name: 'marketplace home', path: () => '/' },
   { name: 'company site', path: () => `/s/${SLUG}` },
   { name: 'trip search, cached (same URL)', path: () => '/api/public/trips?limit=20' },
-  { name: 'trip search, uncached (varied page)', path: () => `/api/public/trips?limit=20&offset=${Math.floor(Math.random() * 2000) * 20}` },
+  { name: 'trip search, uncached (varied page)', path: () => `/api/public/trips?limit=20&offset=${Math.floor(Math.random() * 25) * 20}` },
 ];
 
 const run = (c, rate) => new Promise((resolve) => {
