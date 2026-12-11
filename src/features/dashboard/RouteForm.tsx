@@ -12,11 +12,13 @@ import { useDashLang } from './lang';
 import { FORM_TEXT, fieldErrorText, ROUTE_UI } from './messages';
 import { issuesToMap, StopsEditor, type StopErrorMap } from './StopsEditor';
 import { useActionForm } from './useActionForm';
+import { PlaceField } from './PlaceField';
+import type { Place } from '@/features/places/types';
 
 export type RouteFormRoute = { id: string; name: string; code: string | null; originName: string; destinationName: string; description: string | null; returnRoute?: { id: string; name: string } | null };
 
 /** Route fields + ordered stops in one form: one submit, one server action, one atomic stop save in Postgres. */
-export function RouteForm({ route, stops, usage, readOnly = false }: { route?: RouteFormRoute; stops: Stop[]; usage: PlanUsage | null; readOnly?: boolean }) {
+export function RouteForm({ route, stops, usage, readOnly = false, places = [] }: { route?: RouteFormRoute; stops: Stop[]; usage: PlanUsage | null; readOnly?: boolean; places?: Place[] }) {
   const lang = useDashLang();
   const L = ROUTE_UI[lang];
   const uid = useId();
@@ -78,8 +80,8 @@ export function RouteForm({ route, stops, usage, readOnly = false }: { route?: R
       <div className="grid gap-3 rounded-2xl border border-line-default bg-surface-card p-4 sm:grid-cols-2">
         <FormField name="name" label={L.name} required defaultValue={route?.name} error={fieldErr('name')} />
         <FormField name="code" label={L.code} defaultValue={route?.code ?? ''} error={fieldErr('code')} />
-        <FormField name="originName" label={L.origin} required defaultValue={route?.originName} error={fieldErr('originName')} />
-        <FormField name="destinationName" label={L.destination} required defaultValue={route?.destinationName} error={fieldErr('destinationName')} />
+        <PlaceField name="originName" label={L.origin} defaultValue={route?.originName} error={fieldErr('originName')} places={places} disabled={readOnly} />
+        <PlaceField name="destinationName" label={L.destination} defaultValue={route?.destinationName} error={fieldErr('destinationName')} places={places} disabled={readOnly} />
         <div className="sm:col-span-2">
           <label htmlFor={`${uid}-d`} className="block text-xs font-semibold text-ink-secondary">{L.description}</label>
           <textarea id={`${uid}-d`} name="description" rows={2} maxLength={1000} defaultValue={route?.description ?? ''} className={inputClass(false)} />

@@ -8,6 +8,7 @@ import { createTenantServiceContext } from '@/lib/service/context';
 import { routeService } from '@/features/routes/service';
 import { stopService } from '@/features/stops/service';
 import { PageHeader } from '@/components/dashboard/PageHeader';
+import { loadPlaces } from '@/features/places/data';
 import { RouteForm } from '@/features/dashboard/RouteForm';
 
 export default async function EditRoutePage({ params }: { params: Promise<{ id: string }> }) {
@@ -29,7 +30,7 @@ export default async function EditRoutePage({ params }: { params: Promise<{ id: 
       <PageHeader eyebrow="Network management" title={route.name} description={canWrite ? 'Edit the route and its stops.' : 'Route details and stops.'}
         action={<Link href="/dashboard/routes" className="text-xs font-bold text-ink-link underline-offset-2 hover:underline"><T>Back to routes</T></Link>} />
       <div className="max-w-4xl">
-        <RouteForm route={{ id: route.id, name: route.name, code: route.code, originName: route.originName, destinationName: route.destinationName, description: route.description, returnRoute: returnRoute ? { id: returnRoute.id, name: returnRoute.name } : null }} stops={stops} usage={null} readOnly={!canWrite} />
+        <RouteForm route={{ id: route.id, name: route.name, code: route.code, originName: route.originName, destinationName: route.destinationName, description: route.description, returnRoute: returnRoute ? { id: returnRoute.id, name: returnRoute.name } : null }} stops={stops} usage={null} readOnly={!canWrite} places={await loadPlaces(ctx.db)} />
       </div>
     </>
   );

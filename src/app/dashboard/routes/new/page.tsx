@@ -5,6 +5,7 @@ import { requireTenant } from '@/lib/auth/guards';
 import { createTenantServiceContext } from '@/lib/service/context';
 import { planUsageService } from '@/features/subscriptions/usage-service';
 import { PageHeader } from '@/components/dashboard/PageHeader';
+import { loadPlaces } from '@/features/places/data';
 import { RouteForm } from '@/features/dashboard/RouteForm';
 
 export default async function NewRoutePage() {
@@ -15,7 +16,7 @@ export default async function NewRoutePage() {
     <>
       <PageHeader eyebrow="Network management" title="Add a route" description="Name the route, list its stops in the order the bus visits them, then set its return route."
         action={<Link href="/dashboard/routes" className="text-xs font-bold text-ink-link underline-offset-2 hover:underline"><T>Back to routes</T></Link>} />
-      <div className="max-w-4xl"><RouteForm stops={[]} usage={usage} /></div>
+      <div className="max-w-4xl"><RouteForm stops={[]} usage={usage} places={await loadPlaces(ctx.db)} /></div>
     </>
   );
 }
