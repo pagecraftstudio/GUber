@@ -25,6 +25,10 @@ describe('AnalyticsClient on a company site', () => {
 });
 
 describe('AnalyticsClient', () => {
+  it('keeps its text out of search snippets', () => {
+    render(<AnalyticsClient initial="unset" />);
+    expect(screen.getByRole('region').hasAttribute('data-nosnippet')).toBe(true);
+  });
   it('shows the banner in Arabic when <html lang> is ar, and follows a language switch', async () => {
     document.documentElement.lang = 'ar';
     render(<AnalyticsClient initial="unset" />);
