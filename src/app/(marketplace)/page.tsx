@@ -1,3 +1,4 @@
+import { HomeCoverage } from '@/components/seo/HomeCoverage';
 import { HomeIntro } from '@/components/seo/HomeIntro';
 import { homeFaqJsonLd } from '@/lib/seo/home-content';
 import { jsonLdScript } from '@/lib/seo/home';
@@ -14,6 +15,7 @@ export default function MarketplacePage() {
     <>
       <UiRoot />
       <HomeIntro />
+      <HomeCoverage />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(homeFaqJsonLd()) }} />
     </>
   );
