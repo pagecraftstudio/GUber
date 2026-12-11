@@ -1,13 +1,21 @@
 import type { MetadataRoute } from 'next';
+import { getRouteList } from '@/features/route-pages/data';
+import type { RouteListItem } from '@/features/route-pages/schema';
 import { readTenantConfig } from '@/lib/tenant/config';
 
-/** Platform host sitemap: only the public marketplace pages. Tenant sites publish their own sitemap on their own host. */
-export function platformSitemap(env: Record<string, string | undefined>): MetadataRoute.Sitemap {
+/** Platform host sitemap: the public marketplace pages plus one page per route that has service now. Tenant sites publish their own sitemap on their own host. */
+export function platformSitemap(env: Record<string, string | undefined>, routes: RouteListItem[] = []): MetadataRoute.Sitemap {
   const cfg = readTenantConfig(env);
   if (cfg.mode === 'path') return [];
   const ar = cfg.siteUrl, en = `${cfg.siteUrl}/en`;
   const alternates = { languages: { 'ar-EG': ar, en, 'x-default': ar } };   // each language version lists both, as Google expects
-  return [{ url: ar, alternates }, { url: en, alternates }, { url: `${cfg.siteUrl}/privacy` }];
+  return [
+    { url: ar, alternates }, { url: en, alternates }, { url: `${cfg.siteUrl}/privacy` },
+    ...routes.map((r) => ({ url: `${cfg.siteUrl}/routes/${encodeURIComponent(r.slug)}`, lastModified: new Date() })),
+  ];
 }
 
-export default function sitemap(): MetadataRoute.Sitemap { return platformSitemap(process.env); }
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const cfg = readTenantConfig(process.env);
+  return platformSitemap(process.env, cfg.mode === 'path' ? [] : await getRouteList());
+}

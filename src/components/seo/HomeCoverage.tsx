@@ -1,4 +1,6 @@
 import { getCoverage } from '@/features/home/coverage';
+import { getRouteList } from '@/features/route-pages/data';
+import { routeLang } from '@/features/route-pages/copy';
 import { readTenantConfig } from '@/lib/tenant/config';
 import { tenantUrl } from '@/lib/tenant/url';
 
@@ -9,7 +11,7 @@ const T = {
 
 /** Real, current listings as server-rendered text (and links to each company's site). Renders nothing when there is none. */
 export async function HomeCoverage({ first = 'ar' }: { first?: 'ar' | 'en' }) {
-  const rows = await getCoverage();
+  const [rows, routes] = await Promise.all([getCoverage(), getRouteList()]);
   if (rows.length === 0) return null;
   const cfg = readTenantConfig(process.env);
   return (
@@ -25,6 +27,14 @@ export async function HomeCoverage({ first = 'ar' }: { first?: 'ar' | 'en' }) {
               </li>
             ))}
           </ul>
+          {routes.length > 0 ? (
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-base">
+              {routes.slice(0, 20).map((r) => {
+                const ar = routeLang(r.origin_name, r.destination_name) === 'ar';
+                return <li key={r.slug}><a className="underline" href={`/routes/${encodeURIComponent(r.slug)}`}>{ar ? `${r.origin_name} إلى ${r.destination_name}` : `${r.origin_name} to ${r.destination_name}`}</a></li>;
+              })}
+            </ul>
+          ) : null}
         </section>
       ))}
     </div>
