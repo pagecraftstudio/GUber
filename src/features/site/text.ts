@@ -32,6 +32,12 @@ export function mediaUrl(supabaseUrl: string, media: MediaEntry | undefined): st
   return `${supabaseUrl.replace(/\/+$/, '')}/storage/v1/object/public/company-public/${media.path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
+/** width/height attributes for an <img>, so the browser reserves its box before it loads (no layout shift). Only when both are known. */
+export function mediaSize(media: MediaEntry | undefined): { width: number; height: number } | Record<string, never> {
+  const w = media?.width, h = media?.height;
+  return w && h && w > 0 && h > 0 ? { width: w, height: h } : {};
+}
+
 // ---- restricted markdown -> data (rendered by React elements; never HTML) --------------------------------------------------
 export type Inline = { t: 'text'; v: string } | { t: 'bold'; v: string } | { t: 'link'; v: string; href: string };
 export type Block = { t: 'p'; inline: Inline[] } | { t: 'ul'; items: Inline[][] };

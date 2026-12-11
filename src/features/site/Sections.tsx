@@ -1,7 +1,7 @@
 import type { PublicSite } from './schema';
 import { parseSection, type ParsedSection } from './sections';
 import { sectionWrap } from './section-style';
-import { mediaUrl, pick, safeHref, type SiteLocale } from './text';
+import { mediaSize, mediaUrl, pick, safeHref, type SiteLocale } from './text';
 import { RichText } from './RichText';
 import { distinctRoutes } from './trip-routes';
 import { Block, InsertSlot, Placeholder, type EditorBlock } from './editor-markup';
@@ -64,6 +64,7 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
       const href = safeHref(s.content.cta_href);
       const cta = pick(s.content.cta_label, locale);
       const title = pick(s.content.title, locale), subtitle = pick(s.content.subtitle, locale);
+      const heroSize = mediaSize(s.content.image_media_id ? site.media[s.content.image_media_id] : undefined);   // reserves the picture's box: no layout shift
       if (img && s.content.image_position === 'full') {
         // Banner: the photo fills the section under a dark scrim, and the colours are fixed (white on near-black) so the text stays
         // readable on ANY photo and while the photo is still loading or missing. The company colour is not used on top of a photo.
@@ -87,7 +88,7 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
               <p className="text-lg opacity-90">{subtitle}</p>
               {href && cta ? <a href={href} {...trackAttrs(ctx.track, 'cta_click', { section: 'hero', cta: 'primary' })} className="inline-block rounded-[var(--site-btn-radius,0.375rem)] bg-[var(--site-on-accent,var(--ds-action-on-primary))] px-5 py-2.5 font-medium text-[var(--site-accent,var(--ds-action-primary))]">{cta}</a> : null}
             </div>
-            {img ? <img src={img} alt={(s.content.image_media_id && site.media[s.content.image_media_id]?.alt) || ''} className="max-h-80 w-full rounded-lg object-cover" loading="eager" /> : null}
+            {img ? <img src={img} alt={(s.content.image_media_id && site.media[s.content.image_media_id]?.alt) || ''} {...heroSize} className={`max-h-80 w-full ${heroSize.width ? '' : 'aspect-video '} rounded-lg object-cover`} loading="eager" /> : null}
           </div>
         </section>
       );
@@ -118,7 +119,7 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
       const m = s.content.image_media_id ? site.media[s.content.image_media_id] : undefined;
       const url = mediaUrl(ctx.supabaseUrl, m);
       if (!url) return null;
-      return <Wrap><figure><img src={url} alt={m?.alt ?? ''} className="w-full rounded-lg" loading="lazy" />{pick(s.content.caption, locale) ? <figcaption className="mt-2 text-sm text-ink-secondary">{pick(s.content.caption, locale)}</figcaption> : null}</figure></Wrap>;
+      return <Wrap><figure><img src={url} alt={m?.alt ?? ''} {...mediaSize(m)} className="w-full rounded-lg" loading="lazy" />{pick(s.content.caption, locale) ? <figcaption className="mt-2 text-sm text-ink-secondary">{pick(s.content.caption, locale)}</figcaption> : null}</figure></Wrap>;
     }
     case 'routes': {
       const routes = distinctRoutes(ctx.trips);

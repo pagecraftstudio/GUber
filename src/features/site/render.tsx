@@ -12,6 +12,8 @@ import { findPage, SiteView, type SiteLinks } from './SiteView';
 import { DEFAULT_SITE_LOCALE, parseLocale, pick, type SiteLocale } from './text';
 import { getSiteTrips, type SiteTrip } from './trips-data';
 import { getSitePlans } from './plans-data';
+import { jsonLdScript } from '@/lib/seo/home';
+import { shareImage, siteJsonLd } from './seo';
 import { getFastTrips } from '@/features/fast-trips/data';
 import type { FastTripRow } from '@/features/fast-trips/schema';
 import { needsPlans, type SitePlan } from './plans';
@@ -41,11 +43,18 @@ export async function siteMetadata(slug: string, pageSlug: string | null, sp: Se
   const description = pick(page?.seo_description, locale) || pick(st.meta_description, locale) || undefined;
   // Path mode: the platform host is not the tenant's brand, nothing under /s/ is indexed (also sent as X-Robots-Tag, headers.ts).
   const indexable = cfg.mode === 'subdomain';
+  const image = shareImage(data, page, getEnv().NEXT_PUBLIC_SUPABASE_URL);
   const urlFor = (l: SiteLocale) => tenantUrl(cfg, data.company.slug, pagePath(pageSlug)) + (l === DEFAULT_SITE_LOCALE ? '' : `?lang=${l}`);
   return {
     title: { absolute: title },
     ...(description ? { description } : {}),
     robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
+    openGraph: {
+      type: 'website', siteName: pick(st.site_title, locale) || data.company.name, url: urlFor(locale), title,
+      ...(description ? { description } : {}), locale: locale === 'ar' ? 'ar_EG' : 'en_US',
+      ...(image ? { images: [{ url: image.url, ...(image.width ? { width: image.width, height: image.height } : {}) }] } : {}),
+    },
+    twitter: { card: image ? 'summary_large_image' : 'summary', title, ...(description ? { description } : {}), ...(image ? { images: [image.url] } : {}) },
     alternates: {
       canonical: urlFor(locale),
       ...(translated ? { languages: { ar: urlFor('ar'), en: urlFor('en'), 'x-default': urlFor(DEFAULT_SITE_LOCALE) } } : {}),
@@ -101,6 +110,7 @@ export async function renderSitePage(slug: string, pageSlug: string | null, sp: 
     <>
       <SiteView data={data} page={page} pageSlug={pageSlug} locale={locale} supabaseUrl={env.NEXT_PUBLIC_SUPABASE_URL} trips={trips} plans={plans} fastTrips={fastTrips} links={links} rating={rating} track />
       {/* Consent banner + page views for THIS site (P10). Consent is per host, so a visitor is asked here too. The privacy notice lives on the platform host in both tenant modes. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(siteJsonLd({ data, page, pageSlug, locale, supabaseUrl: env.NEXT_PUBLIC_SUPABASE_URL, homeUrl: tenantUrl(cfg, cs, '/'), pageUrl: tenantUrl(cfg, cs, pagePath(pageSlug)) })) }} />
       <AnalyticsRoot site locale={locale} privacyHref={platformUrl(cfg, '/privacy')} />
     </>
   );

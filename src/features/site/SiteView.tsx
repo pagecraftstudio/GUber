@@ -2,7 +2,7 @@ import { tenantAccent } from '@/ds/contrast';
 import { Sections, SiteFooter, type SectionsCtx } from './Sections';
 import type { EditorBlock } from './editor-markup';
 import type { PublicSite, SitePage } from './schema';
-import { mediaUrl, pick, type SiteLocale } from './text';
+import { mediaSize, mediaUrl, pick, type SiteLocale } from './text';
 import { readTheme, themeVars } from './theme';
 import { SiteRatingBadge, type SiteRating } from './SiteRatingBadge';
 import type { SitePlan } from './plans';
@@ -36,7 +36,8 @@ export function SiteView({ data, page, pageSlug, locale, supabaseUrl, trips, pla
   const st = data.site.settings;
   // Invalid / low-contrast company colour -> no override: the platform action colours (tokens) apply through the var() fallbacks.
   const accent = tenantAccent(st.primary_color);
-  const logo = mediaUrl(supabaseUrl, st.logo_media_id ? data.site.media[st.logo_media_id] : undefined);
+  const logoMedia = st.logo_media_id ? data.site.media[st.logo_media_id] : undefined;
+  const logo = mediaUrl(supabaseUrl, logoMedia);
   const name = pick(st.site_title, locale) || data.company.name;
   const ctx: SectionsCtx = { site: data.site, locale, supabaseUrl, trips, plans, ...(track ? { track: true } : {}) };
   const other: SiteLocale = locale === 'ar' ? 'en' : 'ar';
@@ -47,7 +48,7 @@ export function SiteView({ data, page, pageSlug, locale, supabaseUrl, trips, pla
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <a href={links.home()} className="flex items-center gap-2 font-semibold">
-              {logo ? <img src={logo} alt="" className="h-8 w-auto" /> : null}<span>{name}</span>
+              {logo ? <img src={logo} alt="" {...mediaSize(logoMedia)} className="h-8 w-auto" /> : null}<span>{name}</span>
             </a>
             <SiteRatingBadge rating={rating} locale={locale} showNew={pageSlug === null} />
           </div>
