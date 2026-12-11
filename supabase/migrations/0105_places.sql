@@ -1,5 +1,6 @@
 -- 0105: places = global Egypt reference list (country > governorate > city) for route pickers, company country and search suggestions.
 -- Reference data, not tenant data: readable by everyone, writable only by migrations. Coordinates are approximate (a few km), for nearness ranking only.
+-- ROLLBACK: drop table public.places;
 create table public.places (
   id uuid primary key default gen_random_uuid(),
   kind text not null check (kind in ('country', 'governorate', 'city')),
