@@ -15,6 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const site = await getPublicSite(slug);
   if (!site) return notFound();
   const urls = site.site.pages.map((p) => tenantUrl(cfg, site.company.slug, p.is_home ? '/' : `/${p.slug}`));
-  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${xml(u)}</loc></url>`).join('\n')}\n</urlset>\n`;
+  const lastmod = Number.isNaN(Date.parse(site.published_at)) ? '' : `<lastmod>${new Date(site.published_at).toISOString()}</lastmod>`;   // when the owner last published
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${xml(u)}</loc>${lastmod}</url>`).join('\n')}\n</urlset>\n`;
   return new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
 }
