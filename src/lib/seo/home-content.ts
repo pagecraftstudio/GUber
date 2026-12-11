@@ -1,0 +1,66 @@
+/**
+ * Server-rendered copy under the marketplace home (the app above it is client-only, so crawlers and AI engines
+ * otherwise see no text). Claims only what the product does today. Arabic is Egyptian colloquial: needs native review.
+ */
+export type HomeLocale = 'ar' | 'en';
+export interface HomeCopy {
+  h1: string;
+  intro: string;
+  stepsTitle: string;
+  steps: string[];
+  faqTitle: string;
+  faq: { q: string; a: string }[];
+}
+
+export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
+  en: {
+    h1: 'MASAR: university bus booking in Egypt',
+    intro:
+      'MASAR is a booking platform where students and parents find university bus trips from independent transport companies in Egypt, compare them and book a seat online.',
+    stepsTitle: 'How it works',
+    steps: [
+      'Search trips by where you leave from and where you are going.',
+      'Pick a trip from the company that suits you and book your seat.',
+      'Keep your booking and ticket in your account.',
+    ],
+    faqTitle: 'Common questions',
+    faq: [
+      { q: 'What is MASAR?', a: 'MASAR is an online platform for booking university bus trips in Egypt. The buses are run by independent transport companies that list their trips on MASAR.' },
+      { q: 'Who runs the buses?', a: 'Each trip is operated by the transport company that lists it. MASAR is the booking platform, not the bus operator.' },
+      { q: 'How do I book a seat?', a: 'Search for your trip, choose the one you want, and book it. You need an account to book, and your bookings and tickets stay in it.' },
+      { q: 'Can a transport company use MASAR?', a: 'Yes. Transport companies get their own website on MASAR where they manage routes, trips and bookings.' },
+    ],
+  },
+  ar: {
+    h1: 'مسار: حجز باصات الجامعات في مصر',
+    intro:
+      'مسار منصة بتخليك تدوّر على رحلات باصات الجامعات من شركات نقل مستقلة في مصر، وتقارن بينهم وتحجز مكانك أونلاين.',
+    stepsTitle: 'بتشتغل إزاي',
+    steps: [
+      'دوّر على الرحلة من مكان ما بتتحرك لحد وجهتك.',
+      'اختار الرحلة المناسبة من الشركة اللي تعجبك واحجز مكانك.',
+      'حجزك وتذكرتك بيفضلوا في حسابك.',
+    ],
+    faqTitle: 'أسئلة شائعة',
+    faq: [
+      { q: 'يعني إيه مسار؟', a: 'مسار منصة أونلاين لحجز رحلات باصات الجامعات في مصر. الباصات بتشغلها شركات نقل مستقلة بتعرض رحلاتها على مسار.' },
+      { q: 'مين بيشغّل الباصات؟', a: 'كل رحلة بتشغّلها شركة النقل اللي عرضتها. مسار منصة الحجز، مش مشغّل الباصات.' },
+      { q: 'أحجز مكاني إزاي؟', a: 'دوّر على رحلتك، اختار اللي عايزها واحجزها. لازم يكون عندك حساب عشان تحجز، وحجوزاتك وتذاكرك بتفضل فيه.' },
+      { q: 'ينفع شركة نقل تستخدم مسار؟', a: 'أيوه. شركات النقل بتاخد موقع خاص بيها على مسار تدير منه خطوطها ورحلاتها وحجوزاتها.' },
+    ],
+  },
+};
+
+/** FAQPage built from the exact text shown on the page (Google requires the markup to match visible content). */
+export function homeFaqJsonLd(): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: (['ar', 'en'] as const).flatMap((l) =>
+      HOME_COPY[l].faq.map((f) => ({
+        '@type': 'Question', name: f.q, inLanguage: l,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    ),
+  };
+}
