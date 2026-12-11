@@ -4,22 +4,30 @@ import { HOME_DESCRIPTION, HOME_TITLE, homeJsonLd, homeMetadata, jsonLdScript } 
 const env = { TENANT_MODE: 'subdomain', PLATFORM_DOMAIN: 'masarbus.com', NEXT_PUBLIC_SITE_URL: 'https://www.masarbus.com' };
 
 describe('marketplace home SEO', () => {
-  it('has a short bilingual title and a description in both languages', () => {
-    expect(HOME_TITLE.length).toBeLessThanOrEqual(60);
-    expect(HOME_DESCRIPTION).toMatch(/[A-Za-z]/);
-    expect(HOME_DESCRIPTION).toMatch(/[؀-ۿ]/);
-    expect(HOME_DESCRIPTION).not.toMatch(/Galala/i);
+  it('has a short title and a description in the page language, tied to no university', () => {
+    for (const l of ['ar', 'en'] as const) {
+      expect(HOME_TITLE[l].length).toBeLessThanOrEqual(60);
+      expect(HOME_DESCRIPTION[l]).not.toMatch(/Galala|الجلالة/i);
+    }
+    expect(HOME_TITLE.ar).toMatch(/[؀-ۿ]/);
+    expect(HOME_TITLE.en).not.toMatch(/[؀-ۿ]/);
+    expect(HOME_DESCRIPTION.ar).toMatch(/[؀-ۿ]/);
+    expect(HOME_DESCRIPTION.en).not.toMatch(/[؀-ۿ]/);
   });
-  it('is indexable with a self canonical, Open Graph and Twitter card', () => {
-    const m = homeMetadata(env);
-    expect(String(m.metadataBase)).toBe('https://www.masarbus.com/');
-    expect(m.alternates?.canonical).toBe('/');
-    expect(m.robots).toEqual({ index: true, follow: true });
-    expect(m.openGraph?.images).toEqual([expect.objectContaining({ url: '/brand/og/og-image-green.png', width: 1200, height: 630 })]);
-    expect(m.twitter).toMatchObject({ card: 'summary_large_image' });
+  it('is indexable; each language is its own canonical with reciprocal hreflang', () => {
+    const ar = homeMetadata(env, 'ar'), en = homeMetadata(env, 'en');
+    expect(ar.alternates?.canonical).toBe('/');
+    expect(en.alternates?.canonical).toBe('/en');
+    expect(ar.alternates?.languages).toEqual(en.alternates?.languages);
+    expect(ar.alternates?.languages).toEqual({ 'ar-EG': '/', en: '/en', 'x-default': '/' });
+    expect(ar.robots).toEqual({ index: true, follow: true });
+    expect((ar.openGraph as { locale: string }).locale).toBe('ar_EG');
+    expect((en.openGraph as { locale: string }).locale).toBe('en_US');
+    expect(ar.openGraph?.images).toEqual([expect.objectContaining({ url: '/brand/og/og-image-green.png', width: 1200, height: 630 })]);
+    expect(en.twitter).toMatchObject({ card: 'summary_large_image' });
   });
   it('declares the Organization and WebSite on the configured origin, with no unsupported claims', () => {
-    const g = (homeJsonLd(env) as { '@graph': Record<string, unknown>[] })['@graph'];
+    const g = (homeJsonLd(env, 'en') as { '@graph': Record<string, unknown>[] })['@graph'];
     expect(g.map((n) => n['@type'])).toEqual(['Organization', 'WebSite']);
     expect(g[0]).toMatchObject({ url: 'https://www.masarbus.com', areaServed: { name: 'Egypt' } });
     expect(JSON.stringify(g)).not.toMatch(/SearchAction|sameAs/);

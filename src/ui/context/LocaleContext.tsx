@@ -11,11 +11,16 @@ interface LocaleContextType {
 
 const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
 
-export const LocaleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [locale, setLocaleState] = useState<Locale>('en');
+/** Home page URLs per language: Arabic is "/", English is "/en" (crawlable, each its own canonical + hreflang). */
+const HOME_PATH: Record<Locale, string> = { ar: '/', en: '/en' };
+
+/** `routeLocale` (set only on those two URLs) makes the URL the language: it wins over the saved choice, and switching language moves the URL. */
+export const LocaleProvider: React.FC<{ children: React.ReactNode; routeLocale?: Locale }> = ({ children, routeLocale }) => {
+  const [locale, setLocaleState] = useState<Locale>(routeLocale ?? 'en');
 
   const setLocale = (l: Locale) => {
     setLocaleState(l);
+    if (routeLocale) window.history.replaceState(null, '', HOME_PATH[l]);
     try {
       localStorage.setItem('malaky_locale', l);
     } catch {}
@@ -24,10 +29,14 @@ export const LocaleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     try {
       const saved = localStorage.getItem('malaky_locale') as Locale;
-      if (saved === 'en' || saved === 'ar') {
+      if (routeLocale) {
+        // A returning visitor who chose English lands on "/" (Arabic): send them to "/en". Crawlers have no saved choice, so they see "/" as Arabic.
+        if (routeLocale === 'ar' && saved === 'en') window.location.replace(HOME_PATH.en);
+      } else if (saved === 'en' || saved === 'ar') {
         setLocaleState(saved);
       }
     } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- routeLocale is fixed for the life of the page
   }, []);
 
   const dir = locale === 'ar' ? 'rtl' : 'ltr';

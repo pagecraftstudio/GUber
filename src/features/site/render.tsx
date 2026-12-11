@@ -22,24 +22,34 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const localeFrom = (sp: SearchParams): SiteLocale => parseLocale(Array.isArray(sp.lang) ? sp.lang[0] : sp.lang) ?? DEFAULT_SITE_LOCALE;
 const pagePath = (pageSlug: string | null) => (pageSlug ? `/${pageSlug}` : '/');
 
+/** Both languages have real text (not a fallback copy of the other one), so a separate URL per language is worth indexing. */
+const bothLanguages = (v: { ar?: string | null; en?: string | null } | null | undefined): boolean => !!(v?.ar?.trim() && v?.en?.trim());
+
 export async function siteMetadata(slug: string, pageSlug: string | null, sp: SearchParams): Promise<Metadata> {
   const data = await getPublicSite(slug);
   if (!data) return { robots: { index: false, follow: false } };
-  const locale = localeFrom(sp);
   const cfg = readTenantConfig(process.env);
   const page = findPage(data.site.pages, pageSlug);
   const st = data.site.settings;
+  // A language is its own URL ("?lang=en"; Arabic, the default, is the plain URL) only when the site actually has text in both.
+  // Otherwise ?lang=en would be a copy of the Arabic page, so it canonicalises to the plain URL.
+  const translated = bothLanguages(page?.title) || bothLanguages(st.site_title);
+  const locale = translated ? localeFrom(sp) : DEFAULT_SITE_LOCALE;
   const siteTitle = pick(st.site_title, locale) || data.company.name;
   const pageTitle = pick(page?.seo_title, locale) || pick(page?.title, locale);
   const title = pageTitle && pageSlug !== null ? `${pageTitle} · ${siteTitle}` : siteTitle;
   const description = pick(page?.seo_description, locale) || pick(st.meta_description, locale) || undefined;
   // Path mode: the platform host is not the tenant's brand, nothing under /s/ is indexed (also sent as X-Robots-Tag, headers.ts).
   const indexable = cfg.mode === 'subdomain';
+  const urlFor = (l: SiteLocale) => tenantUrl(cfg, data.company.slug, pagePath(pageSlug)) + (l === DEFAULT_SITE_LOCALE ? '' : `?lang=${l}`);
   return {
     title: { absolute: title },
     ...(description ? { description } : {}),
     robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
-    alternates: { canonical: tenantUrl(cfg, data.company.slug, pagePath(pageSlug)) },
+    alternates: {
+      canonical: urlFor(locale),
+      ...(translated ? { languages: { ar: urlFor('ar'), en: urlFor('en'), 'x-default': urlFor(DEFAULT_SITE_LOCALE) } } : {}),
+    },
   };
 }
 

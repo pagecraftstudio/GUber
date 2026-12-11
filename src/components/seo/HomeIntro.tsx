@@ -1,12 +1,12 @@
 import { HOME_COPY, type HomeLocale } from '@/lib/seo/home-content';
 
-const ORDER: HomeLocale[] = ['ar', 'en'];
+const order = (first: HomeLocale): HomeLocale[] => (first === 'ar' ? ['ar', 'en'] : ['en', 'ar']);
 
 /** Server-rendered, visible text for crawlers and visitors. Both languages, each with its own lang/dir (language is a client choice on this page). */
-export function HomeIntro() {
+export function HomeIntro({ first = 'ar' }: { first?: HomeLocale }) {
   return (
     <div className="mx-auto max-w-3xl space-y-12 px-4 py-12 text-ink-primary">
-      {ORDER.map((locale) => {
+      {order(first).map((locale) => {
         const c = HOME_COPY[locale];
         return (
           <section key={locale} lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className="space-y-6">

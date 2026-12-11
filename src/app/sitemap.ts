@@ -5,7 +5,9 @@ import { readTenantConfig } from '@/lib/tenant/config';
 export function platformSitemap(env: Record<string, string | undefined>): MetadataRoute.Sitemap {
   const cfg = readTenantConfig(env);
   if (cfg.mode === 'path') return [];
-  return ['/', '/privacy'].map((p) => ({ url: `${cfg.siteUrl}${p === '/' ? '' : p}` }));
+  const ar = cfg.siteUrl, en = `${cfg.siteUrl}/en`;
+  const alternates = { languages: { 'ar-EG': ar, en, 'x-default': ar } };   // each language version lists both, as Google expects
+  return [{ url: ar, alternates }, { url: en, alternates }, { url: `${cfg.siteUrl}/privacy` }];
 }
 
 export default function sitemap(): MetadataRoute.Sitemap { return platformSitemap(process.env); }

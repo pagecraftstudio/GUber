@@ -17,4 +17,10 @@ describe('platform robots and sitemap', () => {
     expect(r.sitemap).toMatch(/^https:\/\/[^/]+\/sitemap\.xml$/);
     expect(platformSitemap(sub).map((u) => u.url).every((u) => u.startsWith('https://'))).toBe(true);
   });
+  it('lists both home languages, each pointing at the other (reciprocal hreflang)', () => {
+    const [ar, en] = platformSitemap(sub);
+    expect([ar!.url, en!.url]).toEqual(['https://www.masarbus.com', 'https://www.masarbus.com/en']);
+    expect(ar!.alternates).toEqual(en!.alternates);
+    expect(ar!.alternates?.languages).toEqual({ 'ar-EG': ar!.url, en: en!.url, 'x-default': ar!.url });
+  });
 });
