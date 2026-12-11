@@ -1,4 +1,5 @@
 import { ROLE_SETS } from '@/features/platform/permissions';
+import { loadCountries } from '@/features/places/data';
 import { EditCompanyForm as EditCompanyFormMasar } from '@/components/admin/masar/CompanyFormsMasar';
 import { Breadcrumbs } from '@/ds/data/Layout';
 import { ErrorState } from '@/ds/feedback/States';
@@ -37,7 +38,7 @@ export default async function EditCompanyPage({ params }: { params: Promise<{ id
         <h1 className="text-2xl font-medium text-ink-primary">Edit company</h1>
         <p className="text-[13px] text-ink-muted">The slug is fixed.</p>
       </div>
-      <EditCompanyFormMasar company={{ id: c.id, name: c.name, legalName: c.legalName, taxNumber: c.taxNumber, contactName: c.contactName, contactEmail: c.contactEmail, contactPhone: c.contactPhone, country: c.country }} />
+      <EditCompanyFormMasar company={{ id: c.id, name: c.name, legalName: c.legalName, taxNumber: c.taxNumber, contactName: c.contactName, contactEmail: c.contactEmail, contactPhone: c.contactPhone, country: c.country }} countries={await loadCountries(ctx.db)} />
     </div>
   );
 }

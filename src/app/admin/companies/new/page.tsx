@@ -1,4 +1,5 @@
 import { ROLE_SETS } from '@/features/platform/permissions';
+import { loadCountries } from '@/features/places/data';
 import { CreateCompanyForm as CreateCompanyFormMasar } from '@/components/admin/masar/CompanyFormsMasar';
 import { Breadcrumbs } from '@/ds/data/Layout';
 import { ErrorState } from '@/ds/feedback/States';
@@ -28,7 +29,7 @@ export default async function NewCompanyPage() {
   return (
     <div className="max-w-xl space-y-6">
       <div className="space-y-3"><Breadcrumbs items={[{ label: 'Companies', href: '/admin/companies' }, { label: 'New company' }]} /><h1 className="text-2xl font-medium text-ink-primary">New company</h1></div>
-      {error ? <ErrorState title="Could not load plans" description={error} /> : <CreateCompanyFormMasar plans={plans} />}
+      {error ? <ErrorState title="Could not load plans" description={error} /> : <CreateCompanyFormMasar plans={plans} countries={await loadCountries(ctx.db)} />}
     </div>
   );
 }
