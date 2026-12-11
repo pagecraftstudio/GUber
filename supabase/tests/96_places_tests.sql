@@ -1,0 +1,32 @@
+-- 96: places (0105). Reference list readable by anon/authenticated, never writable by them; hierarchy and seed integrity.
+select t.as_admin();
+delete from t.results where name like 's96: %';
+select t.eq('s96: 1 country', (select count(*) from places where kind = 'country'), 1::bigint);
+select t.eq('s96: 27 governorates', (select count(*) from places where kind = 'governorate'), 27::bigint);
+select t.eq('s96: 168 cities', (select count(*) from places where kind = 'city'), 168::bigint);
+select t.eq('s96: every governorate has a city', (select count(*) from places g where kind = 'governorate' and not exists (select 1 from places c where c.parent_id = g.id)), 0::bigint);
+select t.eq('s96: city parents are governorates', (select count(*) from places c join places p on p.id = c.parent_id where c.kind = 'city' and p.kind <> 'governorate'), 0::bigint);
+select t.eq('s96: governorate parent is the country', (select count(*) from places c join places p on p.id = c.parent_id where c.kind = 'governorate' and p.kind <> 'country'), 0::bigint);
+select t.eq('s96: coordinates inside Egypt box', (select count(*) from places where kind <> 'country' and not (lat between 22 and 31.7 and lng between 24.5 and 36.9)), 0::bigint);
+select t.eq('s96: city names unique within governorate', (select count(*) from (select parent_id, app_private.place_key(name_en) from places where kind = 'city' group by 1, 2 having count(*) > 1) d), 0::bigint);
+select t.eq('s96: city arabic names unique within governorate', (select count(*) from (select parent_id, app_private.place_key(name_ar) from places where kind = 'city' group by 1, 2 having count(*) > 1) d), 0::bigint);
+select t.as_anon();
+select t.eq('s96: anon reads governorates', (select count(*) from places where kind = 'governorate'), 27::bigint);
+select t.as_admin();
+update places set is_active = false where slug = 'siwa';
+select t.as_anon();
+select t.eq('s96: anon cannot see inactive', (select count(*) from places where slug = 'siwa'), 0::bigint);
+select t.as_admin();
+update places set is_active = true where slug = 'siwa';
+create or replace function t.try96(p_sql text) returns text language plpgsql as $$
+begin execute p_sql; return 'ok'; exception when others then return sqlstate; end $$;
+select t.as_anon();
+select t.eq('s96: anon cannot insert', t.try96($q$insert into places (kind, country, slug, name_ar, name_en) values ('city','EG','x','x','x')$q$), '42501');
+select t.eq('s96: anon cannot update', t.try96($q$update places set name_en = 'x'$q$), '42501');
+select t.eq('s96: anon cannot delete', t.try96($q$delete from places$q$), '42501');
+select t.as_user(t.u(2));
+select t.eq('s96: member can read', (select count(*) from places where kind = 'country'), 1::bigint);
+select t.eq('s96: member cannot insert', t.try96($q$insert into places (kind, country, slug, name_ar, name_en) values ('city','EG','x','x','x')$q$), '42501');
+select t.eq('s96: member cannot update', t.try96($q$update places set name_en = 'x'$q$), '42501');
+select t.eq('s96: member cannot delete', t.try96($q$delete from places$q$), '42501');
+select t.as_admin();
