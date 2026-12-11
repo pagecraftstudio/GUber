@@ -3,41 +3,52 @@ import { readTenantConfig, type TenantEnv } from '@/lib/tenant/config';
 
 /**
  * Search/social metadata and structured data of the public marketplace home (platform host).
- * The marketplace language is a browser choice, so the server cannot pick one: title and description carry both languages.
+ * Arabic lives at "/" and English at "/en": each has its own title, description, canonical and OG locale, linked by hreflang.
  * Arabic is Egyptian colloquial (project rule). Keep claims to what the product does today.
  */
-export const HOME_TITLE = 'MASAR مسار | Book university bus trips in Egypt';
-export const HOME_DESCRIPTION =
-  'Search and book university bus trips and subscriptions from independent transport companies in Egypt. دوّر واحجز رحلات واشتراكات باصات الجامعات من شركات نقل مستقلة في مصر.';
+export type HomeLocale = 'ar' | 'en';
+export const HOME_PATH: Record<HomeLocale, string> = { ar: '/', en: '/en' };
+export const HOME_TITLE: Record<HomeLocale, string> = {
+  ar: 'مسار | احجز باصات الجامعات في مصر',
+  en: 'MASAR | Book university bus trips in Egypt',
+};
+export const HOME_DESCRIPTION: Record<HomeLocale, string> = {
+  ar: 'دوّر واحجز رحلات واشتراكات باصات الجامعات من شركات نقل مستقلة في مصر.',
+  en: 'Search and book university bus trips and subscriptions from independent transport companies in Egypt.',
+};
 const OG_IMAGE = '/brand/og/og-image-green.png'; // 1200x630
 const LOGO = '/brand/png/stacked-lockup-green.png';
 
-export function homeMetadata(env: TenantEnv): Metadata {
-  const { siteUrl } = readTenantConfig(env);
+export function homeMetadata(env: TenantEnv, locale: HomeLocale): Metadata {
+  const other: HomeLocale = locale === 'ar' ? 'en' : 'ar';
+  const title = HOME_TITLE[locale];
+  const description = HOME_DESCRIPTION[locale];
   return {
-    metadataBase: new URL(siteUrl),
-    title: { absolute: HOME_TITLE },
-    description: HOME_DESCRIPTION,
+    title: { absolute: title },
+    description,
     robots: { index: true, follow: true },
-    alternates: { canonical: '/' },
+    alternates: {
+      canonical: HOME_PATH[locale],
+      languages: { 'ar-EG': HOME_PATH.ar, en: HOME_PATH.en, 'x-default': HOME_PATH.ar },
+    },
     openGraph: {
-      type: 'website', siteName: 'MASAR', url: '/', title: HOME_TITLE, description: HOME_DESCRIPTION,
-      locale: 'ar_EG', alternateLocale: ['en_US'],
+      type: 'website', siteName: 'MASAR', url: HOME_PATH[locale], title, description,
+      locale: locale === 'ar' ? 'ar_EG' : 'en_US', alternateLocale: [other === 'ar' ? 'ar_EG' : 'en_US'],
       images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'MASAR مسار' }],
     },
-    twitter: { card: 'summary_large_image', title: HOME_TITLE, description: HOME_DESCRIPTION, images: [OG_IMAGE] },
+    twitter: { card: 'summary_large_image', title, description, images: [OG_IMAGE] },
   };
 }
 
 /** Organization + WebSite. No sameAs yet (profiles are created off-site first) and no SearchAction (search has no URL form). */
-export function homeJsonLd(env: TenantEnv): object {
+export function homeJsonLd(env: TenantEnv, locale: HomeLocale): object {
   const { siteUrl } = readTenantConfig(env);
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'MASAR', alternateName: 'مسار', url: siteUrl,
-        logo: `${siteUrl}${LOGO}`, description: HOME_DESCRIPTION, areaServed: { '@type': 'Country', name: 'Egypt' },
+        logo: `${siteUrl}${LOGO}`, description: HOME_DESCRIPTION[locale], areaServed: { '@type': 'Country', name: 'Egypt' },
       },
       { '@type': 'WebSite', '@id': `${siteUrl}/#website`, name: 'MASAR', url: siteUrl, inLanguage: ['ar', 'en'], publisher: { '@id': `${siteUrl}/#organization` } },
     ],

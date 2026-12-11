@@ -63,6 +63,8 @@ export interface AppEntry {
   authPage?: Exclude<AuthModalMode, 'forgot_password'>;
   /** Where /continue should go after sign-in on a dedicated auth page (allow-listed server-side). */
   nextAfterAuth?: string;
+  /** Home page language taken from the URL ('/' = ar, '/en' = en). */
+  locale?: 'ar' | 'en';
 }
 
 const AppContent: React.FC<AppEntry> = ({ authPage, nextAfterAuth }) => {
@@ -115,7 +117,7 @@ const AppContent: React.FC<AppEntry> = ({ authPage, nextAfterAuth }) => {
 export default function App(entry: AppEntry) {
   return (
     <ThemeProvider>
-      <LocaleProvider>
+      <LocaleProvider routeLocale={entry.locale}>
         <TenantProvider initialView={entry.initialView}>
           <AuthProvider>
             <AppContent {...entry} />
