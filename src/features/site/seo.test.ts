@@ -49,3 +49,13 @@ describe('helpers', () => {
     expect(mediaSize(undefined)).toEqual({});
   });
 });
+
+describe('fallbackDescription', () => {
+  const page = (sections: unknown[]) => ({ sections }) as never;
+  it('uses the hero subtitle, else the first about text, trimmed to 160 characters', async () => {
+    const { fallbackDescription } = await import('./seo');
+    expect(fallbackDescription(page([{ id: 'a', type: 'hero', content: { title: { ar: 'T' }, subtitle: { ar: 'Buses to campus' } } }]), 'ar')).toBe('Buses to campus');
+    expect(fallbackDescription(page([{ id: 'b', type: 'about', content: { title: { ar: 'A' }, body: { ar: 'x'.repeat(300) } } }]), 'ar')).toHaveLength(160);
+    expect(fallbackDescription(page([]), 'ar')).toBeUndefined();
+  });
+});

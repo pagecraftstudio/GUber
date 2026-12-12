@@ -1,3 +1,4 @@
+import { SiteImage } from './SiteImage';
 import type { PublicSite } from './schema';
 import { parseSection, type ParsedSection } from './sections';
 import { sectionWrap } from './section-style';
@@ -70,7 +71,7 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
         // readable on ANY photo and while the photo is still loading or missing. The company colour is not used on top of a photo.
         return (
           <section className="relative isolate overflow-hidden bg-[var(--ds-media-base)] text-[var(--ds-on-media)]">
-            <img src={img} alt="" className="absolute inset-0 -z-20 size-full object-cover" loading="eager" />
+            <SiteImage src={img} alt="" fill sizes="100vw" priority className="-z-20 object-cover" />
             <div className="absolute inset-0 -z-10 bg-[var(--ds-media-scrim)]" aria-hidden="true" />
             <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-[var(--hero-py,5rem)] md:py-[var(--hero-py,7rem)]">
               <h1 className="max-w-3xl text-3xl font-bold md:text-5xl">{title}</h1>
@@ -88,7 +89,7 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
               <p className="text-lg opacity-90">{subtitle}</p>
               {href && cta ? <a href={href} {...trackAttrs(ctx.track, 'cta_click', { section: 'hero', cta: 'primary' })} className="inline-block rounded-[var(--site-btn-radius,0.375rem)] bg-[var(--site-on-accent,var(--ds-action-on-primary))] px-5 py-2.5 font-medium text-[var(--site-accent,var(--ds-action-primary))]">{cta}</a> : null}
             </div>
-            {img ? <img src={img} alt={(s.content.image_media_id && site.media[s.content.image_media_id]?.alt) || ''} {...heroSize} className={`max-h-80 w-full ${heroSize.width ? '' : 'aspect-video '} rounded-lg object-cover`} loading="eager" /> : null}
+            {img ? <SiteImage src={img} alt={(s.content.image_media_id && site.media[s.content.image_media_id]?.alt) || ''} {...heroSize} sizes="(min-width: 768px) 576px, 100vw" priority className={`max-h-80 w-full ${heroSize.width ? '' : 'aspect-video '} rounded-lg object-cover`} /> : null}
           </div>
         </section>
       );
@@ -119,7 +120,7 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
       const m = s.content.image_media_id ? site.media[s.content.image_media_id] : undefined;
       const url = mediaUrl(ctx.supabaseUrl, m);
       if (!url) return null;
-      return <Wrap><figure><img src={url} alt={m?.alt ?? ''} {...mediaSize(m)} className="w-full rounded-lg" loading="lazy" />{pick(s.content.caption, locale) ? <figcaption className="mt-2 text-sm text-ink-secondary">{pick(s.content.caption, locale)}</figcaption> : null}</figure></Wrap>;
+      return <Wrap><figure><SiteImage src={url} alt={m?.alt ?? ''} {...mediaSize(m)} sizes="(min-width: 1024px) 1024px, 100vw" className="w-full rounded-lg" />{pick(s.content.caption, locale) ? <figcaption className="mt-2 text-sm text-ink-secondary">{pick(s.content.caption, locale)}</figcaption> : null}</figure></Wrap>;
     }
     case 'routes': {
       const routes = distinctRoutes(ctx.trips);

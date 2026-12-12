@@ -1,3 +1,4 @@
+import { SiteImage } from './SiteImage';
 import { tenantAccent } from '@/ds/contrast';
 import { Sections, SiteFooter, type SectionsCtx } from './Sections';
 import type { EditorBlock } from './editor-markup';
@@ -48,7 +49,7 @@ export function SiteView({ data, page, pageSlug, locale, supabaseUrl, trips, pla
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <a href={links.home()} className="flex items-center gap-2 font-semibold">
-              {logo ? <img src={logo} alt="" {...mediaSize(logoMedia)} className="h-8 w-auto" /> : null}<span>{name}</span>
+              {logo ? <SiteImage src={logo} alt="" {...mediaSize(logoMedia)} sizes="128px" className="h-8 w-auto" /> : null}<span>{name}</span>
             </a>
             <SiteRatingBadge rating={rating} locale={locale} showNew={pageSlug === null} />
           </div>
