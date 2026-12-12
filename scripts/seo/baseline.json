@@ -1,0 +1,112 @@
+{
+  "/": {
+    "status": 200,
+    "robotsHeader": null,
+    "title": "مسار | احجز باصات الجامعات في مصر",
+    "description": "دوّر واحجز رحلات واشتراكات باصات الجامعات من شركات نقل مستقلة في مصر.",
+    "robotsMeta": "index, follow",
+    "canonical": "https://www.masarbus.com",
+    "hreflang": [
+      "ar-EG=https://www.masarbus.com",
+      "en=https://www.masarbus.com/en",
+      "x-default=https://www.masarbus.com"
+    ],
+    "jsonLdTypes": [
+      "Answer",
+      "Answer",
+      "Answer",
+      "Answer",
+      "Answer",
+      "Answer",
+      "Answer",
+      "Answer",
+      "Country",
+      "FAQPage",
+      "Organization",
+      "Question",
+      "Question",
+      "Question",
+      "Question",
+      "Question",
+      "Question",
+      "Question",
+      "Question",
+      "WebSite"
+    ],
+    "h1Count": 0
+  },
+  "/en": {
+    "status": 200,
+    "robotsHeader": null,
+    "title": "MASAR | Book university bus trips in Egypt",
+    "description": "Search and book university bus trips and subscriptions from independent transport companies in Egypt.",
+    "robotsMeta": "index, follow",
+    "canonical": "https://www.masarbus.com/en",
+    "hreflang": [
+      "ar-EG=https://www.masarbus.com",
+      "en=https://www.masarbus.com/en",
+      "x-default=https://www.masarbus.com"
+    ],
+    "jsonLdTypes": [
+      "Answer",
+      "Answer",
+      "Answer",
+      "Answer",
+      "Answer",
+      "Answer",
+      "Answer",
+      "Answer",
+      "Country",
+      "FAQPage",
+      "Organization",
+      "Question",
+      "Question",
+      "Question",
+      "Question",
+      "Question",
+      "Question",
+      "Question",
+      "Question",
+      "WebSite"
+    ],
+    "h1Count": 0
+  },
+  "/partners": {
+    "status": 200,
+    "robotsHeader": null,
+    "title": "مسار لشركات النقل: برنامج حجز وإدارة رحلات باصات الجامعات في مصر",
+    "description": "مسار بيدّي شركات الباصات في مصر موقع حجز خاص بيها وأدوات لإدارة الخطوط والرحلات والباصات والسواقين والحجوزات والركوب. كل شركة بياناتها وهويتها لوحدها.",
+    "robotsMeta": "index, follow",
+    "canonical": "/partners",
+    "hreflang": [],
+    "jsonLdTypes": [
+      "BreadcrumbList",
+      "Country",
+      "ListItem",
+      "ListItem",
+      "SoftwareApplication"
+    ],
+    "h1Count": 2
+  },
+  "/privacy": {
+    "status": 200,
+    "robotsHeader": null,
+    "title": "Privacy · MASAR · MASAR",
+    "description": null,
+    "robotsMeta": "noindex, nofollow",
+    "canonical": null,
+    "hreflang": [],
+    "jsonLdTypes": [],
+    "h1Count": 2
+  },
+  "/robots.txt": {
+    "status": 200,
+    "sitemapLine": true,
+    "blocksAll": false
+  },
+  "/sitemap.xml": {
+    "status": 200,
+    "hasHome": true,
+    "hasRoutes": true
+  }
+}
