@@ -10,7 +10,7 @@ export function platformSitemap(env: Record<string, string | undefined>, routes:
   const ar = cfg.siteUrl, en = `${cfg.siteUrl}/en`;
   const alternates = { languages: { 'ar-EG': ar, en, 'x-default': ar } };   // each language version lists both, as Google expects
   return [
-    { url: ar, alternates }, { url: en, alternates }, { url: `${cfg.siteUrl}/privacy` },
+    { url: ar, alternates }, { url: en, alternates }, { url: `${cfg.siteUrl}/partners` }, { url: `${cfg.siteUrl}/privacy` },
     ...routes.flatMap((r) => {
       const a = `${cfg.siteUrl}/routes/${encodeURIComponent(r.slug)}`, e = `${cfg.siteUrl}/en/routes/${encodeURIComponent(r.slug)}`;
       if (!isBilingual(r)) return [{ url: a, lastModified: new Date() }];
