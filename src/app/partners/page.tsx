@@ -4,7 +4,7 @@ import { jsonLdScript, OG_IMAGE } from '@/lib/seo/home';
 import { readTenantConfig } from '@/lib/tenant/config';
 
 /** Public page for transport companies, both languages in one document (like /privacy: the marketplace language is a client choice). Arabic first, as on the home. */
-export const dynamic = 'force-dynamic'; // the contact address comes from the environment
+export const dynamic = 'force-dynamic'; // the contact email and phone come from the environment
 
 export async function generateMetadata(): Promise<Metadata> {
   const ar = PARTNERS_COPY.ar, en = PARTNERS_COPY.en;
@@ -16,11 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const PHONE = /^\+?[0-9 ]{8,16}$/;
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 export default function PartnersPage() {
   const cfg = readTenantConfig(process.env);
   const contact = EMAIL.test(process.env.PARTNER_CONTACT_EMAIL ?? '') ? process.env.PARTNER_CONTACT_EMAIL! : null;
+  const phone = PHONE.test(process.env.PARTNER_CONTACT_PHONE ?? '') ? process.env.PARTNER_CONTACT_PHONE!.trim() : null;
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -41,10 +43,10 @@ export default function PartnersPage() {
             <ul className="list-disc space-y-1 ps-6 text-base text-ink-secondary">{c.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <h2 className="text-xl font-semibold">{c.stepsTitle}</h2>
             <ol className="list-decimal space-y-1 ps-6 text-base text-ink-secondary">{c.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-            {contact ? (
+            {contact || phone ? (
               <>
                 <h2 className="text-xl font-semibold">{c.contactTitle}</h2>
-                <p className="text-base text-ink-secondary">{c.contactText} <a className="underline" href={`mailto:${contact}`}>{c.contactCta}: {contact}</a></p>
+                <p className="text-base text-ink-secondary">{c.contactText}{contact ? <> <a className="underline" href={`mailto:${contact}`}>{c.contactCta}: {contact}</a></> : null}{phone ? <> <a className="underline" href={`tel:${phone.replace(/ /g, '')}`} dir="ltr">{phone}</a></> : null}</p>
               </>
             ) : null}
           </article>
