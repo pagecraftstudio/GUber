@@ -1,5 +1,5 @@
 import { formatDate, formatMoney, formatTime, type Lang } from '@/ds/format';
-import type { RouteTrip } from './schema';
+import { isBilingual, type RouteTrip } from './schema';
 
 /** The page language follows the script of the stored city names: Arabic letters give an Arabic page, otherwise English. */
 export const routeLang = (origin: string, destination: string): Lang => (/[؀-ۿ]/.test(origin + destination) ? 'ar' : 'en');
@@ -8,10 +8,12 @@ export interface RouteTable { company: string; companySlug: string; when: string
 export interface RouteCopy { lang: Lang; origin: string; destination: string; title: string; description: string; answer: string; h1: string; tableTitle: string; headers: [string, string, string]; rows: RouteTable[]; faqTitle: string; faq: { q: string; a: string }[] }
 
 /** Text of a route page, built only from the trips returned (no invented facts). `rows` must be non-empty. */
-export function buildRouteCopy(trips: RouteTrip[]): RouteCopy {
+export function buildRouteCopy(trips: RouteTrip[], locale?: Lang): RouteCopy {
   const first = trips[0]!;
-  const origin = first.origin_name.trim(), destination = first.destination_name.trim();
-  const lang = routeLang(origin, destination);
+  const both = isBilingual(first) && locale !== undefined; // known places have both spellings, so the page language is the URL's language
+  const origin = both ? (locale === 'ar' ? first.origin_ar! : first.origin_en!) : first.origin_name.trim();
+  const destination = both ? (locale === 'ar' ? first.destination_ar! : first.destination_en!) : first.destination_name.trim();
+  const lang = both ? locale : routeLang(origin, destination);
   const companies = [...new Set(trips.map((t) => t.company_name))];
   const currencies = new Set(trips.map((t) => t.currency));
   const cheapest = currencies.size === 1 ? Math.min(...trips.map((t) => t.price)) : null;

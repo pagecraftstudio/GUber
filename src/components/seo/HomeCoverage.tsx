@@ -1,6 +1,7 @@
 import { getCoverage } from '@/features/home/coverage';
 import { getRouteList } from '@/features/route-pages/data';
 import { routeLang } from '@/features/route-pages/copy';
+import { isBilingual } from '@/features/route-pages/schema';
 import { readTenantConfig } from '@/lib/tenant/config';
 import { tenantUrl } from '@/lib/tenant/url';
 
@@ -30,8 +31,10 @@ export async function HomeCoverage({ first = 'ar' }: { first?: 'ar' | 'en' }) {
           {routes.length > 0 ? (
             <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-base">
               {routes.slice(0, 20).map((r) => {
-                const ar = routeLang(r.origin_name, r.destination_name) === 'ar';
-                return <li key={r.slug}><a className="underline" href={`/routes/${encodeURIComponent(r.slug)}`}>{ar ? `${r.origin_name} إلى ${r.destination_name}` : `${r.origin_name} to ${r.destination_name}`}</a></li>;
+                const bi = isBilingual(r);
+                const ar = bi ? l === 'ar' : routeLang(r.origin_name, r.destination_name) === 'ar';
+                const from = bi ? (l === 'ar' ? r.origin_ar : r.origin_en) : r.origin_name, to = bi ? (l === 'ar' ? r.destination_ar : r.destination_en) : r.destination_name;
+                return <li key={r.slug}><a className="underline" href={`${bi && l === 'en' ? '/en' : ''}/routes/${encodeURIComponent(r.slug)}`}>{ar ? `${from} إلى ${to}` : `${from} to ${to}`}</a></li>;
               })}
             </ul>
           ) : null}

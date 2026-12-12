@@ -4,7 +4,9 @@ import { buildRouteCopy, routeLang } from './copy';
 import { isRouteSlug, parseRouteList, parseRouteTrips } from './schema';
 import { platformSitemap } from '@/app/sitemap';
 
-const trip = (over: Record<string, unknown> = {}) => ({ company_name: 'Acme Bus', company_slug: 'acme-bus', origin_name: 'Fayoum', destination_name: 'Cairo', departure_at: '2026-12-14T06:00:00Z', timezone: 'Africa/Cairo', price: '40.00', currency: 'EGP', ...over });
+const NAMES = { origin_ar: null, origin_en: null, destination_ar: null, destination_en: null };
+const BI = { origin_ar: 'الفيوم', origin_en: 'Fayoum', destination_ar: 'القاهرة', destination_en: 'Cairo' };
+const trip = (over: Record<string, unknown> = {}) => ({ route_slug: 'fayoum-to-cairo', ...NAMES, company_name: 'Acme Bus', company_slug: 'acme-bus', origin_name: 'Fayoum', destination_name: 'Cairo', departure_at: '2026-12-14T06:00:00Z', timezone: 'Africa/Cairo', price: '40.00', currency: 'EGP', ...over });
 const P = (...rows: Record<string, unknown>[]) => parseRouteTrips(rows);
 const words = (s: string) => s.trim().split(/\s+/).length;
 
@@ -21,7 +23,7 @@ describe('route data allow-list', () => {
     expect(t).toEqual({ ...trip(), price: 40 });
     expect(parseRouteTrips([trip(), trip({ company_slug: '../x' })])).toHaveLength(1);
     expect(parseRouteTrips(null)).toEqual([]);
-    expect(parseRouteList([{ slug: 'a-to-b', origin_name: 'A', destination_name: 'B', company_count: 2, next_departure: 'x', company_id: 'secret' }, { slug: 'bad', origin_name: 'A', destination_name: 'B', company_count: 1, next_departure: 'x' }])).toEqual([{ slug: 'a-to-b', origin_name: 'A', destination_name: 'B', company_count: 2, next_departure: 'x' }]);
+    expect(parseRouteList([{ slug: 'a-to-b', origin_name: 'A', destination_name: 'B', company_count: 2, next_departure: 'x', company_id: 'secret' }, { slug: 'bad', origin_name: 'A', destination_name: 'B', company_count: 1, next_departure: 'x' }])).toEqual([{ slug: 'a-to-b', origin_name: 'A', destination_name: 'B', ...NAMES, company_count: 2, next_departure: 'x' }]);
   });
 });
 
@@ -57,9 +59,27 @@ describe('route page copy', () => {
 describe('platform sitemap with routes', () => {
   const env = { TENANT_MODE: 'subdomain', PLATFORM_DOMAIN: 'masarbus.com', NEXT_PUBLIC_SITE_URL: 'https://www.masarbus.com' };
   it('adds one encoded URL per route with service; none in path mode', () => {
-    const r = [{ slug: 'الفيوم-to-القاهره', origin_name: 'a', destination_name: 'b', company_count: 1, next_departure: 'x' }];
+    const r = [{ slug: 'الفيوم-to-القاهره', origin_name: 'a', destination_name: 'b', ...NAMES, company_count: 1, next_departure: 'x' }];
     const urls = platformSitemap(env, r).map((u) => u.url);
     expect(urls).toContain(`https://www.masarbus.com/routes/${encodeURIComponent('الفيوم-to-القاهره')}`);
     expect(platformSitemap({}, r)).toEqual([]);
+  });
+  it('a route whose cities are known places is listed in both languages with hreflang alternates', () => {
+    const r = [{ slug: 'fayoum-to-cairo', origin_name: 'a', destination_name: 'b', ...BI, company_count: 1, next_departure: 'x' }];
+    const s = platformSitemap(env, r).filter((u) => u.url.includes('/routes/'));
+    expect(s.map((u) => u.url)).toEqual(['https://www.masarbus.com/routes/fayoum-to-cairo', 'https://www.masarbus.com/en/routes/fayoum-to-cairo']);
+    expect(s[0]!.alternates?.languages).toEqual({ 'ar-EG': s[0]!.url, en: s[1]!.url, 'x-default': s[0]!.url });
+  });
+});
+
+describe('bilingual route copy', () => {
+  it('known places: the URL language decides the page language and the spelling', () => {
+    const t = P(trip(BI));
+    const ar = buildRouteCopy(t, 'ar'), en = buildRouteCopy(t, 'en');
+    expect(ar.lang).toBe('ar'); expect(ar.h1).toBe('باص من الفيوم إلى القاهرة');
+    expect(en.lang).toBe('en'); expect(en.h1).toBe('Bus from Fayoum to Cairo');
+  });
+  it('unknown places keep the stored names and the script-based language whatever the URL says', () => {
+    expect(buildRouteCopy(P(trip()), 'ar').h1).toBe('Bus from Fayoum to Cairo');
   });
 });
