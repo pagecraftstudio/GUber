@@ -14,6 +14,10 @@ insert into trips (id, company_id, route_id, bus_id, driver_id, departure_at, ar
 insert into trips (id, company_id, route_id, departure_at, arrival_at, price, capacity, status) values
   (t.u(92103), t.u(101), t.u(92001), now() + interval '4 days', now() + interval '4 days 2 hours', 9, 5, 'draft');
 
+insert into routes (id, company_id, name, origin_name, destination_name) values (t.u(92008), t.u(101), 'S92 english twin', 'Fayoum', 'Cairo');
+insert into trips (id, company_id, route_id, bus_id, driver_id, departure_at, arrival_at, price, capacity, status)
+  values (t.u(92107), t.u(101), t.u(92008), t.u(221), t.u(231), now() + interval '6 days', now() + interval '6 days 2 hours', 44, 5, 'scheduled');
+
 create or replace function t.pg92(p_slug text) returns jsonb language plpgsql as $$
 declare r jsonb;
 begin
@@ -45,18 +49,27 @@ select t.eq('s92: a city name containing "-to-" is not mis-split', jsonb_array_l
 select t.eq('s92: unknown, empty and null slugs give nothing', jsonb_array_length(t.pg92('nowhere-to-nothing'))::text || jsonb_array_length(t.pg92(''))::text || jsonb_array_length(t.pg92(null))::text, '000');
 select t.eq('s92: symbols-only city never gets a page', jsonb_array_length(t.pg92('-to-cairo'))::text, '0');
 
+-- place-keyed canonical slug (0108): Arabic-named and English-named routes of the same cities share one page
+select t.eq('s92: canonical page has both routes', (select count(*) from jsonb_array_elements(t.pg92('fayoum-to-cairo')) e where e ->> 'price' in ('33.00', '44.00')), 2::bigint);
+select t.eq('s92: every row carries the canonical slug and both languages', (select string_agg(distinct (e ->> 'route_slug') || '|' || (e ->> 'origin_ar') || '|' || (e ->> 'destination_en'), ';') from jsonb_array_elements(t.pg92('fayoum-to-cairo')) e), 'fayoum-to-cairo|الفيوم|Cairo');
+select t.eq('s92: the old name-key slug still resolves and reports the canonical slug', (select string_agg(distinct e ->> 'route_slug', ',') from jsonb_array_elements(t.pg92('الفيوم-to-القاهره')) e), 'fayoum-to-cairo');
+select t.eq('s92: list has one row for the two routes', (select count(*) from jsonb_array_elements(t.pgs92()) e where e ->> 'slug' = 'fayoum-to-cairo'), 1::bigint);
+select t.eq('s92: free-text route keeps the name-key slug and has no place names', (select (e ->> 'route_slug') || '|' || coalesce(e ->> 'origin_ar', 'null') from jsonb_array_elements(t.pg92('nasr-city-to-giza-to-zoo')) e limit 1), 'nasr-city-to-giza-to-zoo|null');
+
 -- oracle: pages == public_search_trips grouped by key, window 14 days
 create or replace function t.orc92() returns text language sql security definer as $$
   select coalesce(string_agg(k || '|' || n, ';' order by k), '') from (
-    select app_private.place_key(origin_name) || '-to-' || app_private.place_key(destination_name) k, count(*) n
-    from public.public_search_trips(p_limit => 100) where departure_at < now() + interval '14 days'
-      and app_private.place_key(origin_name) <> '' and app_private.place_key(destination_name) <> '' group by 1) z $$;
+    select coalesce(po.slug || '-to-' || pd.slug, app_private.place_key(x.origin_name) || '-to-' || app_private.place_key(x.destination_name)) k, count(*) n
+    from public.public_search_trips(p_limit => 100) x join public.routes r on r.id = x.route_id
+      left join public.places po on po.id = r.origin_place_id left join public.places pd on pd.id = r.destination_place_id
+    where x.departure_at < now() + interval '14 days'
+      and app_private.place_key(x.origin_name) <> '' and app_private.place_key(x.destination_name) <> '' group by 1) z $$;
 create or replace function t.cnt92() returns text language sql as $$
   select coalesce(string_agg((e ->> 'slug') || '|' || (select jsonb_array_length(t.pg92(e ->> 'slug'))), ';' order by e ->> 'slug'), '') from jsonb_array_elements(t.pgs92()) e $$;
 select t.eq('s92: list of pages equals the grouped public search (same gate), and each page has the same trip count', t.cnt92(), t.orc92());
 
-select t.eq('s92: list exposes only slug, names, company count, next departure', (select string_agg(k, ',' order by k) from (select distinct jsonb_object_keys(e) k from jsonb_array_elements(t.pgs92()) e) z), 'company_count,destination_name,next_departure,origin_name,slug');
-select t.eq('s92: page exposes only company, cities, time, price', (select string_agg(k, ',' order by k) from (select distinct jsonb_object_keys(e) k from jsonb_array_elements(t.pg92('الفيوم-to-القاهره')) e) z), 'company_name,company_slug,currency,departure_at,destination_name,origin_name,price,timezone');
+select t.eq('s92: list exposes only slug, names, company count, next departure', (select string_agg(k, ',' order by k) from (select distinct jsonb_object_keys(e) k from jsonb_array_elements(t.pgs92()) e) z), 'company_count,destination_ar,destination_en,destination_name,next_departure,origin_ar,origin_en,origin_name,slug');
+select t.eq('s92: page exposes only company, cities, time, price', (select string_agg(k, ',' order by k) from (select distinct jsonb_object_keys(e) k from jsonb_array_elements(t.pg92('الفيوم-to-القاهره')) e) z), 'company_name,company_slug,currency,departure_at,destination_ar,destination_en,destination_name,origin_ar,origin_en,origin_name,price,route_slug,timezone');
 
 -- gate: unpublish / suspend / inactive route
 update website_settings set is_published = false where company_id = t.u(101);
