@@ -11,6 +11,8 @@ import { TripCard } from '@/ds/domain/Trip';
 import { formatClock, formatNumber, formatMoney } from '@/ds/format';
 import { RATING_TEXT } from '@/features/ratings/text';
 import { tenantAccent } from '@/ds/contrast';
+import { locationIdFromName, locationNameFromId } from '../../lib/real/adapters';
+import { PlaceCombobox } from './PlaceCombobox';
 import { useLocale } from '../../context/LocaleContext';
 import { quickDates } from '../../lib/demoDefaults';
 import type { CanonicalLocation, Company, MarketplaceSearchParams, MarketplaceTripItem } from '../../types';
@@ -50,6 +52,7 @@ export function MarketplaceMasarView(p: MarketplaceMasarViewProps) {
   const ar = locale === 'ar';
   const [origin, setOrigin] = useState(p.params.originLocationId ?? '');
   const [dest, setDest] = useState(p.params.destLocationId ?? '');
+  const [destText, setDestText] = useState(locationNameFromId(p.params.destLocationId) ?? ''); // what the visitor typed; `dest` is its lower-cased id
   const [date, setDate] = useState(p.params.date ?? '');
   const [drawer, setDrawer] = useState(false);
 
@@ -106,12 +109,10 @@ export function MarketplaceMasarView(p: MarketplaceMasarViewProps) {
                 {p.locations.filter((l) => !l.isUniversityHub).map((l) => <option key={l.id} value={l.id}>{name(l.nameEn, l.nameAr)}</option>)}
               </Select>
             </Field>
-            <span className="hidden sm:block"><Button variant="ghost" size="lg" aria-label={t('swapDirection')} onClick={() => { setOrigin(dest); setDest(origin); }} iconStart={<ArrowLeftRight size={16} strokeWidth={1.5} />} /></span>
+            <span className="hidden sm:block"><Button variant="ghost" size="lg" aria-label={t('swapDirection')} onClick={() => { setOrigin(dest); setDest(origin); setDestText(locationNameFromId(origin) ?? ''); }} iconStart={<ArrowLeftRight size={16} strokeWidth={1.5} />} /></span>
             <Field label={t('toDestination')}>
-              <Select size="lg" value={dest} onChange={(e) => setDest(e.target.value)}>
-                <option value="">{t('allDestinationsOption')}</option>
-                {p.locations.map((l) => <option key={l.id} value={l.id}>{name(l.nameEn, l.nameAr)}</option>)}
-              </Select>
+              <PlaceCombobox value={destText} onChange={(v) => { setDestText(v); setDest(v.trim() ? locationIdFromName(v) : ''); }} ar={ar} placeholder={t('destinationPlaceholder')} nearLabel={t('nearPlace')}
+                defaults={p.locations.map((l) => ({ key: l.id, label: name(l.nameEn, l.nameAr) }))} />
             </Field>
             <Field label={t('travelDate')}><DatePicker size="lg" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
             <Button type="submit" size="lg" iconStart={<Search size={16} strokeWidth={1.5} />}>{t('searchTrips')}</Button>

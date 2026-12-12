@@ -60,3 +60,9 @@ export const publicStopRowSchema = z.object({
   stop_id: z.uuid(), name: z.string(), address: z.string().nullable(), stop_order: z.number().int(),
   stop_type: z.enum(['pickup', 'dropoff', 'both']), offset_minutes: z.number().int(),
 });
+
+export const placeSuggestQuerySchema = z.object({ q: z.string().trim().min(1).max(MAX_TEXT).regex(/^[^\u0000-\u001f\u007f<>]+$/) }).strict();
+export const placeSuggestionSchema = z.object({
+  slug: z.string(), kind: z.enum(['city', 'governorate']), name_ar: z.string(), name_en: z.string(),
+  governorate_ar: z.string(), governorate_en: z.string(), match: z.enum(['text', 'near']), distance_km: z.number().int().nullable(),
+});
