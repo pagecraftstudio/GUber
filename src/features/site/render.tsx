@@ -13,7 +13,7 @@ import { DEFAULT_SITE_LOCALE, parseLocale, pick, type SiteLocale } from './text'
 import { getSiteTrips, type SiteTrip } from './trips-data';
 import { getSitePlans } from './plans-data';
 import { jsonLdScript } from '@/lib/seo/home';
-import { shareImage, siteJsonLd } from './seo';
+import { fallbackDescription, shareImage, siteJsonLd } from './seo';
 import { getFastTrips } from '@/features/fast-trips/data';
 import type { FastTripRow } from '@/features/fast-trips/schema';
 import { needsPlans, type SitePlan } from './plans';
@@ -40,7 +40,7 @@ export async function siteMetadata(slug: string, pageSlug: string | null, sp: Se
   const siteTitle = pick(st.site_title, locale) || data.company.name;
   const pageTitle = pick(page?.seo_title, locale) || pick(page?.title, locale);
   const title = pageTitle && pageSlug !== null ? `${pageTitle} · ${siteTitle}` : siteTitle;
-  const description = pick(page?.seo_description, locale) || pick(st.meta_description, locale) || undefined;
+  const description = pick(page?.seo_description, locale) || pick(st.meta_description, locale) || fallbackDescription(page, locale);
   // Path mode: the platform host is not the tenant's brand, nothing under /s/ is indexed (also sent as X-Robots-Tag, headers.ts).
   const indexable = cfg.mode === 'subdomain';
   const image = shareImage(data, page, getEnv().NEXT_PUBLIC_SUPABASE_URL);

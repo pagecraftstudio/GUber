@@ -10,7 +10,7 @@ const hero = (c: Record<string, unknown>, m?: Record<string, unknown>) => render
 describe('hero image position', () => {
   it('"full": photo as a background under a scrim, fixed light-on-dark colours, image is decorative', () => {
     const html = hero({ image_media_id: IMG, image_position: 'full' });
-    expect(html).toContain('/storage/v1/object/public/company-public/c/website_image/h.png');
+    expect(decodeURIComponent(/url=([^&"]+)/.exec(html)![1]!)).toContain('/storage/v1/object/public/company-public/c/website_image/h.png');
     expect(html).toContain('bg-[var(--ds-media-scrim)]');
     expect(html).toContain('bg-[var(--ds-media-base)]'); expect(html).toContain('text-[var(--ds-on-media)]');
     expect(html).toContain('alt=""');

@@ -17,8 +17,11 @@ export default function config(phase: string): NextConfig {
   assertEnv(process.env, mode, (m) => console.warn(m));
 
   const headers = buildSecurityHeaders({ supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, production: phase !== PHASE_DEVELOPMENT_SERVER });
+  // Company pictures live in the public company-public bucket of this project's Supabase; the optimizer may fetch only from there.
+  const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
   return {
     poweredByHeader: false,
+    images: { remotePatterns: supabase ? [{ protocol: 'https', hostname: supabase.hostname, pathname: '/storage/v1/object/public/company-public/**' }] : [] },
     // Logo upload goes through a server action; the default 1 MB body limit would reject a 2 MB image before our own (clearer) check.
     experimental: { serverActions: { bodySizeLimit: '3mb' } },
     // Build-time switch so the dev-only component gallery is not even compiled into a production build (tests/bundle-scan.sh checks it).

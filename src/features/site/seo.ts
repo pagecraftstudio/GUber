@@ -7,6 +7,17 @@ export function plainText(source: string): string {
   return parseRichText(source).map((b) => (b.t === 'p' ? b.inline.map((i) => i.v).join('') : b.items.map((it) => it.map((i) => i.v).join('')).join('; '))).join('\n').trim();
 }
 
+/** Meta description when the company set none: the page's hero subtitle, else the start of its first about/text section, cut at 160 characters. Only text the page shows. */
+export function fallbackDescription(page: SitePage | undefined, locale: SiteLocale): string | undefined {
+  for (const raw of page?.sections ?? []) {
+    const s = parseSection(raw);
+    const text = s?.type === 'hero' ? pick(s.content.subtitle, locale) : s?.type === 'about' || s?.type === 'rich_text' ? plainText(pick(s.content.body, locale)) : '';
+    const flat = text.replace(/\s+/g, ' ').trim();
+    if (flat) return flat.length > 160 ? `${flat.slice(0, 157).trimEnd()}...` : flat;
+  }
+  return undefined;
+}
+
 /** Image for link previews: the page's hero picture, else the logo. SVG is refused by mediaUrl (previews do not render it). */
 export function shareImage(data: PublicSite, page: SitePage | undefined, supabaseUrl: string): { url: string; width?: number; height?: number } | null {
   const ids: (string | null | undefined)[] = [];
