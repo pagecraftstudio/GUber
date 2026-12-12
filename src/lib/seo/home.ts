@@ -16,7 +16,7 @@ export const HOME_DESCRIPTION: Record<HomeLocale, string> = {
   ar: 'دوّر واحجز رحلات واشتراكات باصات الجامعات من شركات نقل مستقلة في مصر.',
   en: 'Search and book university bus trips and subscriptions from independent transport companies in Egypt.',
 };
-const OG_IMAGE = '/brand/og/og-image-green.png'; // 1200x630
+export const OG_IMAGE = '/brand/og/og-image-green.png'; // 1200x630
 const LOGO = '/brand/png/stacked-lockup-green.png';
 
 export function homeMetadata(env: TenantEnv, locale: HomeLocale): Metadata {
@@ -40,7 +40,12 @@ export function homeMetadata(env: TenantEnv, locale: HomeLocale): Metadata {
   };
 }
 
-/** Organization + WebSite. No sameAs yet (profiles are created off-site first) and no SearchAction (search has no URL form). */
+/** Public profile URLs of the brand (https only), from SAME_AS_URLS (comma-separated). Empty until the profiles exist: sameAs is then left out. */
+export function sameAsUrls(env: TenantEnv): string[] {
+  return (env.SAME_AS_URLS ?? '').split(',').map((u) => u.trim()).filter((u) => { try { return new URL(u).protocol === 'https:'; } catch { return false; } }).slice(0, 10);
+}
+
+/** Organization + WebSite. sameAs only when profiles are configured; no SearchAction (search has no URL form). */
 export function homeJsonLd(env: TenantEnv, locale: HomeLocale): object {
   const { siteUrl } = readTenantConfig(env);
   return {
@@ -49,6 +54,7 @@ export function homeJsonLd(env: TenantEnv, locale: HomeLocale): object {
       {
         '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'MASAR', alternateName: 'مسار', url: siteUrl,
         logo: `${siteUrl}${LOGO}`, description: HOME_DESCRIPTION[locale], areaServed: { '@type': 'Country', name: 'Egypt' },
+        ...(sameAsUrls(env).length ? { sameAs: sameAsUrls(env) } : {}),
       },
       { '@type': 'WebSite', '@id': `${siteUrl}/#website`, name: 'MASAR', url: siteUrl, inLanguage: ['ar', 'en'], publisher: { '@id': `${siteUrl}/#organization` } },
     ],

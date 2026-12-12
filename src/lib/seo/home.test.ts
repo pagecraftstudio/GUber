@@ -37,3 +37,12 @@ describe('marketplace home SEO', () => {
     expect(JSON.parse(jsonLdScript({ a: '</script>' }))).toEqual({ a: '</script>' });
   });
 });
+
+describe('sameAs from SAME_AS_URLS', () => {
+  const graph = (e: Record<string, string>) => (homeJsonLd({ ...env, ...e }, 'en') as { '@graph': Record<string, unknown>[] })['@graph'][0]!;
+  it('is left out when unset, and keeps only https URLs when set', () => {
+    expect(graph({})).not.toHaveProperty('sameAs');
+    expect(graph({ SAME_AS_URLS: ' https://www.linkedin.com/company/masar , http://insecure.test, javascript:alert(1), nonsense ,https://www.instagram.com/masar' }).sameAs)
+      .toEqual(['https://www.linkedin.com/company/masar', 'https://www.instagram.com/masar']);
+  });
+});

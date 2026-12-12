@@ -1,0 +1,15 @@
+# Weekly SEO drift check of the public platform pages against scripts/seo/baseline.json. Also runnable by hand.
+# First run (no baseline yet): the job fails and prints the snapshot; run `node --no-warnings scripts/seo/drift.mjs --update` once after a good deploy, review, commit the file.
+name: seo-drift
+on:
+  schedule: [{ cron: '0 6 * * 1' }]
+  workflow_dispatch: {}
+permissions: { contents: read }
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --no-warnings scripts/seo/drift.mjs

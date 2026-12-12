@@ -2,6 +2,8 @@ import { HOME_COPY, type HomeLocale } from '@/lib/seo/home-content';
 
 const order = (first: HomeLocale): HomeLocale[] => (first === 'ar' ? ['ar', 'en'] : ['en', 'ar']);
 
+const PARTNERS = { ar: 'شركة نقل؟ شوف مسار لشركات النقل', en: 'A transport company? See MASAR for bus companies' } as const;
+
 /** Server-rendered, visible text for crawlers and visitors. Both languages, each with its own lang/dir (language is a client choice on this page). */
 export function HomeIntro({ first = 'ar' }: { first?: HomeLocale }) {
   return (
@@ -25,6 +27,7 @@ export function HomeIntro({ first = 'ar' }: { first?: HomeLocale }) {
                 </div>
               ))}
             </dl>
+            <p className="text-base"><a className="underline" href="/partners">{PARTNERS[locale]}</a></p>
           </section>
         );
       })}
