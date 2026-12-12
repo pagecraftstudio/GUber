@@ -11,3 +11,12 @@ export async function loadPlaces(db: SupabaseClient): Promise<Place[]> {
   if (error || !data) return [];
   return z.array(rowSchema).parse(data).map((r) => ({ id: r.id, kind: r.kind, parentId: r.parent_id, slug: r.slug, nameAr: r.name_ar, nameEn: r.name_en }));
 }
+
+export type Country = { code: string; nameEn: string };
+
+/** Countries of the places list, for the platform admin company form. Empty on error: the form falls back to a 2-letter text field. */
+export async function loadCountries(db: SupabaseClient): Promise<Country[]> {
+  const { data, error } = await db.from('places').select('country,name_en').eq('kind', 'country').eq('is_active', true).order('name_en').limit(250);
+  if (error || !data) return [];
+  return z.array(z.object({ country: z.string().length(2), name_en: z.string() })).parse(data).map((r) => ({ code: r.country, nameEn: r.name_en }));
+}

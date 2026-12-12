@@ -12,6 +12,7 @@ import { IDLE } from '@/features/admin/action-state';
 import type { EditableCompany, PlanOption } from '../CompanyForms';
 import { AdminField, AdminSelect, AdminTextarea, useFormDraft } from './fields';
 import { fieldMessage } from '../messages';
+import type { Country } from '@/features/places/data';
 
 const utc = (iso: string) => `${formatDate(iso, 'en', { timeZone: 'UTC', style: 'long' })}, ${formatTime(iso, 'en', { timeZone: 'UTC' })} UTC`;
 
@@ -47,7 +48,15 @@ function CopyButton({ url }: { url: string }) {
 const alertFor = (state: { status: string; message?: string; fields?: Record<string, string> }) =>
   state.status === 'error' && Object.keys(state.fields ?? {}).length === 0 ? <InlineAlert tone="error">{state.message}</InlineAlert> : null;
 
-export function CreateCompanyForm({ plans }: { plans: PlanOption[] }) {
+/** Country from the places list; a current value that is not in the list is kept as an option, and no list means the old 2-letter text field. */
+function CountryField({ countries, defaultValue, error }: { countries: Country[]; defaultValue: string; error?: string }) {
+  if (!countries.length) return <AdminField label="Country (2 letters)" name="country" maxLength={2} placeholder="EG" defaultValue={defaultValue} error={error} />;
+  const options = [{ value: '', label: 'Not set' }, ...countries.map((c) => ({ value: c.code, label: c.nameEn }))];
+  if (defaultValue && !options.some((o) => o.value === defaultValue)) options.push({ value: defaultValue, label: defaultValue });
+  return <AdminSelect label="Country" name="country" defaultValue={defaultValue} error={error} options={options} />;
+}
+
+export function CreateCompanyForm({ plans, countries = [] }: { plans: PlanOption[]; countries?: Country[] }) {
   const [state, formAction, pending] = useActionState(createCompanyAction, IDLE);
   const e = state.fields ?? {};
   const d = useFormDraft();
@@ -70,7 +79,7 @@ export function CreateCompanyForm({ plans }: { plans: PlanOption[] }) {
         <AdminField label="Company name" name="name" defaultValue={d.value('name')} required maxLength={120} error={e.name} />
         <AdminField label="Slug" name="slug" defaultValue={d.value('slug')} required maxLength={40} error={e.slug} hint="Becomes the default address: slug.yourplatform.com. It cannot be changed later." />
         <AdminField label="Legal name" name="legalName" defaultValue={d.value('legalName')} maxLength={200} error={e.legalName} />
-        <AdminField label="Country (2 letters)" name="country" defaultValue={d.value('country')} maxLength={2} placeholder="EG" error={e.country} />
+        <CountryField countries={countries} defaultValue={d.value('country')} error={e.country} />
       </fieldset>
       <fieldset className="space-y-4"><legend className="mb-1 text-lg font-medium text-ink-primary">Responsible person</legend>
         <AdminField label="Contact name" name="contactName" defaultValue={d.value('contactName')} maxLength={120} error={e.contactName} />
@@ -87,7 +96,7 @@ export function CreateCompanyForm({ plans }: { plans: PlanOption[] }) {
   );
 }
 
-export function EditCompanyForm({ company }: { company: EditableCompany }) {
+export function EditCompanyForm({ company, countries = [] }: { company: EditableCompany; countries?: Country[] }) {
   const [state, formAction, pending] = useActionState(updateCompanyAction, IDLE);
   const e = state.fields ?? {};
   const d = useFormDraft();
@@ -99,7 +108,7 @@ export function EditCompanyForm({ company }: { company: EditableCompany }) {
       <AdminField label="Company name" name="name" required maxLength={120} defaultValue={d.value('name', company.name)} error={e.name} />
       <AdminField label="Legal name" name="legalName" maxLength={200} defaultValue={d.value('legalName', company.legalName ?? '')} error={e.legalName} />
       <AdminField label="Tax number" name="taxNumber" maxLength={50} defaultValue={d.value('taxNumber', company.taxNumber ?? '')} error={e.taxNumber} />
-      <AdminField label="Country (2 letters)" name="country" maxLength={2} defaultValue={d.value('country', company.country ?? '')} error={e.country} />
+      <CountryField countries={countries} defaultValue={d.value('country', company.country ?? '')} error={e.country} />
       <AdminField label="Contact name" name="contactName" maxLength={120} defaultValue={d.value('contactName', company.contactName ?? '')} error={e.contactName} />
       <AdminField label="Contact email" name="contactEmail" type="email" maxLength={254} defaultValue={d.value('contactEmail', company.contactEmail ?? '')} error={e.contactEmail} />
       <AdminField label="Contact phone" name="contactPhone" type="tel" defaultValue={d.value('contactPhone', company.contactPhone ?? '')} error={e.contactPhone} />
