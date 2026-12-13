@@ -4,7 +4,8 @@ type Section = { h: string; p: string[]; li?: string[] };
 type Notice = { title: string; version: string; sections: Section[] };
 
 /**
- * DRAFT. Everything in [BRACKETS] must be filled by the owner; the legal wording needs counsel review
+ * Details filled by the owner on 13 Dec 2026 (controller: MALAKY Studio trade name, no legal entity yet; storage: Supabase eu-central-1 = Frankfurt).
+ * The legal wording is still NOT counsel-reviewed, and the 13-month retention is unconfirmed: review it
  * (Egypt PDPL No. 151 of 2020 and, if EU users appear, GDPR: verify current text, licensing, cross-border transfer, DPO duties).
  * Arabic follows the project rule (Egyptian colloquial); counsel may prefer formal Arabic for the legal text: that is their call.
  * Version string must change whenever the meaning changes, together with ANALYTICS_NOTICE_VERSION and app_private.analytics_config.
@@ -12,9 +13,9 @@ type Notice = { title: string; version: string; sections: Section[] };
 export const PRIVACY_NOTICE: Record<AnalyticsLocale, Notice> = {
   ar: {
     title: 'سياسة الخصوصية',
-    version: 'النسخة 1 · آخر تحديث: [التاريخ]',
+    version: 'النسخة 1 · آخر تحديث: 13 ديسمبر 2026',
     sections: [
-      { h: 'مين إحنا', p: ['منصة مسار بتشغّلها [اسم الجهة المسؤولة عن البيانات]. للتواصل بخصوص بياناتك: [الإيميل].'] },
+      { h: 'مين إحنا', p: ['منصة مسار بتشغّلها MALAKY Studio. للتواصل بخصوص بياناتك: malakyadmin@gmail.com.'] },
       {
         h: 'إيه اللي بنسجّله (لو وافقت بس)',
         p: ['بنسجّل استخدامك للموقع عشان نفهم الناس بتدوّر على إيه ونحسّن الرحلات:'],
@@ -30,16 +31,16 @@ export const PRIVACY_NOTICE: Record<AnalyticsLocale, Notice> = {
         p: ['مش بنسجّل اللي بتكتبه على الكيبورد، ولا تسجيل لشاشتك، ولا موقعك بالتحديد، ولا جهات الاتصال بتاعتك، ولا عنوان الـ IP نفسه. بنحوّل الـ IP لرمز مشفّر بيتغيّر كل يوم، ومش بنحتفظ بالـ IP الأصلي.'],
       },
       { h: 'ليه', p: ['عشان نعرف الرحلات والمسارات الناقصة ونصلّح مشاكل الاستخدام. مش بنبيع بياناتك.'] },
-      { h: 'بنحتفظ بيها قد إيه', p: ['السجلات الخام بتتمسح بعد 13 شهر. [المحامي يأكد المدة]. سجل موافقتك بيفضل محفوظ كإثبات لاختيارك.'] },
-      { h: 'اختيارك وحقوقك', p: ['تقدر تغيّر رأيك في أي وقت من الأسفل. لما تسحب موافقتك، بنمسح البيانات اللي اتسجّلت عن متصفحك وحسابك. ولك الحق تطلب نسخة من بياناتك أو مسحها: [الإيميل].'] },
-      { h: 'مكان التخزين', p: ['البيانات متخزّنة على Supabase في [المنطقة/الدولة]. [المحامي يأكد شروط نقل البيانات خارج مصر].'] },
+      { h: 'بنحتفظ بيها قد إيه', p: ['السجلات الخام بتتمسح بعد 13 شهر. سجل موافقتك بيفضل محفوظ كإثبات لاختيارك.'] },
+      { h: 'اختيارك وحقوقك', p: ['تقدر تغيّر رأيك في أي وقت من الأسفل. لما تسحب موافقتك، بنمسح البيانات اللي اتسجّلت عن متصفحك وحسابك. ولك الحق تطلب نسخة من بياناتك أو مسحها: malakyadmin@gmail.com.'] },
+      { h: 'مكان التخزين', p: ['البيانات متخزّنة على Supabase في فرانكفورت (ألمانيا)، يعني خارج مصر.'] },
     ],
   },
   en: {
     title: 'Privacy notice',
-    version: 'Version 1 · Last updated: [DATE]',
+    version: 'Version 1 · Last updated: 13 December 2026',
     sections: [
-      { h: 'Who we are', p: ['MASAR is operated by [DATA CONTROLLER NAME]. For questions about your data: [EMAIL].'] },
+      { h: 'Who we are', p: ['MASAR is operated by MALAKY Studio. For questions about your data: malakyadmin@gmail.com.'] },
       {
         h: 'What we record (only if you agree)',
         p: ['We record how the site is used so we can see what people look for and improve trips:'],
@@ -55,9 +56,9 @@ export const PRIVACY_NOTICE: Record<AnalyticsLocale, Notice> = {
         p: ['We do not record keystrokes, screen recordings, your precise location, your contacts, or your IP address itself. The IP is turned into a code that changes every day, and the original is not kept.'],
       },
       { h: 'Why', p: ['To find missing trips and routes and to fix usability problems. We do not sell your data.'] },
-      { h: 'How long we keep it', p: ['Raw records are deleted after 13 months. [COUNSEL TO CONFIRM]. Your consent record is kept as proof of your choice.'] },
-      { h: 'Your choices and rights', p: ['You can change your mind below at any time. When you withdraw, the data recorded about your browser and account is deleted. You may ask for a copy of your data or its deletion: [EMAIL].'] },
-      { h: 'Where it is stored', p: ['Data is stored on Supabase in [REGION/COUNTRY]. [COUNSEL TO CONFIRM cross-border transfer requirements].'] },
+      { h: 'How long we keep it', p: ['Raw records are deleted after 13 months. Your consent record is kept as proof of your choice.'] },
+      { h: 'Your choices and rights', p: ['You can change your mind below at any time. When you withdraw, the data recorded about your browser and account is deleted. You may ask for a copy of your data or its deletion: malakyadmin@gmail.com.'] },
+      { h: 'Where it is stored', p: ['Data is stored on Supabase in Frankfurt (Germany), which is outside Egypt.'] },
     ],
   },
 };
