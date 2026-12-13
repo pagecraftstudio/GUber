@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: ar.title }, description: ar.description,
     alternates: { canonical: url }, robots: { index: true, follow: true },
-    openGraph: { type: 'website', siteName: 'MASAR', url, title: ar.title, description: ar.description, locale: 'ar_EG', alternateLocale: ['en_US'], images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'MASAR مسار' }] },
+    openGraph: { type: 'website', siteName: 'MasarBus Egypt', url, title: ar.title, description: ar.description, locale: 'ar_EG', alternateLocale: ['en_US'], images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'MASAR مسار' }] },
     twitter: { card: 'summary_large_image', title: en.title, description: en.description, images: [OG_IMAGE] },
   };
 }
@@ -28,7 +28,7 @@ export default function PartnersPage() {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'MASAR', item: cfg.siteUrl }, { '@type': 'ListItem', position: 2, name: PARTNERS_COPY.en.h1, item: `${cfg.siteUrl}/partners` }] },
-      { '@type': 'SoftwareApplication', name: 'MASAR', alternateName: 'مسار', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${cfg.siteUrl}/partners`,
+      { '@type': 'SoftwareApplication', name: 'MasarBus Egypt', alternateName: ['MASAR', 'مسار', 'مسار باص مصر'], applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${cfg.siteUrl}/partners`,
         description: PARTNERS_COPY.en.description, featureList: PARTNERS_COPY.en.features, inLanguage: ['ar', 'en'], areaServed: { '@type': 'Country', name: 'Egypt' }, provider: { '@id': `${cfg.siteUrl}/#organization` } },
     ],
   };

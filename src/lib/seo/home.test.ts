@@ -46,3 +46,11 @@ describe('sameAs from SAME_AS_URLS', () => {
       .toEqual(['https://www.linkedin.com/company/masar', 'https://www.instagram.com/masar']);
   });
 });
+
+describe('brand entity', () => {
+  it('names the organization MasarBus Egypt and keeps MASAR as an alternate name', () => {
+    const org = (homeJsonLd(env, 'ar') as { '@graph': Record<string, unknown>[] })['@graph'][0]!;
+    expect(org.name).toBe('MasarBus Egypt');
+    expect(org.alternateName).toEqual(expect.arrayContaining(['MASAR', 'مسار باص مصر']));
+  });
+});
