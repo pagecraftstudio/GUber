@@ -2,6 +2,7 @@ import { getCoverage } from '@/features/home/coverage';
 import { getRouteList } from '@/features/route-pages/data';
 import { routeLang } from '@/features/route-pages/copy';
 import { isBilingual } from '@/features/route-pages/schema';
+import { universityHubs } from '@/features/university-pages/hubs';
 import { readTenantConfig } from '@/lib/tenant/config';
 import { tenantUrl } from '@/lib/tenant/url';
 
@@ -15,6 +16,7 @@ export async function HomeCoverage({ first = 'ar' }: { first?: 'ar' | 'en' }) {
   const [rows, routes] = await Promise.all([getCoverage(), getRouteList()]);
   if (rows.length === 0) return null;
   const cfg = readTenantConfig(process.env);
+  const hubs = universityHubs(routes);
   return (
     <div className="mx-auto max-w-3xl space-y-10 px-4 pb-12 text-ink-primary">
       {(first === 'ar' ? (['ar', 'en'] as const) : (['en', 'ar'] as const)).map((l) => (
@@ -28,6 +30,11 @@ export async function HomeCoverage({ first = 'ar' }: { first?: 'ar' | 'en' }) {
               </li>
             ))}
           </ul>
+          {hubs.length > 0 ? (
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-base">
+              {hubs.map((h) => <li key={h.slug}><a className="underline" href={`${l === 'en' ? '/en' : ''}/universities/${h.slug}`}>{l === 'ar' ? `باص إلى ${h.ar}` : `Bus to ${h.en}`}</a></li>)}
+            </ul>
+          ) : null}
           {routes.length > 0 ? (
             <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-base">
               {routes.slice(0, 20).map((r) => {

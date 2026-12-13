@@ -22,6 +22,7 @@ export type RouteTrip = z.infer<typeof routeTripSchema>;
 export const routeListItemSchema = z.object({
   slug: z.string().refine(isRouteSlug), origin_name: z.string(), destination_name: z.string(), ...placeNames,
   company_count: z.number().int(), next_departure: z.string(),
+  destination_slug: z.string().nullable().default(null), destination_kind: z.string().nullable().default(null), // set only when both ends are known places (0109)
 });
 export type RouteListItem = z.infer<typeof routeListItemSchema>;
 

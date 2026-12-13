@@ -17,10 +17,12 @@ export const getRouteTrips = unstable_cache(async (slug: string): Promise<RouteT
   return parseRouteTrips(data);
 }, ['route-page'], { revalidate: 60 });
 
-/** Routes with service now, for the sitemap and the home links. A failure gives [] (no list), never an error. */
-export const getRouteList = unstable_cache(async (): Promise<RouteListItem[]> => {
-  try {
-    const { data, error } = await anon().rpc('public_route_pages', { p_limit: 200 });
-    return error ? [] : parseRouteList(data);
-  } catch { return []; }
+/** Routes with service now, 60 s cache. A database error THROWS (a university page must not turn into a false 404 that Google would act on). */
+export const getRouteListOrThrow = unstable_cache(async (): Promise<RouteListItem[]> => {
+  const { data, error } = await anon().rpc('public_route_pages', { p_limit: 200 });
+  if (error) throw new Error(`public_route_pages failed (${error.code ?? 'unknown'})`);
+  return parseRouteList(data);
 }, ['route-list'], { revalidate: 60 });
+
+/** Same list for the sitemap and the home links: a failure gives [] (no list), never an error. */
+export const getRouteList = async (): Promise<RouteListItem[]> => { try { return await getRouteListOrThrow(); } catch { return []; } };
