@@ -8,10 +8,11 @@ export const dynamic = 'force-dynamic'; // the contact email and phone come from
 
 export async function generateMetadata(): Promise<Metadata> {
   const ar = PARTNERS_COPY.ar, en = PARTNERS_COPY.en;
+  const url = `${readTenantConfig(process.env).siteUrl}/partners`; // absolute: no metadataBase on this host
   return {
     title: { absolute: ar.title }, description: ar.description,
-    alternates: { canonical: '/partners' }, robots: { index: true, follow: true },
-    openGraph: { type: 'website', siteName: 'MASAR', url: '/partners', title: ar.title, description: ar.description, locale: 'ar_EG', alternateLocale: ['en_US'], images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'MASAR مسار' }] },
+    alternates: { canonical: url }, robots: { index: true, follow: true },
+    openGraph: { type: 'website', siteName: 'MASAR', url, title: ar.title, description: ar.description, locale: 'ar_EG', alternateLocale: ['en_US'], images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'MASAR مسار' }] },
     twitter: { card: 'summary_large_image', title: en.title, description: en.description, images: [OG_IMAGE] },
   };
 }

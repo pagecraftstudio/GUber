@@ -3,7 +3,7 @@ import { readConsentState } from '@/components/analytics/AnalyticsRoot';
 import { PRIVACY_NOTICE } from '@/lib/analytics/privacy-notice';
 import type { AnalyticsLocale } from '@/lib/analytics/copy';
 
-export const metadata = { title: 'Privacy · MASAR' };
+export const metadata = { title: { absolute: 'Privacy · MASAR' } };
 export const dynamic = 'force-dynamic';
 
 const ORDER: AnalyticsLocale[] = ['ar', 'en'];

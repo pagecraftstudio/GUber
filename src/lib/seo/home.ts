@@ -9,8 +9,8 @@ import { readTenantConfig, type TenantEnv } from '@/lib/tenant/config';
 export type HomeLocale = 'ar' | 'en';
 export const HOME_PATH: Record<HomeLocale, string> = { ar: '/', en: '/en' };
 export const HOME_TITLE: Record<HomeLocale, string> = {
-  ar: 'مسار | احجز باصات الجامعات في مصر',
-  en: 'MASAR | Book university bus trips in Egypt',
+  ar: 'مسار باص مصر | احجز باصات الجامعات',
+  en: 'MasarBus Egypt | Book university bus trips',
 };
 export const HOME_DESCRIPTION: Record<HomeLocale, string> = {
   ar: 'دوّر واحجز رحلات واشتراكات باصات الجامعات من شركات نقل مستقلة في مصر.',
@@ -52,7 +52,7 @@ export function homeJsonLd(env: TenantEnv, locale: HomeLocale): object {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'MASAR', alternateName: 'مسار', url: siteUrl,
+        '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'MASAR', alternateName: ['مسار', 'MasarBus Egypt', 'مسار باص مصر'], url: siteUrl,
         logo: `${siteUrl}${LOGO}`, description: HOME_DESCRIPTION[locale], areaServed: { '@type': 'Country', name: 'Egypt' },
         ...(sameAsUrls(env).length ? { sameAs: sameAsUrls(env) } : {}),
       },

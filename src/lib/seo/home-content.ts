@@ -16,7 +16,7 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
   en: {
     h1: 'MASAR: university bus booking in Egypt',
     intro:
-      'MASAR is a booking platform where students and parents find university bus trips from independent transport companies in Egypt, compare them and book a seat online.',
+      'MASAR (MasarBus Egypt) is a booking platform where students and parents find university bus trips from independent transport companies in Egypt, compare them and book a seat online.',
     stepsTitle: 'How it works',
     steps: [
       'Search trips by where you leave from and where you are going.',
@@ -34,7 +34,7 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
   ar: {
     h1: 'مسار: حجز باصات الجامعات في مصر',
     intro:
-      'مسار منصة بتخليك تدوّر على رحلات باصات الجامعات من شركات نقل مستقلة في مصر، وتقارن بينهم وتحجز مكانك أونلاين.',
+      'مسار (مسار باص مصر) منصة بتخليك تدوّر على رحلات باصات الجامعات من شركات نقل مستقلة في مصر، وتقارن بينهم وتحجز مكانك أونلاين.',
     stepsTitle: 'بتشتغل إزاي',
     steps: [
       'دوّر على الرحلة من مكان ما بتتحرك لحد وجهتك.',
