@@ -13,7 +13,8 @@ describe('platform robots and sitemap', () => {
   });
   it('subdomain mode allows the marketplace, blocks the app areas, points to the sitemap', () => {
     const r = platformRobots(sub);
-    const rule = r.rules as { allow: string; disallow: string[] };
+    const rule = r.rules as { userAgent: string[]; allow: string; disallow: string[] };
+    expect(rule.userAgent).toEqual(expect.arrayContaining(['*', 'GPTBot', 'ClaudeBot', 'PerplexityBot']));
     expect(rule.allow).toBe('/');
     expect(rule.disallow).toEqual(expect.arrayContaining(['/dashboard', '/admin', '/driver', '/api/']));
     expect(r.sitemap).toMatch(/^https:\/\/[^/]+\/sitemap\.xml$/);
