@@ -68,7 +68,7 @@ create or replace function t.cnt92() returns text language sql as $$
   select coalesce(string_agg((e ->> 'slug') || '|' || (select jsonb_array_length(t.pg92(e ->> 'slug'))), ';' order by e ->> 'slug'), '') from jsonb_array_elements(t.pgs92()) e $$;
 select t.eq('s92: list of pages equals the grouped public search (same gate), and each page has the same trip count', t.cnt92(), t.orc92());
 
-select t.eq('s92: list exposes only slug, names, company count, next departure', (select string_agg(k, ',' order by k) from (select distinct jsonb_object_keys(e) k from jsonb_array_elements(t.pgs92()) e) z), 'company_count,destination_ar,destination_en,destination_name,next_departure,origin_ar,origin_en,origin_name,slug');
+select t.eq('s92: list exposes only slug, names, company count, next departure', (select string_agg(k, ',' order by k) from (select distinct jsonb_object_keys(e) k from jsonb_array_elements(t.pgs92()) e) z), 'company_count,destination_ar,destination_en,destination_kind,destination_name,destination_slug,next_departure,origin_ar,origin_en,origin_name,slug');
 select t.eq('s92: page exposes only company, cities, time, price', (select string_agg(k, ',' order by k) from (select distinct jsonb_object_keys(e) k from jsonb_array_elements(t.pg92('الفيوم-to-القاهره')) e) z), 'company_name,company_slug,currency,departure_at,destination_ar,destination_en,destination_name,origin_ar,origin_en,origin_name,price,route_slug,timezone');
 
 -- gate: unpublish / suspend / inactive route

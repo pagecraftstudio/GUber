@@ -27,3 +27,11 @@ describe('platform robots and sitemap', () => {
     expect(ar!.alternates?.languages).toEqual({ 'ar-EG': ar!.url, en: en!.url, 'x-default': ar!.url });
   });
 });
+
+describe('sitemap university pages', () => {
+  it('lists both language versions of a university that has a route', () => {
+    const r = { slug: 'fayoum-to-galala-university', origin_name: 'Fayoum', destination_name: 'Galala University', origin_ar: 'الفيوم', origin_en: 'Fayoum', destination_ar: 'جامعة الجلالة', destination_en: 'Galala University', company_count: 1, next_departure: '2026-12-20T05:00:00Z', destination_slug: 'galala-university', destination_kind: 'university' };
+    const urls = platformSitemap(sub, [r]).map((u) => u.url);
+    expect(urls).toEqual(expect.arrayContaining(['https://www.masarbus.com/universities/galala-university', 'https://www.masarbus.com/en/universities/galala-university']));
+  });
+});

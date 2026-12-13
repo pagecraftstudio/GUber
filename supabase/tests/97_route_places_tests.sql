@@ -3,7 +3,7 @@ select t.as_admin();
 delete from t.results where name like 's97: %';
 insert into routes (id, company_id, name, origin_name, destination_name) values
   (t.u(97001), t.u(101), 'S97 mixed', 'الفَيُّوم', 'Cairo'),
-  (t.u(97002), t.u(101), 'S97 free text', 'Galala University', 'Giza'),
+  (t.u(97002), t.u(101), 'S97 free text', 'Hypothetical Station', 'Giza'),
   (t.u(97003), t.u(101), 'S97 english', ' new  cairo ', 'Alexandria');
 create function t.pid97(p_slug text, p_kind text) returns uuid language sql as $$ select id from places where slug = p_slug and kind = p_kind $$;
 select t.eq('s97: arabic name resolves to the city', (select origin_place_id from routes where id = t.u(97001)), t.pid97('fayoum', 'city'));
