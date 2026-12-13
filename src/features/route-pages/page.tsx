@@ -30,7 +30,7 @@ export async function routeMetadata(slugParam: string, locale: Lang): Promise<Me
   return {
     title: { absolute: c.title }, description: c.description, robots: { index: true, follow: true },
     alternates: { canonical: path, ...(isBilingual(hit.trips[0]!) ? { languages: { 'ar-EG': routePath('ar', canonical), en: routePath('en', canonical), 'x-default': routePath('ar', canonical) } } : {}) },
-    openGraph: { type: 'website', siteName: 'MASAR', url: path, title: c.title, description: c.description, locale: c.lang === 'ar' ? 'ar_EG' : 'en_US', images: [{ url: '/brand/og/og-image-green.png', width: 1200, height: 630, alt: 'MASAR مسار' }] },
+    openGraph: { type: 'website', siteName: 'MasarBus Egypt', url: path, title: c.title, description: c.description, locale: c.lang === 'ar' ? 'ar_EG' : 'en_US', images: [{ url: '/brand/og/og-image-green.png', width: 1200, height: 630, alt: 'MASAR مسار' }] },
     twitter: { card: 'summary_large_image', title: c.title, description: c.description, images: ['/brand/og/og-image-green.png'] },
   };
 }

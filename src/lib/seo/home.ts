@@ -13,8 +13,8 @@ export const HOME_TITLE: Record<HomeLocale, string> = {
   en: 'MasarBus Egypt | Book university bus trips',
 };
 export const HOME_DESCRIPTION: Record<HomeLocale, string> = {
-  ar: 'دوّر واحجز رحلات واشتراكات باصات الجامعات من شركات نقل مستقلة في مصر.',
-  en: 'Search and book university bus trips and subscriptions from independent transport companies in Egypt.',
+  ar: 'مسار باص مصر: دوّر واحجز رحلات واشتراكات باصات الجامعات من شركات نقل مستقلة في مصر.',
+  en: 'MasarBus Egypt: search and book university bus trips and subscriptions from independent transport companies in Egypt.',
 };
 export const OG_IMAGE = '/brand/og/og-image-green.png'; // 1200x630
 const LOGO = '/brand/png/stacked-lockup-green.png';
@@ -32,7 +32,7 @@ export function homeMetadata(env: TenantEnv, locale: HomeLocale): Metadata {
       languages: { 'ar-EG': HOME_PATH.ar, en: HOME_PATH.en, 'x-default': HOME_PATH.ar },
     },
     openGraph: {
-      type: 'website', siteName: 'MASAR', url: HOME_PATH[locale], title, description,
+      type: 'website', siteName: 'MasarBus Egypt', url: HOME_PATH[locale], title, description,
       locale: locale === 'ar' ? 'ar_EG' : 'en_US', alternateLocale: [other === 'ar' ? 'ar_EG' : 'en_US'],
       images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'MASAR مسار' }],
     },
@@ -52,11 +52,11 @@ export function homeJsonLd(env: TenantEnv, locale: HomeLocale): object {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'MASAR', alternateName: ['مسار', 'MasarBus Egypt', 'مسار باص مصر'], url: siteUrl,
+        '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'MasarBus Egypt', alternateName: ['MASAR', 'مسار', 'مسار باص مصر'], url: siteUrl,
         logo: `${siteUrl}${LOGO}`, description: HOME_DESCRIPTION[locale], areaServed: { '@type': 'Country', name: 'Egypt' },
         ...(sameAsUrls(env).length ? { sameAs: sameAsUrls(env) } : {}),
       },
-      { '@type': 'WebSite', '@id': `${siteUrl}/#website`, name: 'MASAR', url: siteUrl, inLanguage: ['ar', 'en'], publisher: { '@id': `${siteUrl}/#organization` } },
+      { '@type': 'WebSite', '@id': `${siteUrl}/#website`, name: 'MasarBus Egypt', url: siteUrl, inLanguage: ['ar', 'en'], publisher: { '@id': `${siteUrl}/#organization` } },
     ],
   };
 }
