@@ -54,6 +54,7 @@ export function homeJsonLd(env: TenantEnv, locale: HomeLocale): object {
       {
         '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'MasarBus Egypt', alternateName: ['MASAR', 'مسار', 'مسار باص مصر'], url: siteUrl,
         logo: `${siteUrl}${LOGO}`, description: HOME_DESCRIPTION[locale], areaServed: { '@type': 'Country', name: 'Egypt' },
+        parentOrganization: { '@type': 'Organization', name: 'MALAKY Studio' },
         ...(sameAsUrls(env).length ? { sameAs: sameAsUrls(env) } : {}),
       },
       { '@type': 'WebSite', '@id': `${siteUrl}/#website`, name: 'MasarBus Egypt', url: siteUrl, inLanguage: ['ar', 'en'], publisher: { '@id': `${siteUrl}/#organization` } },
