@@ -2,7 +2,7 @@
   "/": {
     "status": 200,
     "robotsHeader": null,
-    "title": "مسار | احجز باصات الجامعات في مصر",
+    "title": "مسار باص مصر | احجز باصات الجامعات",
     "description": "دوّر واحجز رحلات واشتراكات باصات الجامعات من شركات نقل مستقلة في مصر.",
     "robotsMeta": "index, follow",
     "canonical": "https://www.masarbus.com",
@@ -33,12 +33,12 @@
       "Question",
       "WebSite"
     ],
-    "h1Count": 0
+    "h1Count": 1
   },
   "/en": {
     "status": 200,
     "robotsHeader": null,
-    "title": "MASAR | Book university bus trips in Egypt",
+    "title": "MasarBus Egypt | Book university bus trips",
     "description": "Search and book university bus trips and subscriptions from independent transport companies in Egypt.",
     "robotsMeta": "index, follow",
     "canonical": "https://www.masarbus.com/en",
@@ -69,7 +69,7 @@
       "Question",
       "WebSite"
     ],
-    "h1Count": 0
+    "h1Count": 1
   },
   "/partners": {
     "status": 200,
@@ -77,7 +77,7 @@
     "title": "مسار لشركات النقل: برنامج حجز وإدارة رحلات باصات الجامعات في مصر",
     "description": "مسار بيدّي شركات الباصات في مصر موقع حجز خاص بيها وأدوات لإدارة الخطوط والرحلات والباصات والسواقين والحجوزات والركوب. كل شركة بياناتها وهويتها لوحدها.",
     "robotsMeta": "index, follow",
-    "canonical": "/partners",
+    "canonical": "https://www.masarbus.com/partners",
     "hreflang": [],
     "jsonLdTypes": [
       "BreadcrumbList",
@@ -91,7 +91,7 @@
   "/privacy": {
     "status": 200,
     "robotsHeader": null,
-    "title": "Privacy · MASAR · MASAR",
+    "title": "Privacy · MASAR",
     "description": null,
     "robotsMeta": "noindex, nofollow",
     "canonical": null,
