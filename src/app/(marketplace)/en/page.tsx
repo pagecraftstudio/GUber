@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { MarketplaceHome } from '@/components/seo/MarketplaceHome';
+import { Landing } from '@/features/landing/Landing';
 import { homeMetadata } from '@/lib/seo/home';
 
-/** "/en" - the public customer marketplace, in English. Arabic is "/". */
+/** "/en" - the public landing page, in English. Arabic is "/"; the booking app is "/en/book". */
 export const metadata: Metadata = homeMetadata(process.env, 'en');
-export default function MarketplaceEnPage() { return <MarketplaceHome locale="en" />; }
+export default function HomeEnPage() { return <Landing locale="en" />; }

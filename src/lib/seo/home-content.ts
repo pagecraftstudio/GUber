@@ -52,11 +52,11 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
 };
 
 /** FAQPage built from the exact text shown on the page (Google requires the markup to match visible content). */
-export function homeFaqJsonLd(): object {
+export function homeFaqJsonLd(only?: HomeLocale): object {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: (['ar', 'en'] as const).flatMap((l) =>
+    mainEntity: (only ? [only] : (['ar', 'en'] as const)).flatMap((l) =>
       HOME_COPY[l].faq.map((f) => ({
         '@type': 'Question', name: f.q, inLanguage: l,
         acceptedAnswer: { '@type': 'Answer', text: f.a },

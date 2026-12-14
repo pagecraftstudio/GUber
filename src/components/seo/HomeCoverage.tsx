@@ -12,14 +12,14 @@ const T = {
 } as const;
 
 /** Real, current listings as server-rendered text (and links to each company's site). Renders nothing when there is none. */
-export async function HomeCoverage({ first = 'ar' }: { first?: 'ar' | 'en' }) {
+export async function HomeCoverage({ first = 'ar', only }: { first?: 'ar' | 'en'; only?: 'ar' | 'en' }) {
   const [rows, routes] = await Promise.all([getCoverage(), getRouteList()]);
   if (rows.length === 0) return null;
   const cfg = readTenantConfig(process.env);
   const hubs = universityHubs(routes);
   return (
     <div className="mx-auto max-w-3xl space-y-10 px-4 pb-12 text-ink-primary">
-      {(first === 'ar' ? (['ar', 'en'] as const) : (['en', 'ar'] as const)).map((l) => (
+      {(only ? [only] : first === 'ar' ? (['ar', 'en'] as const) : (['en', 'ar'] as const)).map((l) => (
         <section key={l} lang={l} dir={l === 'ar' ? 'rtl' : 'ltr'} className="space-y-3">
           <h2 className="text-xl font-semibold">{T[l].h}</h2>
           <ul className="space-y-1 text-base text-ink-secondary">
