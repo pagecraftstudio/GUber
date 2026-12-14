@@ -1,0 +1,75 @@
+import { RING, SiteFooter, SiteHeader, contactInfo } from '@/features/landing/Chrome';
+import { copyFor } from '@/features/landing/copy';
+import { jsonLdScript, type HomeLocale } from '@/lib/seo/home';
+import { readTenantConfig } from '@/lib/tenant/config';
+import { PARTNERS_COPY } from './copy';
+
+const PATHS = { ar: '/partners', en: '/en/partners' };
+
+/** /partners and /en/partners: what a bus company gets and how to start. One language per URL, same shell as the landing. */
+export function Partners({ locale }: { locale: HomeLocale }) {
+  const c = PARTNERS_COPY[locale], shell = copyFor(locale);
+  const { email, phone } = contactInfo();
+  const site = readTenantConfig(process.env).siteUrl;
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'MASAR', item: site }, { '@type': 'ListItem', position: 2, name: c.h1, item: `${site}${PATHS[locale]}` }] },
+      { '@type': 'SoftwareApplication', name: 'MasarBus Egypt', alternateName: ['MASAR', 'مسار', 'مسار باص مصر'], applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${site}${PATHS[locale]}`,
+        description: c.description, featureList: c.features, inLanguage: locale, areaServed: { '@type': 'Country', name: 'Egypt' }, provider: { '@id': `${site}/#organization` } },
+    ],
+  };
+  const cta = 'rounded-ds-md px-6 py-3 text-lg font-semibold';
+  return (
+    <div lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen bg-surface-page text-ink-primary">
+      <SiteHeader locale={locale} c={shell} paths={PATHS} />
+      <main>
+        <section className="bg-brand-green-900 text-on-brand">
+          <div className="mx-auto max-w-5xl space-y-6 px-4 pb-14 pt-10 lg:pb-20 lg:pt-16">
+            <h1 className="max-w-3xl text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{c.h1}</h1>
+            <p className="max-w-2xl text-lg leading-relaxed text-on-brand/80">{c.intro}</p>
+            {email ? <a className={`inline-block bg-brand-mint-500 text-brand-green-900 hover:bg-on-brand ${cta} ${RING}`} href={`mailto:${email}`}>{c.contactCta}</a> : null}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-5xl px-4 py-14">
+          <h2 className="text-2xl font-semibold">{c.featuresTitle}</h2>
+          <ul className="mt-6 grid gap-x-10 sm:grid-cols-2">
+            {c.features.map((f) => <li key={f} className="border-t border-line-default py-4 text-lg leading-relaxed text-ink-secondary">{f}</li>)}
+          </ul>
+        </section>
+
+        <section className="bg-surface-sunken">
+          <div className="mx-auto max-w-5xl px-4 py-14">
+            <h2 className="text-2xl font-semibold">{c.stepsTitle}</h2>
+            <ol className="mt-8 grid gap-6 sm:grid-cols-3">
+              {c.steps.map((s, i) => (
+                <li key={s} className="space-y-3">
+                  <span className="flex size-10 items-center justify-center rounded-full bg-action text-lg font-semibold text-on-action">{i + 1}</span>
+                  <p className="text-lg leading-relaxed text-ink-secondary">{s}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {email || phone ? (
+          <section className="bg-brand-green-900 text-on-brand">
+            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-6 px-4 py-12">
+              <div className="space-y-2">
+                <h2 className="text-2xl font-semibold">{c.contactTitle}</h2>
+                <p className="text-lg text-on-brand/80">{c.contactText}</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {email ? <a className={`bg-brand-mint-500 text-brand-green-900 hover:bg-on-brand ${cta} ${RING}`} href={`mailto:${email}`}>{email}</a> : null}
+                {phone ? <a className={`border border-on-brand/40 hover:bg-on-brand/10 ${cta} ${RING}`} dir="ltr" href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a> : null}
+              </div>
+            </div>
+          </section>
+        ) : null}
+      </main>
+      <SiteFooter c={shell} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(ld) }} />
+    </div>
+  );
+}

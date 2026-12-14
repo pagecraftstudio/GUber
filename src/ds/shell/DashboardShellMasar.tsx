@@ -33,7 +33,7 @@ export function DashboardShellMasar({ initialLang = 'en', companyName, fullName,
     const l = localStorage.getItem('malaky-dashboard-language');
     const t = localStorage.getItem('malaky-dashboard-theme');
     if (l === 'ar' || l === 'en') setLang(l);
-    if (t === 'dark' || t === 'light') setTheme(t);
+    setTheme(t === 'dark' || t === 'light' ? t : document.documentElement.classList.contains('dark') ? 'dark' : 'light'); // nothing saved: keep what the OS setting gave
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;

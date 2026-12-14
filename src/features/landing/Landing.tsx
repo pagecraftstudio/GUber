@@ -1,30 +1,16 @@
 import { HomeCoverage } from '@/components/seo/HomeCoverage';
-import { HeaderLogo } from '@/ds/brand/HeaderLogo';
 import { homeFaqJsonLd } from '@/lib/seo/home-content';
 import { homeJsonLd, jsonLdScript, type HomeLocale } from '@/lib/seo/home';
 import { copyFor } from './copy';
+import { RING, SiteFooter, SiteHeader } from './Chrome';
 
-const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
-const PHONE = /^\+?[0-9 ]{8,16}$/;
-const RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-brand';
 
 /** The public home: what MASAR is, two clear doors (book / for companies), how it works, FAQ. Server-rendered, one language per URL ("/" Arabic, "/en" English). */
 export function Landing({ locale }: { locale: HomeLocale }) {
   const c = copyFor(locale);
-  const email = EMAIL.test(process.env.PARTNER_CONTACT_EMAIL ?? '') ? process.env.PARTNER_CONTACT_EMAIL! : null;
-  const phone = PHONE.test(process.env.PARTNER_CONTACT_PHONE ?? '') ? process.env.PARTNER_CONTACT_PHONE!.trim() : null;
   return (
     <div lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen bg-surface-page text-ink-primary">
-      <header className="bg-brand-green-900 text-on-brand">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-          <a href={locale === 'ar' ? '/' : '/en'} className={`rounded-ds-sm ${RING}`}><HeaderLogo /></a>
-          <nav aria-label="MASAR" className="flex items-center gap-4 text-base">
-            <a className={`underline-offset-4 hover:underline ${RING}`} href={c.langHref} lang={locale === 'ar' ? 'en' : 'ar'}>{c.langLabel}</a>
-            <a className={`underline-offset-4 hover:underline ${RING}`} href="/login">{c.login}</a>
-            <a className={`rounded-ds-md bg-brand-mint-500 px-4 py-2 font-medium text-brand-green-900 hover:bg-on-brand ${RING}`} href={c.bookHref}>{c.book}</a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader locale={locale} c={c} paths={{ ar: '/', en: '/en' }} />
 
       <main>
         <section className="bg-brand-green-900 text-on-brand">
@@ -59,7 +45,7 @@ export function Landing({ locale }: { locale: HomeLocale }) {
           <ol className="mt-8 grid gap-6 sm:grid-cols-3">
             {c.steps.map((s, i) => (
               <li key={s} className="space-y-3">
-                <span className="flex size-10 items-center justify-center rounded-full bg-brand-green-900 text-lg font-semibold text-on-brand">{i + 1}</span>
+                <span className="flex size-10 items-center justify-center rounded-full bg-action text-lg font-semibold text-on-action">{i + 1}</span>
                 <p className="text-lg leading-relaxed text-ink-secondary">{s}</p>
               </li>
             ))}
@@ -74,7 +60,7 @@ export function Landing({ locale }: { locale: HomeLocale }) {
               <h2 className="text-2xl font-semibold">{c.businessTitle}</h2>
               <p className="text-lg text-ink-secondary">{c.businessText}</p>
             </div>
-            <a className="rounded-ds-md bg-brand-green-900 px-6 py-3 text-lg font-semibold text-on-brand hover:bg-brand-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" href="/partners">{c.contact}</a>
+            <a className="rounded-ds-md bg-action px-6 py-3 text-lg font-semibold text-on-action hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" href="/partners">{c.contact}</a>
           </div>
         </section>
 
@@ -91,14 +77,7 @@ export function Landing({ locale }: { locale: HomeLocale }) {
         </section>
       </main>
 
-      <footer className="border-t border-line-default">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-base text-ink-secondary">
-          <span>© 2026 MASAR · {c.credit}</span>
-          {email || phone ? (
-            <span>{c.contact}: {email ? <a className="underline" href={`mailto:${email}`}>{email}</a> : null}{email && phone ? ' · ' : null}{phone ? <a className="underline" dir="ltr" href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a> : null}</span>
-          ) : null}
-        </div>
-      </footer>
+      <SiteFooter c={c} />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(homeJsonLd(process.env, locale)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(homeFaqJsonLd(locale)) }} />

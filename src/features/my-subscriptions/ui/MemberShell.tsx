@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { HeaderLogo } from '@/ds/brand/HeaderLogo';
 import { DsLangProvider } from '@/ds/lang';
 import { Button } from '@/ds/primitives/Button';
+import { preferredLocale } from '@/lib/locale/preferred';
 import { buttonClass } from '@/ds/primitives/button-class';
 import { MT } from './text';
 
@@ -11,7 +12,7 @@ import { MT } from './text';
 export function MemberShell({ children, backHref = '/my-bookings' }: { children: (lang: 'en' | 'ar') => ReactNode; backHref?: string }) {
   const [lang, setLang] = useState<'en' | 'ar'>('en');
   useEffect(() => {
-    try { if (localStorage.getItem('malaky_locale') === 'ar') setLang('ar'); } catch { /* storage blocked: English */ }
+    setLang(preferredLocale() ?? 'en');
   }, []);
   useEffect(() => { document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.documentElement.lang = lang; }, [lang]);
   const flip = () => { const n = lang === 'en' ? 'ar' : 'en'; setLang(n); try { localStorage.setItem('malaky_locale', n); } catch { /* ignore */ } };

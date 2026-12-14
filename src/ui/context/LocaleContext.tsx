@@ -1,3 +1,4 @@
+import { preferredLocale } from '@/lib/locale/preferred';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Locale, translations } from '../lib/i18n';
 
@@ -28,12 +29,12 @@ export const LocaleProvider: React.FC<{ children: React.ReactNode; routeLocale?:
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('malaky_locale') as Locale;
+      const pref = preferredLocale();
       if (routeLocale) {
-        // A returning visitor who chose English lands on "/" (Arabic): send them to "/en". Crawlers have no saved choice, so they see "/" as Arabic.
-        if (routeLocale === 'ar' && saved === 'en') window.location.replace(HOME_PATH.en);
-      } else if (saved === 'en' || saved === 'ar') {
-        setLocaleState(saved);
+        // The URL is the language, but a visitor with a saved or browser-language choice is sent to the matching page.
+        if (pref && pref !== routeLocale) window.location.replace(HOME_PATH[pref]);
+      } else if (pref) {
+        setLocaleState(pref);
       }
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps -- routeLocale is fixed for the life of the page
