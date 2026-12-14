@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { MarketplaceHome } from '@/components/seo/MarketplaceHome';
+import { Landing } from '@/features/landing/Landing';
 import { homeMetadata } from '@/lib/seo/home';
 
-/** "/" - the public customer marketplace, in Arabic. English is "/en". Trip search is the anon-callable RPC public_search_trips; booking requires a customer sign-in. */
+/** "/" - the public landing page, in Arabic. English is "/en"; the booking app is "/book". */
 export const metadata: Metadata = homeMetadata(process.env, 'ar');
-export default function MarketplacePage() { return <MarketplaceHome locale="ar" />; }
+export default function HomePage() { return <Landing locale="ar" />; }

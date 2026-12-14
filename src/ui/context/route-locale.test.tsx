@@ -21,19 +21,19 @@ describe('LocaleProvider routeLocale', () => {
     expect(container.textContent).toBe('en');
     expect(loc.replace).not.toHaveBeenCalled();
   });
-  it('"/" is Arabic for a new visitor and a returning English visitor is sent to /en', () => {
+  it('"/" is Arabic for a new visitor and a returning English visitor is sent to /en/book', () => {
     const a = render(<LocaleProvider routeLocale="ar"><Probe /></LocaleProvider>);
     expect(a.container.textContent).toBe('ar');
     expect(loc.replace).not.toHaveBeenCalled();
     a.unmount();
     localStorage.setItem('malaky_locale', 'en');
     render(<LocaleProvider routeLocale="ar"><Probe /></LocaleProvider>);
-    expect(loc.replace).toHaveBeenCalledWith('/en');
+    expect(loc.replace).toHaveBeenCalledWith('/en/book');
   });
-  it('switching language moves the URL between "/" and "/en"', () => {
+  it('switching language moves the URL between "/book" and "/en/book"', () => {
     render(<LocaleProvider routeLocale="ar"><Probe /></LocaleProvider>);
     act(() => api.toggleLocale());
-    expect(replaceState).toHaveBeenLastCalledWith(null, '', '/en');
+    expect(replaceState).toHaveBeenLastCalledWith(null, '', '/en/book');
     expect(api.locale).toBe('en');
   });
   it('without routeLocale (other pages) nothing about the URL changes and the saved choice applies', () => {

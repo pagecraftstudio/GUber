@@ -58,6 +58,7 @@
   --color-action: var(--ds-action-primary);
   --color-action-hover: var(--ds-action-primary-hover);
   --color-on-action: var(--ds-action-on-primary);
+  --color-on-brand: #ffffff; /* text and lines on the dark brand-green bands (landing hero) */
   --color-accent: var(--ds-accent);
   --color-focus: var(--ds-focus-ring);
   --color-destructive: var(--ds-action-destructive);

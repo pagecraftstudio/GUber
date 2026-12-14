@@ -10,3 +10,6 @@ body { font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
    components that set `outline-none`; and no motion for people who ask for none. */
 .dashboard-root :focus-visible { outline: 3px solid var(--ds-focus-ring); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .dashboard-root *, .dashboard-root *::before, .dashboard-root *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* Landing hero: the route line draws itself once (the page's only motion). */
+@keyframes route-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }

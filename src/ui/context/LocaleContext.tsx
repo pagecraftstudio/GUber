@@ -11,8 +11,8 @@ interface LocaleContextType {
 
 const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
 
-/** Home page URLs per language: Arabic is "/", English is "/en" (crawlable, each its own canonical + hreflang). */
-const HOME_PATH: Record<Locale, string> = { ar: '/', en: '/en' };
+/** Booking app URLs per language: Arabic "/book", English "/en/book". The public landing pages are "/" and "/en". */
+const HOME_PATH: Record<Locale, string> = { ar: '/book', en: '/en/book' };
 
 /** `routeLocale` (set only on those two URLs) makes the URL the language: it wins over the saved choice, and switching language moves the URL. */
 export const LocaleProvider: React.FC<{ children: React.ReactNode; routeLocale?: Locale }> = ({ children, routeLocale }) => {
