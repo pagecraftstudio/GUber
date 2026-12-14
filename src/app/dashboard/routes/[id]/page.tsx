@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import { T } from '@/components/dashboard/T';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -28,7 +29,7 @@ export default async function EditRoutePage({ params }: { params: Promise<{ id: 
   return (
     <>
       <PageHeader eyebrow="Network management" title={route.name} description={canWrite ? 'Edit the route and its stops.' : 'Route details and stops.'}
-        action={<Link href="/dashboard/routes" className="text-xs font-bold text-ink-link underline-offset-2 hover:underline"><T>Back to routes</T></Link>} />
+        action={<Link href="/dashboard/routes" className={pillClass()}><span aria-hidden className="rtl:rotate-180">←</span><T>Back to routes</T></Link>} />
       <div className="max-w-4xl">
         <RouteForm route={{ id: route.id, name: route.name, code: route.code, originName: route.originName, destinationName: route.destinationName, description: route.description, returnRoute: returnRoute ? { id: returnRoute.id, name: returnRoute.name } : null }} stops={stops} usage={null} readOnly={!canWrite} places={await loadPlaces(ctx.db)} />
       </div>

@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import { T, Dt } from '@/components/dashboard/T';
 import { Ltr } from '@/components/dashboard/Ltr';
 import Link from 'next/link';
@@ -33,7 +34,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
   return (
     <>
       <PageHeader eyebrow="Passenger operations" title={customer.fullName} description="Customer details and booking history."
-        action={<Link href="/dashboard/customers" className="text-xs font-bold text-ink-link underline-offset-2 hover:underline"><T>Back to customers</T></Link>} />
+        action={<Link href="/dashboard/customers" className={pillClass()}><span aria-hidden className="rtl:rotate-180">←</span><T>Back to customers</T></Link>} />
       <div className="max-w-4xl space-y-6">
         <section aria-labelledby="cust-h" className="rounded-2xl border border-line-default bg-surface-card p-5">
           <h2 id="cust-h" className="font-bold"><T>Details</T></h2>

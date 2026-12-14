@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { EmptyState, ErrorState } from '@/ds/feedback/States';
 import { InlineAlert } from '@/ds/feedback/InlineAlert';
@@ -55,7 +56,7 @@ export function SecurityReviewView({ query, page, notice }: { query: ReviewQuery
           <Link key={d} href={href(d, query.show)} aria-current={query.days === d ? 'page' : undefined}
             className={cx('inline-flex min-h-9 items-center rounded-ds-md border px-3 text-sm', query.days === d ? 'border-action font-medium text-action' : 'border-line-default text-ink-secondary hover:text-ink-primary', FOCUS)}>Last {d} days</Link>
         ))}
-        <Link href={href(query.days, query.show === 'open' ? 'all' : 'open')} className={cx('inline-flex min-h-9 items-center text-sm text-ink-link underline-offset-2 hover:underline', FOCUS)}>{query.show === 'open' ? 'Show reviewed too' : 'Show only waiting'}</Link>
+        <Link href={href(query.days, query.show === 'open' ? 'all' : 'open')} className={pillClass()}>{query.show === 'open' ? 'Show reviewed too' : 'Show only waiting'}</Link>
       </nav>
       {'error' in page ? <ErrorState title="Could not load the review" description={page.error} />
         : (

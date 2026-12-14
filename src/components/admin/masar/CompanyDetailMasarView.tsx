@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { StatusBadge } from '@/ds/data/StatusBadge';
@@ -170,7 +171,7 @@ export function CompanyDetailMasarView({ data, isSuper, canSub, canNote, canAct 
         </div>
       </Section>
 
-      <Section id="h-activity" title="Recent activity" aside={<Link href={auditHref({ company: c.id })} className="text-sm text-ink-link underline-offset-2 hover:underline">View all</Link>}>
+      <Section id="h-activity" title="Recent activity" aside={<Link href={auditHref({ company: c.id })} className={pillClass()}>View all</Link>}>
         {activity === null ? <p className="text-sm text-ink-secondary">Activity could not be loaded.</p> : activity.length === 0 ? <p className="text-sm text-ink-secondary">No recorded activity for this company yet.</p> : <AuditTable items={activity} compact />}
       </Section>
     </div>

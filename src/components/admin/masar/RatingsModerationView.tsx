@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { setRatingHiddenAction } from '@/features/ratings/admin-actions';
 import type { PlatformRating, RatingsListQuery, RatingsPage } from '@/features/ratings/admin-types';
@@ -48,7 +49,7 @@ function Row({ r, query }: { r: PlatformRating; query: RatingsListQuery }) {
           <Button type="submit" variant="secondary">{hidden ? 'Restore' : 'Hide'}</Button>
         </form>
       </div>
-      {!query.company ? <Link href={href({ show: query.show, company: r.companyId })} className={cx('inline-flex min-h-9 items-center text-sm text-ink-link underline-offset-2 hover:underline', FOCUS)}>Only this company</Link> : null}
+      {!query.company ? <Link href={href({ show: query.show, company: r.companyId })} className={pillClass()}>Only this company</Link> : null}
     </li>
   );
 }
@@ -73,7 +74,7 @@ export function RatingsModerationView({ query, page, notice, ignored }: { query:
           <Link key={v} href={href({ ...(query.company ? { company: query.company } : {}), show: v })} aria-current={query.show === v ? 'page' : undefined}
             className={cx('inline-flex min-h-9 items-center rounded-ds-md border px-3 text-sm', query.show === v ? 'border-action font-medium text-action' : 'border-line-default text-ink-secondary hover:text-ink-primary', FOCUS)}>{SHOW_LABEL[v]}</Link>
         ))}
-        {query.company ? <Link href={href({ show: query.show })} className={cx('inline-flex min-h-9 items-center text-sm text-ink-link underline-offset-2 hover:underline', FOCUS)}>Clear company filter</Link> : null}
+        {query.company ? <Link href={href({ show: query.show })} className={pillClass()}>Clear company filter</Link> : null}
       </nav>
 
       {'error' in page ? <ErrorState title="Could not load ratings" description={page.error} />
@@ -81,7 +82,7 @@ export function RatingsModerationView({ query, page, notice, ignored }: { query:
         : (
           <>
             <ul className="space-y-3">{page.data.rows.map((r) => <Row key={r.ratingId} r={r} query={query} />)}</ul>
-            {page.data.next ? <Link href={href(query, { before: page.data.next.before, beforeId: page.data.next.beforeId })} className={cx('inline-flex min-h-11 items-center text-sm font-medium text-action underline underline-offset-2', FOCUS)}>Older ratings</Link> : null}
+            {page.data.next ? <Link href={href(query, { before: page.data.next.before, beforeId: page.data.next.beforeId })} className={pillClass()}>Older ratings</Link> : null}
           </>
         )}
     </div>

@@ -1,4 +1,5 @@
 'use client';
+import { pillClass } from '@/ds/primitives/button-class';
 import type { FormEvent, ReactNode } from 'react';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/ds/primitives/Button';
@@ -10,7 +11,7 @@ import { cx, FOCUS } from '@/ds/primitives/cx';
 
 export type AuthMode = 'login' | 'register' | 'forgot_password' | 'reset_sent';
 
-const linkBtn = cx('inline-flex min-h-9 items-center text-sm text-ink-link underline-offset-2 hover:underline', FOCUS);
+const linkBtn = pillClass();
 
 export interface AuthModalMasarProps {
   isOpen: boolean; onClose: () => void; title: string; subtitle: string; mode: AuthMode; setMode: (m: AuthMode) => void; loading: boolean;

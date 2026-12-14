@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AuthCard } from '@/components/ui/AuthCard';
@@ -33,13 +34,13 @@ export default async function LoginPage({ searchParams }: { searchParams: RawSea
       </form>
       <OperatorGoogleButton />
       <p className="text-center text-sm text-ink-muted">
-        <Link href="/forgot-password?from=operator" className="underline underline-offset-2 hover:text-ink-primary">
+        <Link href="/forgot-password?from=operator" className={pillClass()}>
           Forgot your password?
         </Link>
       </p>
       <p className="text-center text-sm text-ink-muted">
         Booking a trip?{' '}
-        <Link href={CUSTOMER_LOGIN_PATH} className="underline underline-offset-2 hover:text-ink-primary">
+        <Link href={CUSTOMER_LOGIN_PATH} className={pillClass()}>
           Passenger sign in
         </Link>
       </p>

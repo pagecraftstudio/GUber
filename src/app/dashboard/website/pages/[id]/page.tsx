@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
@@ -24,7 +25,7 @@ export default async function WebsitePageEditor({ params }: { params: Promise<{ 
   return (
     <>
       <PageHeader eyebrow="Brand presence" title={page.title.en || page.title.ar || 'Page'} description="Draft content. Save each section; changes go public only when you publish."
-        action={<Link href="/dashboard/website/pages" className="text-sm font-semibold underline"><Bi en="All pages" ar="كل الصفحات" /></Link>} />
+        action={<Link href="/dashboard/website/pages" className={pillClass()}><span aria-hidden className="rtl:rotate-180">←</span><Bi en="All pages" ar="كل الصفحات" /></Link>} />
       <div className="space-y-6">
         <PageMetaForm page={page} canWrite={canWrite} />
         {sections.length === 0 && <p className="text-sm text-ink-secondary"><Bi en="This page has no sections yet." ar="لا توجد أقسام في هذه الصفحة بعد." /></p>}

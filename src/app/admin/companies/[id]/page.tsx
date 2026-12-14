@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { CompanyDetailMasarView } from '@/components/admin/masar/CompanyDetailMasarView';
 
@@ -36,7 +37,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
   if ('error' in result) {
     return (
       <div className="space-y-4">
-        <Link href="/admin/companies" className="text-xs text-ink-muted underline">Companies</Link>
+        <Link href="/admin/companies" className={pillClass()}><span aria-hidden className="rtl:rotate-180">←</span>Companies</Link>
         <AdminErrorState message={result.error} />
       </div>
     );

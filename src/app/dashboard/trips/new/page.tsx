@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import { T } from '@/components/dashboard/T';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
@@ -23,7 +24,7 @@ export default async function NewTripPage() {
   return (
     <>
       <PageHeader eyebrow="Scheduling & dispatch" title="Add a trip" description="Create a trip draft and assign an available bus and driver."
-        action={<Link href="/dashboard/trips" className="text-xs font-bold text-ink-link underline-offset-2 hover:underline"><T>Back to trips</T></Link>} />
+        action={<Link href="/dashboard/trips" className={pillClass()}><span aria-hidden className="rtl:rotate-180">←</span><T>Back to trips</T></Link>} />
       <div className="max-w-4xl">
         <TripDraftForm usage={usage}
           routes={routes.items.map((r) => ({ id: r.id, label: r.name, origin: r.originName, destination: r.destinationName }))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -59,7 +60,7 @@ export function AnalyticsClient({ locale: localeProp, initial, site = false, pri
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={BTN} disabled={busy} onClick={() => choose(true)}>{t.accept}</button>
           <button type="button" className={BTN} disabled={busy} onClick={() => choose(false)}>{t.reject}</button>
-          <Link href={privacyHref ?? t.privacyHref} className={cx('text-sm text-ink-secondary underline', FOCUS)}>{t.learnMore}</Link>
+          <Link href={privacyHref ?? t.privacyHref} className={pillClass()}>{t.learnMore}</Link>
         </div>
       </div>
     </section>

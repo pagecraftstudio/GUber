@@ -19,8 +19,8 @@ export function Landing({ locale }: { locale: HomeLocale }) {
               <h1 className="text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{c.h1}</h1>
               <p className="max-w-xl text-lg leading-relaxed text-on-brand/80">{c.intro}</p>
               <div className="flex flex-wrap gap-3 pt-2">
-                <a className={`rounded-ds-md bg-brand-mint-500 px-6 py-3 text-lg font-semibold text-brand-green-900 hover:bg-on-brand ${RING}`} href={c.bookHref}>{c.book}</a>
-                <a className={`rounded-ds-md border border-on-brand/40 px-6 py-3 text-lg font-medium hover:bg-on-brand/10 ${RING}`} href="/partners">{c.companies}</a>
+                <a className={`rounded-full bg-brand-mint-500 px-7 py-3 text-lg font-semibold text-brand-green-900 hover:bg-on-brand ${RING}`} href={c.bookHref}>{c.book}</a>
+                <a className={`rounded-full border border-on-brand/40 px-7 py-3 text-lg font-medium hover:bg-on-brand/10 ${RING}`} href="/partners">{c.companies}</a>
               </div>
               <p className="text-base text-on-brand/60">{c.bookHint}</p>
             </div>
@@ -60,7 +60,7 @@ export function Landing({ locale }: { locale: HomeLocale }) {
               <h2 className="text-2xl font-semibold">{c.businessTitle}</h2>
               <p className="text-lg text-ink-secondary">{c.businessText}</p>
             </div>
-            <a className="rounded-ds-md bg-action px-6 py-3 text-lg font-semibold text-on-action hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" href="/partners">{c.contact}</a>
+            <a className="rounded-full bg-action px-7 py-3 text-lg font-semibold text-on-action hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" href="/partners">{c.contact}</a>
           </div>
         </section>
 

@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { AuthCard } from '@/components/ui/AuthCard';
 import { Alert } from '@/components/ui/Alert';
@@ -27,7 +28,7 @@ export default async function InvitePage({
   const invalid = (
     <AuthCard title="Invitation not valid">
       <Alert kind="error">This invitation is invalid, expired, or was already used. Ask your company administrator for a new one.</Alert>
-      <Link href="/company/login" className="block text-center text-sm underline underline-offset-2">
+      <Link href="/company/login" className={pillClass('w-full')}>
         Go to sign in
       </Link>
     </AuthCard>
@@ -83,7 +84,7 @@ export default async function InvitePage({
       </form>
       <p className="text-center text-sm text-ink-muted">
         Already have an account?{' '}
-        <Link href={`/company/login?next=${encodeURIComponent(`/invite/${token}`)}`} className="underline underline-offset-2 hover:text-ink-primary">
+        <Link href={`/company/login?next=${encodeURIComponent(`/invite/${token}`)}`} className={pillClass()}>
           Sign in
         </Link>
       </p>

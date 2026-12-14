@@ -1,5 +1,6 @@
 'use client';
 
+import { pillClass } from '@/ds/primitives/button-class';
 import { ArrowLeft, ArrowRight, RefreshCw, WifiOff } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -118,7 +119,7 @@ export function DriverTripManifest({ tripId, lang = 'ar' }: { tripId: string; la
   };
 
   const back = (
-    <Link href="/driver" className={cx('inline-flex min-h-11 items-center gap-1.5 text-sm text-ink-link underline-offset-2 hover:underline', FOCUS)}>
+    <Link href="/driver" className={pillClass()}>
       <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" className="rtl:rotate-180" />{m.back}
     </Link>
   );
