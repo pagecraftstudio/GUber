@@ -15,20 +15,19 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('LocaleProvider routeLocale', () => {
-  it('the URL language wins over a saved choice on /en and starts in the right language with no flash', () => {
+  it('a saved choice that differs from the URL sends the visitor to the matching page (first paint still matches the URL)', () => {
     localStorage.setItem('malaky_locale', 'ar');
     const { container } = render(<LocaleProvider routeLocale="en"><Probe /></LocaleProvider>);
     expect(container.textContent).toBe('en');
-    expect(loc.replace).not.toHaveBeenCalled();
+    expect(loc.replace).toHaveBeenCalledWith('/book');
   });
-  it('"/" is Arabic for a new visitor and a returning English visitor is sent to /en/book', () => {
-    const a = render(<LocaleProvider routeLocale="ar"><Probe /></LocaleProvider>);
-    expect(a.container.textContent).toBe('ar');
-    expect(loc.replace).not.toHaveBeenCalled();
-    a.unmount();
-    localStorage.setItem('malaky_locale', 'en');
+  it('with no saved choice the browser language decides, and a matching URL stays put', () => {
     render(<LocaleProvider routeLocale="ar"><Probe /></LocaleProvider>);
-    expect(loc.replace).toHaveBeenCalledWith('/en/book');
+    expect(loc.replace).toHaveBeenCalledWith('/en/book'); // jsdom browser language is en-US
+    loc.replace.mockClear();
+    localStorage.setItem('malaky_locale', 'ar');
+    render(<LocaleProvider routeLocale="ar"><Probe /></LocaleProvider>);
+    expect(loc.replace).not.toHaveBeenCalled();
   });
   it('switching language moves the URL between "/book" and "/en/book"', () => {
     render(<LocaleProvider routeLocale="ar"><Probe /></LocaleProvider>);

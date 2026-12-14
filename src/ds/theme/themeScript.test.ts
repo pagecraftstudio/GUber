@@ -14,7 +14,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('theme script (no flash)', () => {
   it('dark preference applies before paint', () => expect(run('/', { malaky_theme_mode: 'dark' })).toBe(true));
-  it('light or nothing stays light', () => { expect(run('/', { malaky_theme_mode: 'light' })).toBe(false); expect(run('/', {})).toBe(false); });
+  it('light stays light even on a dark OS', () => expect(run('/', { malaky_theme_mode: 'light' }, true)).toBe(false));
+  it('nothing saved follows the OS', () => { expect(run('/', {}, true)).toBe(true); expect(run('/', {}, false)).toBe(false); });
   it('system follows the OS', () => { expect(run('/', { malaky_theme_mode: 'system' }, true)).toBe(true); expect(run('/', { malaky_theme_mode: 'system' }, false)).toBe(false); });
   it('the dashboard reads its own key', () => {
     expect(run('/dashboard/routes', { 'malaky-dashboard-theme': 'dark' })).toBe(true);
