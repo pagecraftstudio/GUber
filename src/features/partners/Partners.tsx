@@ -19,7 +19,7 @@ export function Partners({ locale }: { locale: HomeLocale }) {
         description: c.description, featureList: c.features, inLanguage: locale, areaServed: { '@type': 'Country', name: 'Egypt' }, provider: { '@id': `${site}/#organization` } },
     ],
   };
-  const cta = 'rounded-ds-md px-6 py-3 text-lg font-semibold';
+  const cta = 'rounded-full px-7 py-3 text-lg font-semibold';
   return (
     <div lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen bg-surface-page text-ink-primary">
       <SiteHeader locale={locale} c={shell} paths={PATHS} />

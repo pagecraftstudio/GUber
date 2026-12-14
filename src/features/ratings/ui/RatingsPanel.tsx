@@ -1,4 +1,5 @@
 'use client';
+import { pillClass } from '@/ds/primitives/button-class';
 import { useState } from 'react';
 import { Button } from '@/ds/primitives/Button';
 import { InlineAlert } from '@/ds/feedback/InlineAlert';
@@ -60,7 +61,7 @@ export function RatingsPanel({ items, initialLang = 'en' }: { items: RateableBoo
     <section aria-labelledby="rate-title" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} className="mx-auto max-w-2xl space-y-3 px-4 py-4">
       <div className="flex items-center justify-between gap-3">
         <h2 id="rate-title" className="text-lg font-medium text-ink-primary">{x.title}</h2>
-        <button type="button" className="text-sm font-medium underline" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{x.langName}</button>
+        <button type="button" className={pillClass()} onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{x.langName}</button>
       </div>
       <p className="text-sm text-ink-secondary">{x.hint}</p>
       {done.length > 0 ? <InlineAlert tone="success" title={x.thanks} /> : null}

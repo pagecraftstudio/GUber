@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import { T } from '@/components/dashboard/T';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
@@ -15,7 +16,7 @@ export default async function NewRoutePage() {
   return (
     <>
       <PageHeader eyebrow="Network management" title="Add a route" description="Name the route, list its stops in the order the bus visits them, then set its return route."
-        action={<Link href="/dashboard/routes" className="text-xs font-bold text-ink-link underline-offset-2 hover:underline"><T>Back to routes</T></Link>} />
+        action={<Link href="/dashboard/routes" className={pillClass()}><span aria-hidden className="rtl:rotate-180">←</span><T>Back to routes</T></Link>} />
       <div className="max-w-4xl"><RouteForm stops={[]} usage={usage} places={await loadPlaces(ctx.db)} /></div>
     </>
   );

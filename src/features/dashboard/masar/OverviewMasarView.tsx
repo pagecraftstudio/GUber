@@ -1,4 +1,5 @@
 'use client';
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { BusFront, CalendarDays, Globe2, Route, Ticket, Users, type LucideIcon } from 'lucide-react';
 import { buttonClass } from '@/ds/primitives/button-class';
@@ -37,7 +38,7 @@ export function OverviewMasarView(p: OverviewMasarViewProps) {
         <section aria-labelledby="next-dep" className="mb-8">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 id="next-dep" className="text-lg font-medium text-ink-primary">{t.nextDepartures}</h2>
-            <Link href="/dashboard/trips" className="text-sm text-ink-link underline-offset-2 hover:underline">{t.viewAll}</Link>
+            <Link href="/dashboard/trips" className={pillClass()}>{t.viewAll}</Link>
           </div>
           {p.next.length === 0 ? (
             <div className="rounded-ds-md border border-line-default bg-surface-card"><EmptyState title={t.noDepartures} description={t.noDeparturesText} /></div>

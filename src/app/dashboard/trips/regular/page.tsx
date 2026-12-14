@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { T, Bi } from '@/components/dashboard/T';
 import { Ltr } from '@/components/dashboard/Ltr';
@@ -28,7 +29,7 @@ export default async function RegularTripsPage() {
   return (
     <>
       <PageHeader eyebrow="Scheduling & dispatch" title="Regular trips" description="Trips that repeat on the same days every week. Each one creates normal trips you can book, assign and cancel."
-        action={<Link href="/dashboard/trips" className="text-xs font-bold text-ink-link underline-offset-2 hover:underline"><T>Back to trips</T></Link>} />
+        action={<Link href="/dashboard/trips" className={pillClass()}><span aria-hidden className="rtl:rotate-180">←</span><T>Back to trips</T></Link>} />
       {canWrite && (
         <div className="mb-5">
           <TemplateForm routes={routes.items.map((r) => ({ id: r.id, label: r.name, origin: r.originName, destination: r.destinationName }))}

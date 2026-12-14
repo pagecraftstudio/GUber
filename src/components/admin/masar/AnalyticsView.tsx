@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { EmptyState, ErrorState } from '@/ds/feedback/States';
 import { cx, FOCUS } from '@/ds/primitives/cx';
@@ -36,7 +37,7 @@ function Panel({ id, title, note, children, exportHref }: { id: string; title: s
     <section aria-labelledby={id} className={CARD}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={id} className="text-lg font-medium text-ink-primary">{title}</h2>
-        {exportHref ? <a href={exportHref} download className={cx('text-sm text-ink-link underline-offset-2 hover:underline', FOCUS)}>Download CSV</a> : null}
+        {exportHref ? <a href={exportHref} download className={pillClass()}>Download CSV</a> : null}
       </div>
       {note ? <p className="text-sm text-ink-secondary">{note}</p> : null}
       {children}

@@ -1,4 +1,5 @@
 'use client';
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { formatMoney } from '@/ds/format';
 import { InlineAlert } from '@/ds/feedback/InlineAlert';
@@ -76,7 +77,7 @@ export function ManifestView(p: ManifestProps) {
             )}
           </>
         )}
-      <p className="text-[13px] text-ink-muted">{t.updated} <span dir="ltr" suppressHydrationWarning>{timeOf(lang)(at)}</span> · {t.autoRefresh} <button type="button" onClick={refreshNow} className="underline">{t.refreshNow}</button></p>
+      <p className="text-[13px] text-ink-muted">{t.updated} <span dir="ltr" suppressHydrationWarning>{timeOf(lang)(at)}</span> · {t.autoRefresh} <button type="button" onClick={refreshNow} className={pillClass()}>{t.refreshNow}</button></p>
     </div>
   );
 }

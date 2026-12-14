@@ -22,3 +22,11 @@ export function buttonClass(variant: ButtonVariant, size: ButtonSize, fullWidth?
     FOCUS, VARIANT[variant], SIZE[size], fullWidth && 'w-full', extra,
   );
 }
+
+/** Rounded pill for the small standalone actions that used to be bare underlined text (back, view all, download, refresh, switch). */
+export function pillClass(extra?: string): string {
+  return cx(
+    'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-line-default bg-surface-card px-3.5 text-sm font-medium whitespace-nowrap text-ink-primary no-underline',
+    'transition-colors duration-(--duration-ds-feedback) ease-ds hover:bg-surface-sunken', FOCUS, extra,
+  );
+}

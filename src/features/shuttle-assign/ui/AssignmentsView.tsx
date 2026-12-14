@@ -1,4 +1,5 @@
 'use client';
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { InlineAlert } from '@/ds/feedback/InlineAlert';
 import { buttonClass } from '@/ds/primitives/button-class';
@@ -92,7 +93,7 @@ export function AssignmentsView(p: AssignmentsViewProps) {
               : live.map((s) => <SessionCard key={s.id} s={s} p={p} stations={stations} open={day.status === 'open'} />)}
           </>
         )}
-      <p className="text-[13px] text-ink-muted">{sb.updated} <span dir="ltr" suppressHydrationWarning>{timeOf(lang)(at)}</span> · {sb.autoRefresh} <button type="button" onClick={refreshNow} className="underline">{sb.refreshNow}</button></p>
+      <p className="text-[13px] text-ink-muted">{sb.updated} <span dir="ltr" suppressHydrationWarning>{timeOf(lang)(at)}</span> · {sb.autoRefresh} <button type="button" onClick={refreshNow} className={pillClass()}>{sb.refreshNow}</button></p>
     </div>
   );
 }

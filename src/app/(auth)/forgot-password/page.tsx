@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { AuthCard } from '@/components/ui/AuthCard';
 import { Alert } from '@/components/ui/Alert';
@@ -24,7 +25,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
         <SubmitButton>Send reset link</SubmitButton>
       </form>
       <p className="text-center text-sm text-ink-muted">
-        <Link href={loginPathForAudience(audience)} className="underline underline-offset-2 hover:text-ink-primary">
+        <Link href={loginPathForAudience(audience)} className={pillClass()}>
           Back to sign in
         </Link>
       </p>

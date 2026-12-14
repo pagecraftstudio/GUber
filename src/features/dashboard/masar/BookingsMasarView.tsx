@@ -1,4 +1,5 @@
 'use client';
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { DataTable, type Column } from '@/ds/data/DataTable';
 import { Pagination } from '@/ds/data/Pagination';
@@ -80,7 +81,7 @@ export function BookingsMasarView(p: BookingsMasarViewProps) {
                     {g.first.trip ? <span className="text-[13px] text-ink-secondary">{formatDateTime(g.first.trip.departureAt, lang, { timeZone: p.tz })}</span> : null}
                     {g.first.trip?.status ? <StatusBadge domain="trip" value={g.first.trip.status} /> : null}
                   </div>
-                  {!f.trip ? <Link href={bookingsHref({ ...f, trip: g.first.tripId, view: 'all' })} className="text-[13px] text-ink-link underline-offset-2 hover:underline">{t.allTrips}</Link> : null}
+                  {!f.trip ? <Link href={bookingsHref({ ...f, trip: g.first.tripId, view: 'all' })} className={pillClass()}>{t.allTrips}</Link> : null}
                 </div>
               ) : null}
               <DataTable<Booking> caption={g.first.trip?.routeName ?? t.bookings} columns={cols(!p.byTrip)} rows={g.rows} rowId={(b) => b.id} />

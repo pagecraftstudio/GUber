@@ -3,7 +3,7 @@ export { tenantAccent } from './contrast';
 export { Identifier } from './format/Identifier';
 export { DsLangProvider, useDsLang, useDsText } from './lang';
 export { Button, IconButton, SubmitButton } from './primitives/Button';
-export { buttonClass } from './primitives/button-class';
+export { buttonClass, pillClass } from './primitives/button-class';
 export { Field, useFieldControl } from './primitives/Field';
 export { Input, DigitInput, Textarea, Select, DatePicker, TimePicker } from './primitives/Input';
 export { Checkbox, RadioGroup, Switch } from './primitives/Choice';

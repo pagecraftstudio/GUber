@@ -1,3 +1,4 @@
+import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { requireTenant } from '@/lib/auth/guards';
@@ -15,7 +16,7 @@ export default async function WebsitePagesPage() {
   const pages = canWrite ? await pagesService.ensureHomePage(ctx) : await pagesService.listPages(ctx);
   return (
     <>
-      <PageHeader eyebrow="Brand presence" title="Website pages" description="Edit the draft of your website. Nothing here is public until you publish." action={<Link href="/dashboard/website" className="text-sm font-semibold underline"><Bi en="Back to website" ar="العودة إلى الموقع" /></Link>} />
+      <PageHeader eyebrow="Brand presence" title="Website pages" description="Edit the draft of your website. Nothing here is public until you publish." action={<Link href="/dashboard/website" className={pillClass()}><span aria-hidden className="rtl:rotate-180">←</span><Bi en="Back to website" ar="العودة إلى الموقع" /></Link>} />
       <div className="space-y-6">
         <ul className="divide-y divide-line-default rounded-2xl border border-line-default bg-surface-card">
           {pages.length === 0 && <li className="p-5 text-sm text-ink-secondary"><Bi en="No pages yet." ar="لا توجد صفحات بعد." /></li>}
