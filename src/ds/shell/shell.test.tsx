@@ -141,12 +141,12 @@ describe('admin shell', () => {
 });
 
 describe('driver shell', () => {
-  it('top bar only: skip link, main landmark, no navigation sidebar, 44px sign-out', () => {
+  it('top bar only: skip link, main landmark, no navigation sidebar, 48px sign-out', () => {
     const { container } = render(<DriverShellMasar companyName="Delta Express" driverName="Karim" logoutAction={() => {}}><p>Trips</p></DriverShellMasar>);
     expect(screen.getByRole('main')).toBeTruthy();
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(container.querySelector('aside')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Sign out' }).className).toContain('h-11');
+    expect(screen.getByRole('button', { name: 'Sign out' }).className).toContain('h-12');
     expect(screen.getByText(/Delta Express/)).toBeTruthy();
   });
 
