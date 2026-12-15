@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClass } from '@/ds/primitives/button-class';
 import { pillClass } from '@/ds/primitives/button-class';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -15,7 +16,7 @@ import { track } from '@/lib/analytics/events';
 export type ConsentState = 'unset' | 'granted' | 'denied';
 
 // Accept and reject share one style on purpose: equal prominence, no dark pattern.
-const BTN = cx('min-h-11 rounded-ds-md border border-line-default bg-surface-card px-4 text-base font-medium text-ink-primary', FOCUS);
+const BTN = buttonClass('secondary', 'lg');
 
 /** Consent banner + page-view tracking. Mount once in the marketplace root layout via <AnalyticsRoot>. */
 /** Staff areas. dashboard: records which screen was opened (feature_use, no ids). driver: banner only; the driver app sends its own scan events. */

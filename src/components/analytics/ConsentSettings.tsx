@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClass } from '@/ds/primitives/button-class';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { InlineAlert } from '@/ds/feedback/InlineAlert';
@@ -8,7 +9,7 @@ import { sendConsent } from '@/lib/analytics/client';
 import { ANALYTICS_COPY, type AnalyticsLocale } from '@/lib/analytics/copy';
 import type { ConsentState } from './AnalyticsClient';
 
-const BTN = cx('min-h-11 rounded-ds-md border border-line-default bg-surface-card px-4 text-base font-medium text-ink-primary', FOCUS);
+const BTN = buttonClass('secondary', 'lg');
 
 /** Lives on /privacy: shows the current choice and lets the person change or withdraw it. Withdrawing deletes their recorded data in the database. */
 export function ConsentSettings({ locale, state }: { locale: AnalyticsLocale; state: ConsentState }) {

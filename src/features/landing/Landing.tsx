@@ -23,7 +23,7 @@ export function Landing({ locale }: { locale: HomeLocale }) {
               <p className="max-w-xl text-lg leading-relaxed text-brand-green-900/80">{c.intro}</p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <a className={`rounded-full bg-brand-green-900 px-7 py-3 text-lg font-semibold text-on-brand hover:bg-brand-green-800 ${RING_DARK}`} href={c.bookHref}>{c.book}</a>
-                <a className={`rounded-full border border-brand-green-900/40 px-7 py-3 text-lg font-medium hover:bg-brand-green-900/10 ${RING_DARK}`} href="/partners">{c.companies}</a>
+                <a className={`rounded-full border-2 border-brand-green-900 px-7 py-2.5 text-lg font-semibold hover:bg-brand-green-900/10 ${RING_DARK}`} href="/partners">{c.companies}</a>
               </div>
               <p className="text-base text-brand-green-900/70">{c.bookHint}</p>
             </div>
