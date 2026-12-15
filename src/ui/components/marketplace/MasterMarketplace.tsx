@@ -194,8 +194,8 @@ export const MasterMarketplace: React.FC = () => {
     <div className="flex min-h-screen flex-col justify-between bg-surface-page">
       <div>
         <MarketplaceHeader onBrowseOperators={() => setSelectedCompanyId(companies[0]?.id || null)} />
-        <MarketplaceFastTrips />
         <MarketplaceMasarView
+          belowSearch={<MarketplaceFastTrips />}
           locations={locations} companies={companies} params={searchParams} trips={trips} total={totalResults} loading={loading}
           page={currentPage} pageSize={pageSize} onPage={setCurrentPage}
           onSearch={handleSearch} onFilter={handleFilterChange} onReset={handleResetFilters}
