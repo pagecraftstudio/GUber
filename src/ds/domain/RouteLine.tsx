@@ -1,6 +1,6 @@
 import { cx } from '../primitives/cx';
 
-export interface RouteStop { name: string; time?: string }
+export interface RouteStop { name: string; time?: string; /** Quiet second line under the name (an address). */ detail?: string; /** Quiet word after the name (for example "Pickup"). */ tag?: string }
 
 /**
  * The signature (plan 2.4, D8): a thin line with stop dots, drawn ONLY from real stop data.
@@ -26,7 +26,10 @@ export function RouteLine({ stops, size = 'full' }: { stops: RouteStop[]; size?:
           <li key={`${s.name}-${i}`} className="relative flex min-h-9 items-start gap-3 ps-6">
             {i < stops.length - 1 ? <span aria-hidden="true" className="absolute start-[5px] top-3 bottom-[-12px] w-px bg-line-strong" /> : null}
             <span aria-hidden="true" className={cx('absolute start-0 top-1.5 size-[11px] rounded-full border-2 border-action', i === stops.length - 1 ? 'bg-action' : 'bg-surface-card')} />
-            <span className={cx('flex-1', end ? 'font-medium text-ink-primary' : 'text-ink-secondary')}>{s.name}</span>
+            <span className={cx('flex-1', end ? 'font-medium text-ink-primary' : 'text-ink-secondary')}>
+              {s.name}{s.tag ? <span className="ms-2 text-[13px] font-normal text-ink-muted">{s.tag}</span> : null}
+              {s.detail ? <span className="block text-[13px] font-normal text-ink-muted">{s.detail}</span> : null}
+            </span>
             {s.time ? <span className="tabular-nums text-ink-muted" dir="ltr">{s.time}</span> : null}
           </li>
         );

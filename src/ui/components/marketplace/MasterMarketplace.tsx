@@ -20,6 +20,7 @@ import { SHELL_TEXT } from '@/ds/shell/text';
 import { formatYear } from '@/ds/format';
 import { DigitalTicketView } from '../public/DigitalTicketView';
 import { MarketplaceMasarView } from '../masar/MarketplaceMasarView';
+import { loadTripCardInfoAction, loadTripStopsAction, type TripCardInfo } from '@/features/trip-card/actions';
 import { MarketplaceFastTrips } from '@/features/fast-trips/MarketplaceFastTrips';
 
 import { ToastContainer, ToastMessage } from '../common/Toast';
@@ -116,6 +117,15 @@ export const MasterMarketplace: React.FC = () => {
     return () => { live = false; };
   }, [trips]);
 
+  // Public card details (bus, driver first name, stop count). The database decides what is visible; a failure means cards without those lines.
+  const [cardInfo, setCardInfo] = useState<Record<string, TripCardInfo>>({});
+  useEffect(() => {
+    if (isMockMode() || trips.length === 0) { setCardInfo({}); return; }
+    let live = true;
+    loadTripCardInfoAction(trips.slice(0, 100).map((x) => x.id)).then((r) => { if (live) setCardInfo(r.ok ? r.info : {}); }, () => { if (live) setCardInfo({}); });
+    return () => { live = false; };
+  }, [trips]);
+
   // Subscribers see their own free trips labelled. The database decides (company, route, dates, daily limit); no labels for signed-out visitors or demo data.
   useEffect(() => {
     if (isMockMode() || !isAuthenticated || trips.length === 0) { setFreeFor({}); return; }
@@ -199,7 +209,8 @@ export const MasterMarketplace: React.FC = () => {
           locations={locations} companies={companies} params={searchParams} trips={trips} total={totalResults} loading={loading}
           page={currentPage} pageSize={pageSize} onPage={setCurrentPage}
           onSearch={handleSearch} onFilter={handleFilterChange} onReset={handleResetFilters}
-          freeFor={freeFor} companyRatings={companyRatings} onBook={handleStartBooking} onOperator={(cid) => setSelectedCompanyId(cid)}
+          freeFor={freeFor} companyRatings={companyRatings} cardInfo={cardInfo}
+          loadStops={async (id) => { const r = await loadTripStopsAction(id); return r.ok ? r.stops : null; }} onBook={handleStartBooking} onOperator={(cid) => setSelectedCompanyId(cid)}
         />
       </div>
       <QuietFooter credit={SHELL_TEXT[locale].poweredBy}>© {formatYear(new Date(), locale)} {SHELL_TEXT[locale].productName}{isMockMode() ? ' · ' : ''}{isMockMode() ? t('demoDataNotice') : ''}</QuietFooter>

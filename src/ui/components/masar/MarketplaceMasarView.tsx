@@ -8,6 +8,7 @@ import { RadioGroup } from '@/ds/primitives/Choice';
 import { EmptyState, SkeletonCard } from '@/ds/feedback/States';
 import { Modal } from '@/ds/feedback/Dialog';
 import { TripCard } from '@/ds/domain/Trip';
+import type { TripCardInfo, TripStopInfo } from '@/features/trip-card/actions';
 import { formatClock, formatNumber, formatMoney } from '@/ds/format';
 import { RATING_TEXT } from '@/features/ratings/text';
 import { tenantAccent } from '@/ds/contrast';
@@ -38,7 +39,17 @@ export interface MarketplaceMasarViewProps {
   /** Public company ratings by company id; `average` is null until the company has enough ratings (shown as "New"). */
   companyRatings?: Record<string, { ratings: number; average: number | null }>;
   onOperator: (companyId: string) => void;
+  /** Public bus and driver first name by trip id; a trip without an entry shows no such lines. */
+  cardInfo?: Record<string, TripCardInfo>;
+  /** Reads the stops of one trip when its card is expanded; null when they could not be read. */
+  loadStops?: (tripId: string) => Promise<TripStopInfo[] | null>;
 }
+
+/** "HH:MM" plus minutes, wrapped past midnight. */
+const addMinutes = (hhmm: string, mins: number): string => {
+  const total = (Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5)) + mins) % 1440;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+};
 
 /** Native slider wired to its <Field> so the label, hint and focus behave like every other control. */
 function PriceRange({ value, onChange }: { value: number; onChange: (v: number) => void }) {
@@ -151,6 +162,10 @@ export function MarketplaceMasarView(p: MarketplaceMasarViewProps) {
               <ul className="flex flex-col gap-4">
                 {pageTrips.map((trip) => {
                   const tint = tenantAccent(trip.companyPrimaryColor);
+                  const info = p.cardInfo?.[trip.id];
+                  const lang = locale === 'ar' ? 'ar' : 'en';
+                  const bus = info ? [info.busMake, info.busModel, info.busYear ? String(info.busYear) : null].filter(Boolean).join(' ') : '';
+                  const seats = ar ? `${formatNumber(trip.totalSeats, lang)} مقعد` : `${trip.totalSeats} seats`;
                   return (
                     <li key={trip.id}>
                       <TripCard
@@ -165,7 +180,17 @@ export function MarketplaceMasarView(p: MarketplaceMasarViewProps) {
                         priceLabel={p.freeFor?.[trip.id]?.available ? (ar ? 'مجاني مع اشتراكك' : 'Free with your plan') : undefined}
                         priceNote={p.freeFor?.[trip.id]?.available ? (ar ? `${p.freeFor[trip.id]!.planName} · العادي ${formatMoney(trip.priceEgp, 'EGP', locale)}` : `${p.freeFor[trip.id]!.planName} · regular ${formatMoney(trip.priceEgp, 'EGP', locale)}`) : trip.roundTripPriceEgp !== undefined ? `${ar ? 'ذهاب وعودة' : 'Go & return'}: ${formatMoney(trip.roundTripPriceEgp, 'EGP', locale)}` : undefined}
                         stops={[{ name: name(trip.originStopNameEn, trip.originStopNameAr) }, { name: name(trip.destStopNameEn, trip.destStopNameAr) }]}
-                        note={trip.busModel}
+                        note={trip.busModel || undefined}
+                        facts={info && (info.driverFirstName || bus) ? { ...(info.driverFirstName ? { driver: { name: info.driverFirstName, label: ar ? 'السائق' : 'Driver' } } : {}), ...(bus ? { vehicle: { text: `${bus}, ${seats}`, label: ar ? 'الأتوبيس' : 'Bus' } } : {}) } : undefined}
+                        checkpoints={info && info.stopCount > 0 && p.loadStops ? {
+                          label: `${ar ? 'نقاط التوقف' : 'Stops'} (${formatNumber(info.stopCount, lang)})`,
+                          loadingLabel: ar ? 'جارٍ التحميل' : 'Loading stops', errorLabel: ar ? 'تعذر تحميل نقاط التوقف' : 'Could not load the stops',
+                          load: async () => (await p.loadStops!(trip.id))?.map((st) => ({
+                            name: st.name, time: formatClock(addMinutes(trip.departureTime, st.offsetMinutes), locale),
+                            ...(st.address ? { detail: st.address } : {}),
+                            ...(st.type !== 'both' ? { tag: st.type === 'pickup' ? (ar ? 'صعود' : 'Pickup') : (ar ? 'نزول' : 'Drop-off') } : {}),
+                          })) ?? null,
+                        } : undefined}
                         seatsLeftLabel={(n) => `${n} ${t('seatsAvailable')}`}
                         soldOutLabel={t('soldOut')}
                         action={<Button disabled={trip.isFullyBooked} onClick={() => p.onBook(trip)}>{trip.isFullyBooked ? t('fullyBooked') : t('bookNow')}</Button>}

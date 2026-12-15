@@ -351,6 +351,30 @@ describe('TripCard', () => {
     expect(bare.container.textContent).not.toMatch(/EGP|left|Sold out/);
   });
   it('sold out replaces the seat count', () => { render(<ds.TripCard {...base} lang="en" seatsLeft={0} />); expect(screen.getByText('Sold out')).toBeTruthy(); });
+  it('shows driver and vehicle only when given', () => {
+    const { container } = render(<ds.TripCard {...base} lang="en" facts={{ driver: { name: 'Ahmed', label: 'Driver' }, vehicle: { text: 'Mercedes Tourismo 2022, 49 seats', label: 'Bus' } }} />);
+    expect(container.textContent).toContain('Driver: Ahmed');
+    expect(container.textContent).toContain('Bus: Mercedes Tourismo 2022, 49 seats');
+    cleanup();
+    expect(render(<ds.TripCard {...base} lang="en" />).container.querySelector('ul')).toBeNull();
+  });
+  it('loads the stops once, on the first open', async () => {
+    const load = vi.fn(async () => [{ name: 'Gate 3', time: '06:30', detail: 'Faiyum', tag: 'Pickup' }, { name: 'Campus', time: '08:15' }]);
+    render(<ds.TripCard {...base} lang="en" checkpoints={{ label: 'Stops (2)', loadingLabel: 'Loading stops', errorLabel: 'Could not load', load }} />);
+    const btn = screen.getByRole('button', { name: /Stops \(2\)/ });
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    await userEvent.click(btn);
+    await waitFor(() => expect(screen.getByText('Gate 3')).toBeTruthy());
+    expect(screen.getByText('Faiyum')).toBeTruthy();
+    await userEvent.click(btn);
+    await userEvent.click(btn);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+  it('says so when the stops cannot be read', async () => {
+    render(<ds.TripCard {...base} lang="en" checkpoints={{ label: 'Stops (2)', loadingLabel: 'Loading stops', errorLabel: 'Could not load', load: async () => null }} />);
+    await userEvent.click(screen.getByRole('button', { name: /Stops/ }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Could not load'));
+  });
 });
 
 describe('Identifier (5.7 rule 4)', () => {
