@@ -18,6 +18,8 @@ import { quickDates } from '../../lib/demoDefaults';
 import type { CanonicalLocation, Company, MarketplaceSearchParams, MarketplaceTripItem } from '../../types';
 
 export interface MarketplaceMasarViewProps {
+  /** Shown right under the search bar, before the filters and results (fast trips). */
+  belowSearch?: React.ReactNode;
   locations: CanonicalLocation[];
   companies: Company[];
   params: MarketplaceSearchParams;
@@ -124,6 +126,8 @@ export function MarketplaceMasarView(p: MarketplaceMasarViewProps) {
           </div>
         </div>
       </section>
+
+      {p.belowSearch}
 
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[18rem_1fr] lg:px-8">
         <aside aria-label={t('filter')} className="hidden self-start rounded-ds-md border border-line-default bg-surface-card p-5 lg:block">
