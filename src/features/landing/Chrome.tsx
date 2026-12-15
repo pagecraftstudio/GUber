@@ -10,6 +10,7 @@ export function contactInfo() {
   return { email: EMAIL.test(e) ? e : null, phone: PHONE.test(p) ? p.trim() : null };
 }
 export const RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-brand';
+export const RING_DARK = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green-900';
 type C = ReturnType<typeof copyFor>;
 
 /** Green band shared by the public pages (landing, partners): logo, language, light/dark, account, book. */

@@ -2,7 +2,9 @@ import { HomeCoverage } from '@/components/seo/HomeCoverage';
 import { homeFaqJsonLd } from '@/lib/seo/home-content';
 import { homeJsonLd, jsonLdScript, type HomeLocale } from '@/lib/seo/home';
 import { copyFor } from './copy';
-import { RING, SiteFooter, SiteHeader } from './Chrome';
+import { RING_DARK, SiteFooter, SiteHeader } from './Chrome';
+import { Scene } from './Scene';
+import { Ticket } from './Ticket';
 
 
 /** The public home: what MASAR is, two clear doors (book / for companies), how it works, FAQ. Server-rendered, one language per URL ("/" Arabic, "/en" English). */
@@ -13,40 +15,30 @@ export function Landing({ locale }: { locale: HomeLocale }) {
       <SiteHeader locale={locale} c={c} paths={{ ar: '/', en: '/en' }} />
 
       <main>
-        <section className="bg-brand-green-900 text-on-brand">
-          <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 pb-16 pt-10 lg:grid-cols-[1.2fr_1fr] lg:pb-24 lg:pt-16">
+        <section className="relative isolate bg-scene-sky text-brand-green-900">
+          <div className="absolute inset-x-0 bottom-0 -z-10 h-[300px] overflow-hidden"><Scene /></div>
+          <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 pt-12 pb-20 lg:grid-cols-2 lg:pt-20 lg:pb-72">
             <div className="space-y-6">
-              <h1 className="text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{c.h1}</h1>
-              <p className="max-w-xl text-lg leading-relaxed text-on-brand/80">{c.intro}</p>
+              <h1 className="text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">{c.h1}</h1>
+              <p className="max-w-xl text-lg leading-relaxed text-brand-green-900/80">{c.intro}</p>
               <div className="flex flex-wrap gap-3 pt-2">
-                <a className={`rounded-full bg-brand-mint-500 px-7 py-3 text-lg font-semibold text-brand-green-900 hover:bg-on-brand ${RING}`} href={c.bookHref}>{c.book}</a>
-                <a className={`rounded-full border border-on-brand/40 px-7 py-3 text-lg font-medium hover:bg-on-brand/10 ${RING}`} href="/partners">{c.companies}</a>
+                <a className={`rounded-full bg-brand-green-900 px-7 py-3 text-lg font-semibold text-on-brand hover:bg-brand-green-800 ${RING_DARK}`} href={c.bookHref}>{c.book}</a>
+                <a className={`rounded-full border border-brand-green-900/40 px-7 py-3 text-lg font-medium hover:bg-brand-green-900/10 ${RING_DARK}`} href="/partners">{c.companies}</a>
               </div>
-              <p className="text-base text-on-brand/60">{c.bookHint}</p>
+              <p className="text-base text-brand-green-900/70">{c.bookHint}</p>
             </div>
-            <div aria-hidden="true" className="rounded-ds-xl border border-on-brand/15 bg-on-brand/5 p-6">
-              <p className="text-base text-on-brand/60">{c.tripLabel}</p>
-              <ol className="relative mt-5 space-y-9 ps-8">
-                <span className="absolute inset-y-2 start-[7px] w-0.5 origin-top bg-brand-mint-500/70 motion-safe:animate-[route-draw_900ms_var(--ease-ds)_both]" />
-                {c.stops.map((s, i) => (
-                  <li key={s} className="relative text-xl font-medium">
-                    <span className={`absolute -start-8 top-1.5 size-4 rounded-full border-2 border-brand-mint-500 ${i === c.stops.length - 1 ? 'bg-brand-mint-500' : 'bg-brand-green-900'}`} />
-                    {s}
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-7 border-t border-on-brand/15 pt-4 text-base text-on-brand/70">{c.tripFoot}</p>
-            </div>
+            <div className="relative z-10 flex justify-center lg:translate-y-28 lg:justify-end"><Ticket locale={locale} /></div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-5xl px-4 py-14">
+        <section className="mx-auto grid max-w-5xl gap-8 px-4 py-16 lg:grid-cols-[1fr_1.4fr] lg:pt-36">
           <h2 className="text-2xl font-semibold">{c.stepsTitle}</h2>
-          <ol className="mt-8 grid gap-6 sm:grid-cols-3">
+          <ol className="relative space-y-8 ps-10">
+            <span aria-hidden className="absolute inset-y-2 start-[11px] border-s-2 border-dashed border-line-strong" />
             {c.steps.map((s, i) => (
-              <li key={s} className="space-y-3">
-                <span className="flex size-10 items-center justify-center rounded-full bg-action text-lg font-semibold text-on-action">{i + 1}</span>
-                <p className="text-lg leading-relaxed text-ink-secondary">{s}</p>
+              <li key={s} className="relative text-lg leading-relaxed text-ink-secondary">
+                <span aria-hidden className={`absolute -start-10 top-1.5 size-6 rounded-full border-2 border-brand-green-700 ${i === c.steps.length - 1 ? 'bg-brand-green-700' : 'bg-surface-page'}`} />
+                {s}
               </li>
             ))}
           </ol>

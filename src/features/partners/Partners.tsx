@@ -1,4 +1,6 @@
-import { RING, SiteFooter, SiteHeader, contactInfo } from '@/features/landing/Chrome';
+import { RING, RING_DARK, SiteFooter, SiteHeader, contactInfo } from '@/features/landing/Chrome';
+import { Scene } from '@/features/landing/Scene';
+import { MockSite } from './MockSite';
 import { copyFor } from '@/features/landing/copy';
 import { jsonLdScript, type HomeLocale } from '@/lib/seo/home';
 import { readTenantConfig } from '@/lib/tenant/config';
@@ -24,15 +26,19 @@ export function Partners({ locale }: { locale: HomeLocale }) {
     <div lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen bg-surface-page text-ink-primary">
       <SiteHeader locale={locale} c={shell} paths={PATHS} />
       <main>
-        <section className="bg-brand-green-900 text-on-brand">
-          <div className="mx-auto max-w-5xl space-y-6 px-4 pb-14 pt-10 lg:pb-20 lg:pt-16">
-            <h1 className="max-w-3xl text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{c.h1}</h1>
-            <p className="max-w-2xl text-lg leading-relaxed text-on-brand/80">{c.intro}</p>
-            {email ? <a className={`inline-block bg-brand-mint-500 text-brand-green-900 hover:bg-on-brand ${cta} ${RING}`} href={`mailto:${email}`}>{c.contactCta}</a> : null}
+        <section className="relative isolate bg-scene-sky text-brand-green-900">
+          <div className="absolute inset-x-0 bottom-0 -z-10 h-[300px] overflow-hidden"><Scene /></div>
+          <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 pt-12 pb-20 lg:grid-cols-2 lg:pt-20 lg:pb-72">
+            <div className="space-y-6">
+              <h1 className="text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">{c.h1}</h1>
+              <p className="max-w-xl text-lg leading-relaxed text-brand-green-900/80">{c.intro}</p>
+              {email ? <a className={`inline-block bg-brand-green-900 text-on-brand hover:bg-brand-green-800 ${cta} ${RING_DARK}`} href={`mailto:${email}`}>{c.contactCta}</a> : null}
+            </div>
+            <div className="relative z-10 flex justify-center lg:translate-y-28 lg:justify-end"><MockSite locale={locale} /></div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-5xl px-4 py-14">
+        <section className="mx-auto max-w-5xl px-4 py-14 lg:pt-32">
           <h2 className="text-2xl font-semibold">{c.featuresTitle}</h2>
           <ul className="mt-6 grid gap-x-10 sm:grid-cols-2">
             {c.features.map((f) => <li key={f} className="border-t border-line-default py-4 text-lg leading-relaxed text-ink-secondary">{f}</li>)}
