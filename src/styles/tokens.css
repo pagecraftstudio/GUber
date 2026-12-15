@@ -59,6 +59,15 @@
   --color-action-hover: var(--ds-action-primary-hover);
   --color-on-action: var(--ds-action-on-primary);
   --color-on-brand: #ffffff; /* text and lines on the dark brand-green bands (landing hero) */
+  /* Public-page scene and ticket paper (same in light and dark: it is an illustration, not a surface) */
+  --color-scene-sky: #f3dcb4;
+  --color-scene-sun: #f6b556;
+  --color-scene-far: #d9a679;
+  --color-scene-mid: #a96a4e;
+  --color-scene-near: #2f5a46;
+  --color-scene-road: #1d3a2d;
+  --color-paper: #fffaf0;
+  --color-paper-ink: #1d2b24;
   --color-accent: var(--ds-accent);
   --color-focus: var(--ds-focus-ring);
   --color-destructive: var(--ds-action-destructive);
