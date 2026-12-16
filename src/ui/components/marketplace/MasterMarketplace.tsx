@@ -20,7 +20,7 @@ import { SHELL_TEXT } from '@/ds/shell/text';
 import { formatYear } from '@/ds/format';
 import { DigitalTicketView } from '../public/DigitalTicketView';
 import { MarketplaceMasarView } from '../masar/MarketplaceMasarView';
-import { loadTripSuggestionsAction } from '@/features/trip-suggestions/actions';
+import { loadTripSuggestionsAction, loadRenewalNudgesAction, type RenewalNudge } from '@/features/trip-suggestions/actions';
 import { loadTripCardInfoAction, loadTripStopsAction, type TripCardInfo } from '@/features/trip-card/actions';
 import { MarketplaceFastTrips } from '@/features/fast-trips/MarketplaceFastTrips';
 
@@ -136,6 +136,14 @@ export const MasterMarketplace: React.FC = () => {
     return () => { live = false; };
   }, [isAuthenticated]);
 
+  const [renewals, setRenewals] = useState<RenewalNudge[]>([]);
+  useEffect(() => {
+    if (isMockMode() || !isAuthenticated) { setRenewals([]); return; }
+    let live = true;
+    loadRenewalNudgesAction().then((r) => { if (live) setRenewals(r.ok ? r.nudges : []); }, () => { if (live) setRenewals([]); });
+    return () => { live = false; };
+  }, [isAuthenticated]);
+
   // Subscribers see their own free trips labelled. The database decides (company, route, dates, daily limit); no labels for signed-out visitors or demo data.
   useEffect(() => {
     if (isMockMode() || !isAuthenticated || trips.length === 0) { setFreeFor({}); return; }
@@ -219,7 +227,7 @@ export const MasterMarketplace: React.FC = () => {
           locations={locations} companies={companies} params={searchParams} trips={trips} total={totalResults} loading={loading}
           page={currentPage} pageSize={pageSize} onPage={setCurrentPage}
           onSearch={handleSearch} onFilter={handleFilterChange} onReset={handleResetFilters}
-          freeFor={freeFor} companyRatings={companyRatings} cardInfo={cardInfo} suggested={suggested}
+          freeFor={freeFor} companyRatings={companyRatings} cardInfo={cardInfo} suggested={suggested} renewals={renewals}
           loadStops={async (id) => { const r = await loadTripStopsAction(id); return r.ok ? r.stops : null; }} onBook={handleStartBooking} onOperator={(cid) => setSelectedCompanyId(cid)}
         />
       </div>

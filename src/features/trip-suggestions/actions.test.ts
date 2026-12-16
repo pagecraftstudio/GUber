@@ -20,3 +20,19 @@ describe('loadTripSuggestionsAction', () => {
     expect(await loadTripSuggestionsAction()).toEqual({ ok: false });
   });
 });
+
+import { loadRenewalNudgesAction } from './actions';
+describe('loadRenewalNudgesAction', () => {
+  it('keeps only renewable subscriptions', async () => {
+    const a = '22222222-2222-4222-8222-222222222222';
+    rpc.mockResolvedValueOnce({ data: [{ subscription_id: a }], error: null });
+    rpc.mockResolvedValueOnce({ data: [{ id: a, plan_name: 'Monthly', company_name: 'A', valid_to: '2026-12-30' }, { id: u, plan_name: 'Old', company_name: 'B', valid_to: '2027-03-01' }], error: null });
+    const r = await loadRenewalNudgesAction();
+    expect(r.ok && r.nudges.map((n) => n.planName)).toEqual(['Monthly']);
+  });
+  it('fails closed', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'x' } });
+    rpc.mockResolvedValueOnce({ data: [], error: null });
+    expect(await loadRenewalNudgesAction()).toEqual({ ok: false });
+  });
+});

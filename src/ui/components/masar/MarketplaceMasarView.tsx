@@ -8,6 +8,8 @@ import { RadioGroup } from '@/ds/primitives/Choice';
 import { EmptyState, SkeletonCard } from '@/ds/feedback/States';
 import { Modal } from '@/ds/feedback/Dialog';
 import { TripCard } from '@/ds/domain/Trip';
+import Link from 'next/link';
+import type { RenewalNudge } from '@/features/trip-suggestions/actions';
 import type { TripCardInfo, TripStopInfo } from '@/features/trip-card/actions';
 import { formatClock, formatNumber, formatMoney } from '@/ds/format';
 import { RATING_TEXT } from '@/features/ratings/text';
@@ -44,6 +46,8 @@ export interface MarketplaceMasarViewProps {
   /** Reads the stops of one trip when its card is expanded; null when they could not be read. */
   loadStops?: (tripId: string) => Promise<TripStopInfo[] | null>;
   /** Signed in: trips picked from this student's bookings and subscriptions, each with why. Empty or missing renders nothing. */
+  /** Signed in: subscriptions that can be renewed now; each links to the subscriptions page. */
+  renewals?: RenewalNudge[];
   suggested?: { trip: MarketplaceTripItem; reason: 'subscription' | 'route' | 'return' }[];
 }
 
@@ -181,6 +185,19 @@ export function MarketplaceMasarView(p: MarketplaceMasarViewProps) {
       </section>
 
       {p.belowSearch}
+
+      {p.renewals && p.renewals.length > 0 ? (
+        <section aria-label={ar ? 'تجديد الاشتراك' : 'Subscription renewal'} className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+          <ul className="flex flex-col gap-2">
+            {p.renewals.map((n) => (
+              <li key={n.subscriptionId} className="flex flex-wrap items-center justify-between gap-3 rounded-ds-md border border-line-default bg-surface-card px-4 py-3">
+                <p className="text-sm">{ar ? `اشتراكك في ${n.planName} (${n.companyName}) بينتهي ${n.validTo}` : `Your ${n.planName} subscription with ${n.companyName} ends ${n.validTo}`}</p>
+                <Link href="/my-subscriptions" className="text-sm font-medium text-ink-primary underline underline-offset-4">{ar ? 'جدّد' : 'Renew'}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {p.suggested && p.suggested.length > 0 ? (
         <section aria-labelledby="mk-sug" className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
