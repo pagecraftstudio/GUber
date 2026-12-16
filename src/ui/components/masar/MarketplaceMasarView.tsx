@@ -9,7 +9,7 @@ import { EmptyState, SkeletonCard } from '@/ds/feedback/States';
 import { Modal } from '@/ds/feedback/Dialog';
 import { TripCard } from '@/ds/domain/Trip';
 import type { TripCardInfo, TripStopInfo } from '@/features/trip-card/actions';
-import { formatClock, formatNumber, formatMoney } from '@/ds/format';
+import { formatClock, formatDay, formatNumber, formatMoney } from '@/ds/format';
 import { RATING_TEXT } from '@/features/ratings/text';
 import { tenantAccent } from '@/ds/contrast';
 import { locationIdFromName, locationNameFromId } from '../../lib/real/adapters';
@@ -171,6 +171,7 @@ export function MarketplaceMasarView(p: MarketplaceMasarViewProps) {
                       <TripCard
                         lang={locale}
                         operator={{ name: name(trip.companyNameEn, trip.companyNameAr), onClick: () => p.onOperator(trip.companyId), ...ratingProps(trip.companyId), tile: { text: trip.companyLogoText.slice(0, 2).toUpperCase(), accent: tint?.accent ?? 'var(--ds-action-primary)', onAccent: tint?.onAccent ?? 'var(--ds-action-on-primary)' } }}
+                        dateText={formatDay(trip.departureDate, locale)}
                         departureText={formatClock(trip.departureTime, locale)}
                         arrivalText={formatClock(trip.arrivalTime, locale)}
                         durationMinutes={trip.durationMinutes}

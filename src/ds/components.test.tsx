@@ -351,6 +351,12 @@ describe('TripCard', () => {
     expect(bare.container.textContent).not.toMatch(/EGP|left|Sold out/);
   });
   it('sold out replaces the seat count', () => { render(<ds.TripCard {...base} lang="en" seatsLeft={0} />); expect(screen.getByText('Sold out')).toBeTruthy(); });
+  it('shows the day above the times only when given', () => {
+    const { container } = render(<ds.TripCard {...base} lang="en" dateText="Sunday 20 December" />);
+    expect(container.textContent).toContain('Sunday 20 December');
+    cleanup();
+    expect(render(<ds.TripCard {...base} lang="en" />).container.textContent).not.toContain('December');
+  });
   it('shows driver and vehicle only when given', () => {
     const { container } = render(<ds.TripCard {...base} lang="en" facts={{ driver: { name: 'Ahmed', label: 'Driver' }, vehicle: { text: 'Mercedes Tourismo 2022, 49 seats', label: 'Bus' } }} />);
     expect(container.textContent).toContain('Driver: Ahmed');

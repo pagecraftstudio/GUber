@@ -52,6 +52,8 @@ export interface TripCardProps {
   priceLabel?: ReactNode;
   /** Marks a low seat count in warning colour. */
   lowSeats?: boolean;
+  /** Day of the trip, already formatted ("Sunday 20 December"). Shown above the times. */
+  dateText?: string;
   arrivalAt?: string | null;
   durationMinutes?: number | null;
   seatsLeft?: number | null;
@@ -83,6 +85,7 @@ export function TripCard(p: TripCardProps) {
         </div>
         {p.price ? <div className="shrink-0 text-end"><p className="text-lg font-medium text-ink-primary tabular-nums">{p.priceLabel ?? formatMoney(p.price.amount, p.price.currency, lang)}</p>{p.priceNote ? <p className="text-[13px] text-ink-muted">{p.priceNote}</p> : null}</div> : null}
       </header>
+      {p.dateText ? <p className="-mb-2 text-sm font-medium text-ink-secondary">{p.dateText}</p> : null}
       <div className="flex items-baseline gap-3 tabular-nums">
         <span className="text-2xl font-medium text-ink-primary">{p.departureText ?? (p.departureAt ? formatTime(p.departureAt, lang, { timeZone: p.timeZone }) : '')}</span>
         {p.arrivalText || p.arrivalAt ? <><span className="text-ink-muted" aria-hidden="true">–</span><span className="text-2xl font-medium text-ink-primary">{p.arrivalText ?? formatTime(p.arrivalAt as string, lang, { timeZone: p.timeZone })}</span></> : null}
