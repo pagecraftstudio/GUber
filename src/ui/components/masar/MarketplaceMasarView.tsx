@@ -43,6 +43,8 @@ export interface MarketplaceMasarViewProps {
   cardInfo?: Record<string, TripCardInfo>;
   /** Reads the stops of one trip when its card is expanded; null when they could not be read. */
   loadStops?: (tripId: string) => Promise<TripStopInfo[] | null>;
+  /** Signed in: trips picked from this student's bookings and subscriptions, each with why. Empty or missing renders nothing. */
+  suggested?: { trip: MarketplaceTripItem; reason: 'subscription' | 'route' | 'return' }[];
 }
 
 /** "HH:MM" plus minutes, wrapped past midnight. */
@@ -109,6 +111,46 @@ export function MarketplaceMasarView(p: MarketplaceMasarViewProps) {
     </div>
   );
 
+  const renderCard = (trip: MarketplaceTripItem, reason?: string) => {
+                  const tint = tenantAccent(trip.companyPrimaryColor);
+                  const info = p.cardInfo?.[trip.id];
+                  const lang = locale === 'ar' ? 'ar' : 'en';
+                  const bus = info ? [info.busMake, info.busModel, info.busYear ? String(info.busYear) : null].filter(Boolean).join(' ') : '';
+                  const seats = ar ? `${formatNumber(trip.totalSeats, lang)} مقعد` : `${trip.totalSeats} seats`;
+                  return (
+                    <li key={trip.id}>
+                      {reason ? <p className="mb-1.5 text-sm text-ink-secondary">{reason}</p> : null}
+                      <TripCard
+                        lang={locale}
+                        operator={{ name: name(trip.companyNameEn, trip.companyNameAr), onClick: () => p.onOperator(trip.companyId), ...ratingProps(trip.companyId), tile: { text: trip.companyLogoText.slice(0, 2).toUpperCase(), accent: tint?.accent ?? 'var(--ds-action-primary)', onAccent: tint?.onAccent ?? 'var(--ds-action-on-primary)' } }}
+                        departureText={formatClock(trip.departureTime, locale)}
+                        arrivalText={formatClock(trip.arrivalTime, locale)}
+                        durationMinutes={trip.durationMinutes}
+                        seatsLeft={trip.availableSeats}
+                        lowSeats={trip.availableSeats > 0 && trip.availableSeats <= 6}
+                        price={{ amount: trip.priceEgp, currency: 'EGP' }}
+                        priceLabel={p.freeFor?.[trip.id]?.available ? (ar ? 'مجاني مع اشتراكك' : 'Free with your plan') : undefined}
+                        priceNote={p.freeFor?.[trip.id]?.available ? (ar ? `${p.freeFor[trip.id]!.planName} · العادي ${formatMoney(trip.priceEgp, 'EGP', locale)}` : `${p.freeFor[trip.id]!.planName} · regular ${formatMoney(trip.priceEgp, 'EGP', locale)}`) : trip.roundTripPriceEgp !== undefined ? `${ar ? 'ذهاب وعودة' : 'Go & return'}: ${formatMoney(trip.roundTripPriceEgp, 'EGP', locale)}` : undefined}
+                        stops={[{ name: name(trip.originStopNameEn, trip.originStopNameAr) }, { name: name(trip.destStopNameEn, trip.destStopNameAr) }]}
+                        note={trip.busModel || undefined}
+                        facts={info && (info.driverFirstName || bus) ? { ...(info.driverFirstName ? { driver: { name: info.driverFirstName, label: ar ? 'السائق' : 'Driver' } } : {}), ...(bus ? { vehicle: { text: `${bus}, ${seats}`, label: ar ? 'الأتوبيس' : 'Bus' } } : {}) } : undefined}
+                        checkpoints={info && info.stopCount > 0 && p.loadStops ? {
+                          label: `${ar ? 'نقاط التوقف' : 'Stops'} (${formatNumber(info.stopCount, lang)})`,
+                          loadingLabel: ar ? 'جارٍ التحميل' : 'Loading stops', errorLabel: ar ? 'تعذر تحميل نقاط التوقف' : 'Could not load the stops',
+                          load: async () => (await p.loadStops!(trip.id))?.map((st) => ({
+                            name: st.name, time: formatClock(addMinutes(trip.departureTime, st.offsetMinutes), locale),
+                            ...(st.address ? { detail: st.address } : {}),
+                            ...(st.type !== 'both' ? { tag: st.type === 'pickup' ? (ar ? 'صعود' : 'Pickup') : (ar ? 'نزول' : 'Drop-off') } : {}),
+                          })) ?? null,
+                        } : undefined}
+                        seatsLeftLabel={(n) => `${n} ${t('seatsAvailable')}`}
+                        soldOutLabel={t('soldOut')}
+                        action={<Button disabled={trip.isFullyBooked} onClick={() => p.onBook(trip)}>{trip.isFullyBooked ? t('fullyBooked') : t('bookNow')}</Button>}
+                      />
+                    </li>
+                  );
+  };
+
   return (
     <main className="bg-surface-page text-ink-primary">
       <section aria-labelledby="mk-h" className="border-b border-line-default bg-surface-card">
@@ -140,6 +182,15 @@ export function MarketplaceMasarView(p: MarketplaceMasarViewProps) {
 
       {p.belowSearch}
 
+      {p.suggested && p.suggested.length > 0 ? (
+        <section aria-labelledby="mk-sug" className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+          <h2 id="mk-sug" className="mb-4 text-xl font-medium">{ar ? 'مقترحة ليك' : 'Suggested for you'}</h2>
+          <ul className="flex flex-col gap-4">
+            {p.suggested.map((x) => renderCard(x.trip, x.reason === 'subscription' ? (ar ? 'على خط اشتراكك' : 'On your subscribed route') : x.reason === 'return' ? (ar ? 'رحلة العودة لحجزك' : 'Return for your last trip') : (ar ? 'خط حجزته قبل كده' : 'A route you booked before')))}
+          </ul>
+        </section>
+      ) : null}
+
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[18rem_1fr] lg:px-8">
         <aside aria-label={t('filter')} className="hidden self-start rounded-ds-md border border-line-default bg-surface-card p-5 lg:block">
           <h2 className="mb-4 text-base font-medium">{t('filter')}</h2>
@@ -160,44 +211,7 @@ export function MarketplaceMasarView(p: MarketplaceMasarViewProps) {
           ) : (
             <>
               <ul className="flex flex-col gap-4">
-                {pageTrips.map((trip) => {
-                  const tint = tenantAccent(trip.companyPrimaryColor);
-                  const info = p.cardInfo?.[trip.id];
-                  const lang = locale === 'ar' ? 'ar' : 'en';
-                  const bus = info ? [info.busMake, info.busModel, info.busYear ? String(info.busYear) : null].filter(Boolean).join(' ') : '';
-                  const seats = ar ? `${formatNumber(trip.totalSeats, lang)} مقعد` : `${trip.totalSeats} seats`;
-                  return (
-                    <li key={trip.id}>
-                      <TripCard
-                        lang={locale}
-                        operator={{ name: name(trip.companyNameEn, trip.companyNameAr), onClick: () => p.onOperator(trip.companyId), ...ratingProps(trip.companyId), tile: { text: trip.companyLogoText.slice(0, 2).toUpperCase(), accent: tint?.accent ?? 'var(--ds-action-primary)', onAccent: tint?.onAccent ?? 'var(--ds-action-on-primary)' } }}
-                        departureText={formatClock(trip.departureTime, locale)}
-                        arrivalText={formatClock(trip.arrivalTime, locale)}
-                        durationMinutes={trip.durationMinutes}
-                        seatsLeft={trip.availableSeats}
-                        lowSeats={trip.availableSeats > 0 && trip.availableSeats <= 6}
-                        price={{ amount: trip.priceEgp, currency: 'EGP' }}
-                        priceLabel={p.freeFor?.[trip.id]?.available ? (ar ? 'مجاني مع اشتراكك' : 'Free with your plan') : undefined}
-                        priceNote={p.freeFor?.[trip.id]?.available ? (ar ? `${p.freeFor[trip.id]!.planName} · العادي ${formatMoney(trip.priceEgp, 'EGP', locale)}` : `${p.freeFor[trip.id]!.planName} · regular ${formatMoney(trip.priceEgp, 'EGP', locale)}`) : trip.roundTripPriceEgp !== undefined ? `${ar ? 'ذهاب وعودة' : 'Go & return'}: ${formatMoney(trip.roundTripPriceEgp, 'EGP', locale)}` : undefined}
-                        stops={[{ name: name(trip.originStopNameEn, trip.originStopNameAr) }, { name: name(trip.destStopNameEn, trip.destStopNameAr) }]}
-                        note={trip.busModel || undefined}
-                        facts={info && (info.driverFirstName || bus) ? { ...(info.driverFirstName ? { driver: { name: info.driverFirstName, label: ar ? 'السائق' : 'Driver' } } : {}), ...(bus ? { vehicle: { text: `${bus}, ${seats}`, label: ar ? 'الأتوبيس' : 'Bus' } } : {}) } : undefined}
-                        checkpoints={info && info.stopCount > 0 && p.loadStops ? {
-                          label: `${ar ? 'نقاط التوقف' : 'Stops'} (${formatNumber(info.stopCount, lang)})`,
-                          loadingLabel: ar ? 'جارٍ التحميل' : 'Loading stops', errorLabel: ar ? 'تعذر تحميل نقاط التوقف' : 'Could not load the stops',
-                          load: async () => (await p.loadStops!(trip.id))?.map((st) => ({
-                            name: st.name, time: formatClock(addMinutes(trip.departureTime, st.offsetMinutes), locale),
-                            ...(st.address ? { detail: st.address } : {}),
-                            ...(st.type !== 'both' ? { tag: st.type === 'pickup' ? (ar ? 'صعود' : 'Pickup') : (ar ? 'نزول' : 'Drop-off') } : {}),
-                          })) ?? null,
-                        } : undefined}
-                        seatsLeftLabel={(n) => `${n} ${t('seatsAvailable')}`}
-                        soldOutLabel={t('soldOut')}
-                        action={<Button disabled={trip.isFullyBooked} onClick={() => p.onBook(trip)}>{trip.isFullyBooked ? t('fullyBooked') : t('bookNow')}</Button>}
-                      />
-                    </li>
-                  );
-                })}
+                {pageTrips.map((trip) => renderCard(trip))}
               </ul>
               {pages > 1 ? (
                 <nav aria-label={ar ? 'التنقل بين الصفحات' : 'Pagination'} className="flex items-center justify-between">

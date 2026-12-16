@@ -12,7 +12,7 @@ import { CompanyProfileModal } from './CompanyProfileModal';
 import { BookingFlowModal } from '../public/BookingFlowModal';
 import { openBookingWizard } from '../../lib/book-redirect';
 import { isMockMode } from '../../lib/runtime';
-import { locationNameFromId } from '../../lib/real/adapters';
+import { locationNameFromId, marketplaceItemFromRow } from '../../lib/real/adapters';
 import { trackSearch } from '@/lib/analytics/client';
 import { buildSearchEvent } from '@/lib/analytics/search';
 import { QuietFooter } from '@/ds/shell/MarketplaceHeaderMasar';
@@ -20,6 +20,7 @@ import { SHELL_TEXT } from '@/ds/shell/text';
 import { formatYear } from '@/ds/format';
 import { DigitalTicketView } from '../public/DigitalTicketView';
 import { MarketplaceMasarView } from '../masar/MarketplaceMasarView';
+import { loadTripSuggestionsAction } from '@/features/trip-suggestions/actions';
 import { loadTripCardInfoAction, loadTripStopsAction, type TripCardInfo } from '@/features/trip-card/actions';
 import { MarketplaceFastTrips } from '@/features/fast-trips/MarketplaceFastTrips';
 
@@ -126,6 +127,15 @@ export const MasterMarketplace: React.FC = () => {
     return () => { live = false; };
   }, [trips]);
 
+  // Signed-in students get a strip picked from their own bookings and subscriptions (the database derives it from the session).
+  const [suggested, setSuggested] = useState<{ trip: MarketplaceTripItem; reason: 'subscription' | 'route' | 'return' }[]>([]);
+  useEffect(() => {
+    if (isMockMode() || !isAuthenticated) { setSuggested([]); return; }
+    let live = true;
+    loadTripSuggestionsAction().then((r) => { if (live) setSuggested(r.ok ? r.rows.map((x) => ({ trip: marketplaceItemFromRow(x), reason: x.reason })) : []); }, () => { if (live) setSuggested([]); });
+    return () => { live = false; };
+  }, [isAuthenticated]);
+
   // Subscribers see their own free trips labelled. The database decides (company, route, dates, daily limit); no labels for signed-out visitors or demo data.
   useEffect(() => {
     if (isMockMode() || !isAuthenticated || trips.length === 0) { setFreeFor({}); return; }
@@ -209,7 +219,7 @@ export const MasterMarketplace: React.FC = () => {
           locations={locations} companies={companies} params={searchParams} trips={trips} total={totalResults} loading={loading}
           page={currentPage} pageSize={pageSize} onPage={setCurrentPage}
           onSearch={handleSearch} onFilter={handleFilterChange} onReset={handleResetFilters}
-          freeFor={freeFor} companyRatings={companyRatings} cardInfo={cardInfo}
+          freeFor={freeFor} companyRatings={companyRatings} cardInfo={cardInfo} suggested={suggested}
           loadStops={async (id) => { const r = await loadTripStopsAction(id); return r.ok ? r.stops : null; }} onBook={handleStartBooking} onOperator={(cid) => setSelectedCompanyId(cid)}
         />
       </div>
