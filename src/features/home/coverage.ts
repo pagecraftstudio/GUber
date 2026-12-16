@@ -11,6 +11,8 @@ import { getEnv } from '@/lib/env';
 export const coverageRowSchema = z.object({
   company_name: z.string(), company_slug: z.string().regex(/^[a-z0-9](-?[a-z0-9])*$/),
   origin_name: z.string(), destination_name: z.string(),
+  // Optional so an older database (before 0111) still works; a bad path only loses the logo, never the row.
+  logo_path: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._/-]*$/).refine((v) => !v.includes('..')).nullish().catch(null),
   lowest_price: z.union([z.number(), z.string().regex(/^\d+(\.\d+)?$/)]), currency: z.string().length(3),
 });
 export type CoverageRow = z.infer<typeof coverageRowSchema>;
@@ -18,6 +20,10 @@ export type CoverageRow = z.infer<typeof coverageRowSchema>;
 /** A malformed row is dropped, never fatal. */
 export const parseCoverage = (data: unknown): CoverageRow[] =>
   (Array.isArray(data) ? data : []).flatMap((r) => { const p = coverageRowSchema.safeParse(r); return p.success ? [p.data] : []; });
+
+/** Public-bucket URL of a company logo, or null. Only the project's own storage host is ever produced. */
+export const logoUrl = (supabaseUrl: string, path: string | null | undefined): string | null =>
+  path ? `${supabaseUrl.replace(/\/+$/, '')}/storage/v1/object/public/company-public/${path.split('/').map(encodeURIComponent).join('/')}` : null;
 
 /** Cached 30 s (same freshness as the public trips API). A failure yields no rows: the home page just omits the list, it never errors. */
 export const getCoverage = unstable_cache(async (): Promise<CoverageRow[]> => {
