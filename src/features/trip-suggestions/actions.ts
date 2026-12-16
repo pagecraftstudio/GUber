@@ -26,3 +26,18 @@ export async function loadTripSuggestionsAction(): Promise<{ ok: true; rows: Tri
     return { ok: true, rows: z.array(row).parse(data ?? []).map((r) => ({ ...r, round_trip_price: r.round_trip_price ?? null, return_options: r.return_options ?? undefined })) };
   } catch { return { ok: false }; }
 }
+
+export interface RenewalNudge { subscriptionId: string; planName: string; companyName: string; validTo: string }
+const renewable = z.array(z.object({ subscription_id: z.uuid() }));
+const mine = z.array(z.object({ id: z.uuid(), plan_name: z.string(), company_name: z.string(), valid_to: z.string() }));
+
+/** Signed in: the caller's own subscriptions that can be renewed right now. Reuses the same RPCs as /my-subscriptions, so the window rules stay in one place. */
+export async function loadRenewalNudgesAction(): Promise<{ ok: true; nudges: RenewalNudge[] } | { ok: false }> {
+  try {
+    const db = await createClient();
+    const [a, b] = await Promise.all([db.rpc('my_renewable_subscriptions'), db.rpc('my_route_subscriptions')]);
+    if (a.error || b.error) return { ok: false };
+    const can = new Set(renewable.parse(a.data ?? []).map((r) => r.subscription_id));
+    return { ok: true, nudges: mine.parse(b.data ?? []).filter((s) => can.has(s.id)).map((s) => ({ subscriptionId: s.id, planName: s.plan_name, companyName: s.company_name, validTo: s.valid_to })) };
+  } catch { return { ok: false }; }
+}
