@@ -5,12 +5,13 @@ import { getCoverage, logoUrl } from '@/features/home/coverage';
 import { getRouteList } from '@/features/route-pages/data';
 import { routeLang } from '@/features/route-pages/copy';
 import { isBilingual } from '@/features/route-pages/schema';
+import { universityHubs } from '@/features/university-pages/hubs';
 import { readTenantConfig } from '@/lib/tenant/config';
 import { tenantUrl } from '@/lib/tenant/url';
 
 const T = {
-  en: { h: 'Companies and routes available now', to: 'to', from: 'From', routes: 'Popular routes' },
-  ar: { h: 'الشركات والخطوط المتاحة دلوقتي', to: 'إلى', from: 'من', routes: 'خطوط شائعة' },
+  en: { h: 'Companies and routes available now', to: 'to', from: 'From', hubs: 'Universities', routes: 'Popular routes' },
+  ar: { h: 'الشركات والخطوط المتاحة دلوقتي', to: 'إلى', from: 'من', hubs: 'الجامعات', routes: 'خطوط شائعة' },
 } as const;
 
 /** Real, current listings as server-rendered text and links (a card per company line, pills for universities and routes). Renders nothing when there is none. */
@@ -18,6 +19,7 @@ export async function HomeCoverage({ first = 'ar', only }: { first?: 'ar' | 'en'
   const [rows, routes] = await Promise.all([getCoverage(), getRouteList()]);
   if (rows.length === 0) return null;
   const cfg = readTenantConfig(process.env);
+  const hubs = universityHubs(routes);
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   return (
     <div className="mx-auto max-w-5xl space-y-16 px-4 pb-16 text-ink-primary">
@@ -43,6 +45,14 @@ export async function HomeCoverage({ first = 'ar', only }: { first?: 'ar' | 'en'
               </li>
             ))}
           </ul>
+          {hubs.length > 0 ? (
+            <div className="space-y-3">
+              <h3 className="text-lg font-medium text-ink-secondary">{T[l].hubs}</h3>
+              <ul className="flex flex-wrap gap-2">
+                {hubs.map((h) => <li key={h.slug}><a className={pillClass()} href={`${l === 'en' ? '/en' : ''}/universities/${h.slug}`}>{l === 'ar' ? `باص إلى ${h.ar}` : `Bus to ${h.en}`}</a></li>)}
+              </ul>
+            </div>
+          ) : null}
           {routes.length > 0 ? (
             <div className="space-y-3">
               <h3 className="text-lg font-medium text-ink-secondary">{T[l].routes}</h3>
