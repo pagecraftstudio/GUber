@@ -1,16 +1,16 @@
+import Image from 'next/image';
 import { formatMoney } from '@/ds/format';
 import { pillClass } from '@/ds/primitives/button-class';
-import { getCoverage } from '@/features/home/coverage';
+import { getCoverage, logoUrl } from '@/features/home/coverage';
 import { getRouteList } from '@/features/route-pages/data';
 import { routeLang } from '@/features/route-pages/copy';
 import { isBilingual } from '@/features/route-pages/schema';
-import { universityHubs } from '@/features/university-pages/hubs';
 import { readTenantConfig } from '@/lib/tenant/config';
 import { tenantUrl } from '@/lib/tenant/url';
 
 const T = {
-  en: { h: 'Companies and routes available now', to: 'to', from: 'From', hubs: 'Universities', routes: 'Popular routes' },
-  ar: { h: 'الشركات والخطوط المتاحة دلوقتي', to: 'إلى', from: 'من', hubs: 'الجامعات', routes: 'خطوط شائعة' },
+  en: { h: 'Companies and routes available now', to: 'to', from: 'From', routes: 'Popular routes' },
+  ar: { h: 'الشركات والخطوط المتاحة دلوقتي', to: 'إلى', from: 'من', routes: 'خطوط شائعة' },
 } as const;
 
 /** Real, current listings as server-rendered text and links (a card per company line, pills for universities and routes). Renders nothing when there is none. */
@@ -18,7 +18,7 @@ export async function HomeCoverage({ first = 'ar', only }: { first?: 'ar' | 'en'
   const [rows, routes] = await Promise.all([getCoverage(), getRouteList()]);
   if (rows.length === 0) return null;
   const cfg = readTenantConfig(process.env);
-  const hubs = universityHubs(routes);
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   return (
     <div className="mx-auto max-w-5xl space-y-16 px-4 pb-16 text-ink-primary">
       {(only ? [only] : first === 'ar' ? (['ar', 'en'] as const) : (['en', 'ar'] as const)).map((l) => (
@@ -28,7 +28,9 @@ export async function HomeCoverage({ first = 'ar', only }: { first?: 'ar' | 'en'
             {rows.map((r) => (
               <li key={`${r.company_slug}|${r.origin_name}|${r.destination_name}`} className="relative flex flex-col gap-5 rounded-ds-md border border-line-default bg-surface-card p-5 transition-colors duration-(--duration-ds-feedback) ease-ds hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus">
                 <div className="flex items-center gap-3">
-                  <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-ds-sm bg-brand-green-900 text-sm font-medium text-on-brand">{Array.from(r.company_name.trim())[0]}</span>
+                  {logoUrl(supabaseUrl, r.logo_path)
+                    ? <Image src={logoUrl(supabaseUrl, r.logo_path) as string} alt="" width={32} height={32} className="size-8 shrink-0 rounded-ds-sm border border-line-default bg-surface-card object-contain" />
+                    : <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-ds-sm bg-brand-green-900 text-sm font-medium text-on-brand">{Array.from(r.company_name.trim())[0]}</span>}
                   <a className="truncate text-base font-medium text-ink-primary no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none" href={tenantUrl(cfg, r.company_slug)}>{r.company_name}</a>
                 </div>
                 <div className="flex items-center gap-3 text-lg font-medium">
@@ -41,14 +43,6 @@ export async function HomeCoverage({ first = 'ar', only }: { first?: 'ar' | 'en'
               </li>
             ))}
           </ul>
-          {hubs.length > 0 ? (
-            <div className="space-y-3">
-              <h3 className="text-lg font-medium text-ink-secondary">{T[l].hubs}</h3>
-              <ul className="flex flex-wrap gap-2">
-                {hubs.map((h) => <li key={h.slug}><a className={pillClass()} href={`${l === 'en' ? '/en' : ''}/universities/${h.slug}`}>{l === 'ar' ? `باص إلى ${h.ar}` : `Bus to ${h.en}`}</a></li>)}
-              </ul>
-            </div>
-          ) : null}
           {routes.length > 0 ? (
             <div className="space-y-3">
               <h3 className="text-lg font-medium text-ink-secondary">{T[l].routes}</h3>
