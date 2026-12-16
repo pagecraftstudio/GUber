@@ -14,7 +14,7 @@ const setAmount = vi.fn(async (_id: string, _v: string) => ({ ok: true as const 
 const cancelTrip = vi.fn(async (_p: unknown, fd: FormData) => ({ status: 'success' as const, message: 'cancelled', nonce: 1, id: fd.get('id') }));
 const advance = vi.fn(async () => ({ status: 'success' as const, message: 'advanced', nonce: 2 }));
 vi.mock('../autosave-actions', () => ({ cancelBookingAction: (id: string) => cancelBooking(id), setPaymentStatusAction: (id: string, s: string) => setPaid(id, s), setAmountPaidAction: (id: string, v: string) => setAmount(id, v) }));
-vi.mock('../form-actions', () => ({ cancelTripFormAction: (p: unknown, fd: FormData) => cancelTrip(p, fd), advanceTripFormAction: () => advance(), deleteTripFormAction: async () => ({ status: 'success', message: 'deleted', nonce: 3 }) }));
+vi.mock('../form-actions', () => ({ cancelTripFormAction: (p: unknown, fd: FormData) => cancelTrip(p, fd), advanceTripFormAction: () => advance(), saveTripBagsFormAction: async () => ({ status: 'success', message: 'saved', nonce: 4 }), deleteTripFormAction: async () => ({ status: 'success', message: 'deleted', nonce: 3 }) }));
 
 import { TripsMasarView } from './TripsMasarView';
 import { BookingsMasarView } from './BookingsMasarView';
@@ -35,7 +35,7 @@ const wrap = (lang: 'en' | 'ar', ui: React.ReactElement) => <DsLangProvider valu
 
 const trip = (o: Partial<Trip> = {}): Trip => ({
   id: 't1', routeId: 'r1', busId: 'b1', driverId: 'd1', departureAt: '2026-11-11T06:30:00Z', arrivalAt: '2026-11-11T09:00:00Z', blockedUntil: '2026-11-11T09:30:00Z', bufferMinutes: 30,
-  templateId: null, outboundTripId: null, roundTripPrice: null, price: 180, capacity: 40, seatsBooked: 12, seatsAvailable: 28, status: 'scheduled', notes: null, createdAt: '', updatedAt: '',
+  templateId: null, outboundTripId: null, bags: { bagCapacity: 0, maxBagsPerPassenger: 0, bagOnlyEnabled: false, bagOnlyPrice: null }, roundTripPrice: null, price: 180, capacity: 40, seatsBooked: 12, seatsAvailable: 28, status: 'scheduled', notes: null, createdAt: '', updatedAt: '',
   route: { id: 'r1', name: 'Cairo to Galala', originName: 'Cairo', destinationName: 'Galala' }, bus: { id: 'b1', plateNumber: 'ABC 1234', capacity: 40 }, driver: { id: 'd1', fullName: 'Omar Hassan' }, ...o,
 });
 const tripsProps = (o = {}) => ({

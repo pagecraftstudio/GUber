@@ -98,7 +98,7 @@ export function TripsMasarView(p: TripsMasarViewProps) {
                 </div>
                 <DataTable<Trip> caption={formatDay(g.day, lang)} columns={cols(p.tz)} rows={g.trips} rowId={(x) => x.id}
                   actionsHeader={t.actions}
-                  rowActions={p.canWrite ? (x) => <TripActionsMasar tripId={x.id} status={x.status} label={`${x.route?.name ?? ''} ${formatTime(x.departureAt, lang, { timeZone: p.tz })}`.trim()} /> : undefined} />
+                  rowActions={p.canWrite ? (x) => <TripActionsMasar tripId={x.id} status={x.status} bags={x.bags} label={`${x.route?.name ?? ''} ${formatTime(x.departureAt, lang, { timeZone: p.tz })}`.trim()} /> : undefined} />
               </section>
             );
           })}

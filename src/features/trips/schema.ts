@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { pageQuerySchema } from '@/lib/db/pagination';
+import { BAG_PRICE_ISSUE, bagFields, bagOnlyNeedsPrice } from '@/features/bags/schema';
 import { atLeastOneField, idSchema, instantSchema, moneySchema, optionalText } from '@/lib/validation/common';
 
 const capacity = z.number().int().min(1).max(100);
@@ -59,8 +60,12 @@ export const tripUpdateSchema = atLeastOneField(
     price: moneySchema.optional(),
     capacity: capacity.optional(),
     notes: optionalText(1000),
+    bagCapacity: bagFields.bagCapacity.optional(),
+    maxBagsPerPassenger: bagFields.maxBagsPerPassenger.optional(),
+    bagOnlyEnabled: bagFields.bagOnlyEnabled.optional(),
+    bagOnlyPrice: bagFields.bagOnlyPrice.optional(),
   }),
-).refine((v) => v.departureAt === undefined || v.arrivalAt === undefined || Date.parse(v.arrivalAt) > Date.parse(v.departureAt), {
+).refine(bagOnlyNeedsPrice, BAG_PRICE_ISSUE).refine((v) => v.departureAt === undefined || v.arrivalAt === undefined || Date.parse(v.arrivalAt) > Date.parse(v.departureAt), {
   path: ['arrivalAt'],
   message: 'must_be_after_departure',
 });
