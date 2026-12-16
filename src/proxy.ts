@@ -5,6 +5,7 @@ import { readTenantConfig } from '@/lib/tenant/config';
 import { normalizeHost } from '@/lib/tenant/host';
 import { decideTenantRoute } from '@/lib/tenant/route';
 import { resolveCustomHost } from '@/lib/tenant/resolve-custom';
+import { PAGE_LANG_HEADER, pageLang } from '@/lib/locale/page-lang';
 
 /**
  * Coarse gate + session refresh. NOT the security boundary: real authorization happens in server guards
@@ -65,6 +66,8 @@ async function handleTenantHost(request: NextRequest): Promise<NextResponse | nu
 
 export async function proxy(request: NextRequest) {
   stripForgedTenantHeaders(request.headers);
+  const lang = pageLang(request.nextUrl.pathname);   // always overwrites an incoming value; the root layout reads it for <html lang>
+  if (lang) request.headers.set(PAGE_LANG_HEADER, lang); else request.headers.delete(PAGE_LANG_HEADER);
   const tenantResponse = await handleTenantHost(request);
   if (tenantResponse) return tenantResponse;
   if (request.nextUrl.pathname.startsWith(PUBLIC_DATA_PREFIX)) return NextResponse.next();
