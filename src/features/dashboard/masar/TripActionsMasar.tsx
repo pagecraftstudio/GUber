@@ -1,8 +1,10 @@
 'use client';
 import { useRef, useState } from 'react';
 import { Button } from '@/ds/primitives/Button';
-import { ConfirmDialog } from '@/ds/feedback/Dialog';
-import { advanceTripFormAction, cancelTripFormAction, deleteTripFormAction } from '../form-actions';
+import { ConfirmDialog, Modal } from '@/ds/feedback/Dialog';
+import { BagSettingsFields } from '@/features/bags/BagSettingsFields';
+import type { BagSettings } from '@/features/bags/schema';
+import { advanceTripFormAction, cancelTripFormAction, deleteTripFormAction, saveTripBagsFormAction } from '../form-actions';
 import type { FormState } from '../form-state';
 import { genericErrorText, TRIP_UI } from '../messages';
 import { useActionForm } from '../useActionForm';
@@ -14,7 +16,7 @@ import { canCancel, canDelete, nextStatus, type TripStatus } from '@/features/tr
  * Cancel and Delete (drafts only) each ask once in the shared ConfirmDialog (destructive tone focuses Keep first).
  * The database still decides what is allowed; its refusal is shown here.
  */
-export function TripActionsMasar({ tripId, status, label }: { tripId: string; status: TripStatus; label: string }) {
+export function TripActionsMasar({ tripId, status, label, bags }: { tripId: string; status: TripStatus; label: string; bags?: BagSettings }) {
   const lang = useDsLang();
   const T = TRIP_UI[lang];
   const next = nextStatus(status);
@@ -22,6 +24,8 @@ export function TripActionsMasar({ tripId, status, label }: { tripId: string; st
   const adv = useActionForm(advanceTripFormAction);
   const can = useActionForm(cancelTripFormAction, {});
   const del = useActionForm(deleteTripFormAction);
+  const [bagsOpen, setBagsOpen] = useState(false);
+  const bagsForm = useActionForm(saveTripBagsFormAction, {});
   const cancelForm = useRef<HTMLFormElement>(null);
   const deleteForm = useRef<HTMLFormElement>(null);
   const last: FormState = [adv.state, can.state, del.state].reduce((a, b) => (b.status !== 'idle' && (a.status === 'idle' || (b as { nonce: number }).nonce > (a as { nonce: number }).nonce) ? b : a));
@@ -39,9 +43,21 @@ export function TripActionsMasar({ tripId, status, label }: { tripId: string; st
             <Button type="submit" loading={adv.pending} aria-disabled={busy || undefined}>{adv.pending ? T.working : T.next[status as keyof typeof T.next]}{sr}</Button>
           </form>
         ) : null}
+        {bags ? <Button variant="secondary" disabled={busy} onClick={() => setBagsOpen(true)}>{lang === 'ar' ? 'الشنط' : 'Bags'}{sr}</Button> : null}
         {canCancel(status) ? <Button variant="secondary" disabled={busy} onClick={() => setConfirm('cancel')}>{T.cancel}{sr}</Button> : null}
         {canDelete(status) ? <Button variant="ghost" disabled={busy} onClick={() => setConfirm('delete')}>{T.del}{sr}</Button> : null}
       </div>
+      {bags ? (
+        <Modal open={bagsOpen} onClose={() => setBagsOpen(false)} title={lang === 'ar' ? 'إعدادات الشنط للرحلة' : 'Trip bag settings'}>
+          <form onSubmit={bagsForm.onSubmit} className="space-y-4 p-4">
+            <input type="hidden" name="id" value={tripId} />
+            <BagSettingsFields value={bags} />
+            {bagsForm.state.status === 'error' ? <p role="alert" className="text-sm text-status-error-fg">{genericErrorText(lang, bagsForm.state.code, bagsForm.state.detail)}</p> : null}
+            {bagsForm.state.status === 'success' ? <p role="status" className="text-sm text-status-success-fg">{lang === 'ar' ? 'تم الحفظ' : 'Saved'}</p> : null}
+            <Button type="submit" loading={bagsForm.pending}>{lang === 'ar' ? 'حفظ' : 'Save'}</Button>
+          </form>
+        </Modal>
+      ) : null}
       <form ref={cancelForm} onSubmit={can.onSubmit} hidden><input type="hidden" name="id" value={tripId} /></form>
       <form ref={deleteForm} onSubmit={del.onSubmit} hidden><input type="hidden" name="id" value={tripId} /></form>
       <ConfirmDialog open={confirm !== null} tone="destructive"

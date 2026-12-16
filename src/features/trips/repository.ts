@@ -1,3 +1,4 @@
+import { BAG_COLUMNS } from '@/features/bags/schema';
 import { mapColumns } from '@/lib/db/columns';
 import { rangeFor, type Page } from '@/lib/db/pagination';
 import { AppError } from '@/lib/errors';
@@ -28,6 +29,7 @@ const COLUMNS = {
   price: 'price',
   capacity: 'capacity',
   notes: 'notes',
+  ...BAG_COLUMNS,
 } as const;
 
 export const tripRepository: TripRepository = {

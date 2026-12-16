@@ -31,7 +31,7 @@ export default async function EditRoutePage({ params }: { params: Promise<{ id: 
       <PageHeader eyebrow="Network management" title={route.name} description={canWrite ? 'Edit the route and its stops.' : 'Route details and stops.'}
         action={<Link href="/dashboard/routes" className={pillClass()}><span aria-hidden className="rtl:rotate-180">←</span><T>Back to routes</T></Link>} />
       <div className="max-w-4xl">
-        <RouteForm route={{ id: route.id, name: route.name, code: route.code, originName: route.originName, destinationName: route.destinationName, description: route.description, returnRoute: returnRoute ? { id: returnRoute.id, name: returnRoute.name } : null }} stops={stops} usage={null} readOnly={!canWrite} places={await loadPlaces(ctx.db)} />
+        <RouteForm route={{ id: route.id, name: route.name, code: route.code, originName: route.originName, destinationName: route.destinationName, description: route.description, bags: route.bags, returnRoute: returnRoute ? { id: returnRoute.id, name: returnRoute.name } : null }} stops={stops} usage={null} readOnly={!canWrite} places={await loadPlaces(ctx.db)} />
       </div>
     </>
   );

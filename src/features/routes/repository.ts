@@ -1,3 +1,4 @@
+import { BAG_COLUMNS } from '@/features/bags/schema';
 import { mapColumns } from '@/lib/db/columns';
 import { rangeFor, type Page } from '@/lib/db/pagination';
 import { expectFound, expectMaybe, expectOne, expectPage } from '@/lib/db/query';
@@ -23,6 +24,7 @@ const COLUMNS = {
   destinationName: 'destination_name',
   description: 'description',
   isActive: 'is_active',
+  ...BAG_COLUMNS,
 } as const;
 
 export const routeRepository: RouteRepository = {

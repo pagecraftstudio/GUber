@@ -92,6 +92,12 @@ function parseStops(f: FormData): unknown {
     throw new AppError('validation', { detail: 'stops_not_a_list' });
   }
 }
+/** Bag settings, present only on forms that render BagSettingsFields (a route edit, the trip bags dialog). */
+function bagFieldsFromForm(f: FormData) {
+  if (!f.has('bagCapacity')) return {};
+  const price = str(f, 'bagOnlyPrice');
+  return { bagCapacity: num(f, 'bagCapacity'), maxBagsPerPassenger: num(f, 'maxBagsPerPassenger'), bagOnlyEnabled: str(f, 'bagOnlyEnabled') === 'true', bagOnlyPrice: price === '' ? null : Number(normalizeDigits(price)) };
+}
 const routeFields = (f: FormData) => ({ name: str(f, 'name'), code: str(f, 'code') || null, originName: str(f, 'originName'), destinationName: str(f, 'destinationName'), description: str(f, 'description') || null });
 
 /**
@@ -118,7 +124,7 @@ export async function saveRouteFormAction(_prev: FormState, f: FormData): Promis
   try {
     c = await ctx();
     if (id) {
-      await routeService.updateWithStops(c, id, routeFields(f), parseStops(f));
+      await routeService.updateWithStops(c, id, { ...routeFields(f), ...bagFieldsFromForm(f) }, parseStops(f));
     } else {
       const r = await routeService.createPair(c, routeFields(f), parseStops(f), returnSpec(f));
       createdId = r.route.id;
@@ -242,7 +248,7 @@ export async function linkDriverFormAction(_prev: FormState, f: FormData): Promi
 }
 
 /** Trip row actions. The id comes from the row; the company comes from the session; the NEXT status is computed server-side. */
-async function tripAction(work: (c: TenantServiceContext) => Promise<void>, message: 'advanced' | 'cancelled' | 'deleted'): Promise<FormState> {
+async function tripAction(work: (c: TenantServiceContext) => Promise<void>, message: 'advanced' | 'cancelled' | 'deleted' | 'saved'): Promise<FormState> {
   let c: TenantServiceContext | null = null;
   try {
     c = await ctx();
@@ -252,6 +258,9 @@ async function tripAction(work: (c: TenantServiceContext) => Promise<void>, mess
   }
   revalidatePath('/dashboard/trips');
   return successState(message);
+}
+export async function saveTripBagsFormAction(_prev: FormState, f: FormData): Promise<FormState> {
+  return tripAction(async (c) => { await tripService.update(c, str(f, 'id'), bagFieldsFromForm(f)); }, 'saved');
 }
 export async function advanceTripFormAction(_prev: FormState, f: FormData): Promise<FormState> {
   return tripAction(async (c) => { await tripService.advance(c, str(f, 'id'), str(f, 'expected')); }, 'advanced');

@@ -1,3 +1,4 @@
+import { toBagSettings, type BagSettings } from '@/features/bags/schema';
 export type TripStatus = 'draft' | 'scheduled' | 'boarding' | 'in_progress' | 'completed' | 'cancelled';
 
 type RouteEmbed = { id: string; name: string; origin_name: string; destination_name: string } | null;
@@ -15,6 +16,10 @@ export type TripRow = {
   blocked_until: string;
   template_id: string | null;
   outbound_trip_id: string | null;
+  bag_capacity: number;
+  max_bags_per_passenger: number;
+  bag_only_enabled: boolean;
+  bag_only_price: number | string | null;
   round_trip_price: number | null;
   price: number;
   capacity: number;
@@ -41,6 +46,7 @@ export type Trip = {
   templateId: string | null;
   /** Set on a RETURN option: the outbound trip it belongs to. */
   outboundTripId: string | null;
+  bags: BagSettings;
   /** Set on an OUTBOUND trip that offers go-and-return: price for both legs. `price` is then the go-only price. */
   roundTripPrice: number | null;
   price: number;
@@ -60,7 +66,7 @@ export type Trip = {
 };
 
 export const TRIP_SELECT =
-  'id,route_id,bus_id,driver_id,departure_at,arrival_at,buffer_minutes,blocked_until,template_id,outbound_trip_id,round_trip_price,price,capacity,seats_booked,status,notes,created_at,updated_at,route:routes(id,name,origin_name,destination_name),bus:buses(id,plate_number,capacity),driver:drivers(id,full_name)';
+  'id,route_id,bus_id,driver_id,departure_at,arrival_at,buffer_minutes,blocked_until,template_id,outbound_trip_id,bag_capacity,max_bags_per_passenger,bag_only_enabled,bag_only_price,round_trip_price,price,capacity,seats_booked,status,notes,created_at,updated_at,route:routes(id,name,origin_name,destination_name),bus:buses(id,plate_number,capacity),driver:drivers(id,full_name)';
 
 export const toTrip = (r: TripRow): Trip => ({
   id: r.id,
@@ -73,6 +79,7 @@ export const toTrip = (r: TripRow): Trip => ({
   bufferMinutes: r.buffer_minutes,
   templateId: r.template_id,
   outboundTripId: r.outbound_trip_id,
+  bags: toBagSettings(r),
   roundTripPrice: r.round_trip_price,
   price: r.price,
   capacity: r.capacity,

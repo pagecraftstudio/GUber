@@ -13,9 +13,11 @@ import { FORM_TEXT, fieldErrorText, ROUTE_UI } from './messages';
 import { issuesToMap, StopsEditor, type StopErrorMap } from './StopsEditor';
 import { useActionForm } from './useActionForm';
 import { PlaceField } from './PlaceField';
+import { BagSettingsFields } from '@/features/bags/BagSettingsFields';
+import type { BagSettings } from '@/features/bags/schema';
 import type { Place } from '@/features/places/types';
 
-export type RouteFormRoute = { id: string; name: string; code: string | null; originName: string; destinationName: string; description: string | null; returnRoute?: { id: string; name: string } | null };
+export type RouteFormRoute = { id: string; name: string; code: string | null; originName: string; destinationName: string; description: string | null; bags?: BagSettings; returnRoute?: { id: string; name: string } | null };
 
 /** Route fields + ordered stops in one form: one submit, one server action, one atomic stop save in Postgres. */
 export function RouteForm({ route, stops, usage, readOnly = false, places = [] }: { route?: RouteFormRoute; stops: Stop[]; usage: PlanUsage | null; readOnly?: boolean; places?: Place[] }) {
@@ -87,6 +89,7 @@ export function RouteForm({ route, stops, usage, readOnly = false, places = [] }
           <textarea id={`${uid}-d`} name="description" rows={2} maxLength={1000} defaultValue={route?.description ?? ''} className={inputClass(false)} />
         </div>
       </div>
+      {route?.bags && <BagSettingsFields value={route.bags} readOnly={readOnly} />}
       <StopsEditor rows={rows} setRows={setRows} errors={errors} listErrors={clientMap.list} showErrors={showErrors || Object.keys(serverMap).length > 0} readOnly={readOnly} />
       <input type="hidden" name="stops" value={serializeStops(rows)} />
       {creating && (

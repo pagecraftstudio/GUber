@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { pageQuerySchema } from '@/lib/db/pagination';
 import { stopListSaveSchema } from '@/features/stops/schema';
+import { BAG_PRICE_ISSUE, bagFields, bagOnlyNeedsPrice } from '@/features/bags/schema';
 import { atLeastOneField, boolParam, optionalText, text } from '@/lib/validation/common';
 
 // No company_id anywhere: tenant comes from the session, and strict objects reject it if a client sends it.
@@ -54,8 +55,12 @@ export const routeUpdateSchema = atLeastOneField(
     destinationName: fields.destinationName.optional(),
     description: fields.description,
     isActive: fields.isActive.optional(),
+    bagCapacity: bagFields.bagCapacity.optional(),
+    maxBagsPerPassenger: bagFields.maxBagsPerPassenger.optional(),
+    bagOnlyEnabled: bagFields.bagOnlyEnabled.optional(),
+    bagOnlyPrice: bagFields.bagOnlyPrice.optional(),
   }),
-);
+).refine(bagOnlyNeedsPrice, BAG_PRICE_ISSUE);
 export type RouteUpdate = z.output<typeof routeUpdateSchema>;
 
 export const routeListSchema = pageQuerySchema.extend({
