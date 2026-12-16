@@ -75,14 +75,16 @@ revoke all on function app_private.trip_bags_used(uuid) from public, anon, authe
 -- passenger bags: per-passenger limit and trip capacity. The trip row is locked so two concurrent bookings cannot both take the last space.
 create function app_private.bag_capacity_guard() returns trigger
 language plpgsql security definer set search_path = '' as $$
-declare t record;
+declare t record; used integer;
 begin
   if new.bags_count = 0 or new.status not in ('pending','confirmed') then return new; end if;
   select bag_capacity, max_bags_per_passenger into t from public.trips where id = new.trip_id and company_id = new.company_id for update;
   if new.bags_count > t.max_bags_per_passenger * new.seats_count then
     raise exception 'too many bags for this trip' using errcode = 'P0001';
   end if;
-  if app_private.trip_bags_used(new.trip_id) - case when tg_op = 'UPDATE' and old.status in ('pending','confirmed') then old.bags_count else 0 end + new.bags_count > t.bag_capacity then
+  used := app_private.trip_bags_used(new.trip_id);
+  if tg_op = 'UPDATE' and old.status in ('pending','confirmed') then used := used - old.bags_count; end if;
+  if used + new.bags_count > t.bag_capacity then
     raise exception 'no bag space left on this trip' using errcode = 'P0001';
   end if;
   return new;
@@ -93,7 +95,7 @@ create trigger bookings_bag_capacity before insert or update of bags_count, stat
 -- shipments: the trip must offer bag-only transport, stops belong to its route, and the bags must fit
 create function app_private.bag_shipment_guard() returns trigger
 language plpgsql security definer set search_path = '' as $$
-declare t record;
+declare t record; used integer;
 begin
   select route_id, bag_capacity, bag_only_enabled into t from public.trips where id = new.trip_id and company_id = new.company_id for update;
   if tg_op = 'INSERT' and not t.bag_only_enabled then
@@ -102,8 +104,9 @@ begin
   if exists (select 1 from public.route_stops rs where rs.id in (new.pickup_stop_id, new.dropoff_stop_id) and (rs.company_id <> new.company_id or rs.route_id <> t.route_id)) then
     raise exception 'stops must belong to the trip route' using errcode = 'P0001';
   end if;
-  if new.status in ('pending','confirmed') and
-     app_private.trip_bags_used(new.trip_id) - case when tg_op = 'UPDATE' and old.status in ('pending','confirmed') then old.bags_count else 0 end + new.bags_count > t.bag_capacity then
+  used := app_private.trip_bags_used(new.trip_id);
+  if tg_op = 'UPDATE' and old.status in ('pending','confirmed') then used := used - old.bags_count; end if;
+  if new.status in ('pending','confirmed') and used + new.bags_count > t.bag_capacity then
     raise exception 'no bag space left on this trip' using errcode = 'P0001';
   end if;
   return new;
