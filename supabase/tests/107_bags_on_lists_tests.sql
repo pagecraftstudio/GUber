@@ -3,7 +3,7 @@ select t.as_admin();
 delete from t.results where name like 's107: %';
 insert into auth.users (id, email) values (t.u(107001), 's107@test.dev') on conflict do nothing;
 insert into trips (id, company_id, route_id, bus_id, driver_id, departure_at, arrival_at, price, capacity, status, bag_capacity, max_bags_per_passenger) values
-  (t.u(107101), t.u(101), t.u(201), t.u(221), t.u(231), now() + interval '70 day', now() + interval '70 day 2 hours', 40, 10, 'scheduled', 5, 3);
+  (t.u(107101), t.u(101), t.u(201), t.u(221), t.u(231), now() + interval '1071 days', now() + interval '1071 days 2 hours', 40, 10, 'scheduled', 5, 3);
 
 select t.as_user(t.u(107001));
 select public.create_my_booking(t.u(107101), 1, 'List rider', '+201000107001', p_idempotency_key => 's107-a', p_bags => 2);
