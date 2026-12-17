@@ -16,13 +16,13 @@ type Done = Extract<StaffBookingActionResult, { ok: true }>;
 const T = {
   en: {
     title: 'New booking', desc: 'Book a seat for a passenger who called or walked in.', trip: 'Trip', pick: 'Choose a trip', none: 'No upcoming trips with free seats.', left: (n: string) => `${n} left`,
-    name: 'Passenger name', phone: 'Phone (01… or +20…)', seats: 'Seats', email: 'Email (optional)', notes: 'Notes (optional)', paid: 'Amount received now (optional)', paidHint: 'Leave empty if nothing was paid yet. You can record it later on the booking.',
+    name: 'Passenger name', phone: 'Phone (01… or +20…)', seats: 'Seats', bags: 'Bags (optional)', email: 'Email (optional)', notes: 'Notes (optional)', paid: 'Amount received now (optional)', paidHint: 'Leave empty if nothing was paid yet. You can record it later on the booking.',
     save: 'Create booking', saving: 'Booking…', booked: 'Booking created', ref: 'Reference', total: 'Total', received: 'Received', another: 'Another booking', all: 'All bookings',
     share: 'Share on WhatsApp', msg: (ref: string, trip: string) => `Your booking ${ref} is confirmed: ${trip}.`, amountProblem: 'The booking was created, but the amount was not recorded. Open the booking to record it.',
   },
   ar: {
     title: 'حجز جديد', desc: 'احجز مقعدًا لراكب اتصل أو حضر بنفسه.', trip: 'الرحلة', pick: 'اختر رحلة', none: 'لا توجد رحلات قادمة بها مقاعد متاحة.', left: (n: string) => `${n} متبقٍ`,
-    name: 'اسم الراكب', phone: 'الهاتف (01… أو ‎+20…)', seats: 'عدد المقاعد', email: 'البريد الإلكتروني (اختياري)', notes: 'ملاحظات (اختياري)', paid: 'المبلغ المستلم الآن (اختياري)', paidHint: 'اتركه فارغًا إن لم يُدفع شيء بعد. يمكنك تسجيله لاحقًا على الحجز.',
+    name: 'اسم الراكب', phone: 'الهاتف (01… أو ‎+20…)', seats: 'عدد المقاعد', bags: 'عدد الشنط (اختياري)', email: 'البريد الإلكتروني (اختياري)', notes: 'ملاحظات (اختياري)', paid: 'المبلغ المستلم الآن (اختياري)', paidHint: 'اتركه فارغًا إن لم يُدفع شيء بعد. يمكنك تسجيله لاحقًا على الحجز.',
     save: 'إنشاء الحجز', saving: 'جارٍ الحجز…', booked: 'تم إنشاء الحجز', ref: 'رقم الحجز', total: 'الإجمالي', received: 'المستلم', another: 'حجز آخر', all: 'كل الحجوزات',
     share: 'مشاركة عبر واتساب', msg: (ref: string, trip: string) => `تم تأكيد حجزك رقم ${ref}: ${trip}.`, amountProblem: 'تم إنشاء الحجز لكن لم يُسجَّل المبلغ. افتح الحجز لتسجيله.',
   },
@@ -87,6 +87,7 @@ export function StaffBookingView({ trips, tz, currency, maxSeats }: { trips: Sta
             <label className="block text-sm font-semibold">{t.phone}<input name="customerPhone" required inputMode="tel" dir="ltr" autoComplete="off" className={`${controlClass} mt-1`} /></label>
             <label className="block text-sm font-semibold">{t.seats}<input name="seats" type="number" required min={1} max={maxSeats} defaultValue={1} inputMode="numeric" className={`${controlClass} mt-1`} /></label>
           </div>
+          <label className="block text-sm font-semibold">{t.bags}<input name="bags" type="number" min={0} max={50} defaultValue={0} inputMode="numeric" className={`${controlClass} mt-1`} /></label>
           <label className="block text-sm font-semibold">{t.email}<input name="customerEmail" type="email" dir="ltr" autoComplete="off" className={`${controlClass} mt-1`} /></label>
           <label className="block text-sm font-semibold">{t.paid}<input name="amountReceived" inputMode="decimal" dir="ltr" autoComplete="off" className={`${controlClass} mt-1`} /><span className="mt-1 block text-xs font-normal text-ink-secondary">{t.paidHint}</span></label>
           <label className="block text-sm font-semibold">{t.notes}<textarea name="notes" maxLength={1000} rows={2} className={`${controlClass} mt-1`} /></label>

@@ -36,6 +36,8 @@ export const createBookingSchema = z
     customerName: text(1, 120),
     customerPhone: phoneSchema,
     seats: z.preprocess(integerFromInput, z.number().int().min(1).max(100)),
+    /** Bags declared on the booking. The database decides whether the trip allows them. */
+    bags: z.preprocess((v) => (v === '' || v == null ? 0 : integerFromInput(v)), z.number().int().min(0).max(50)).default(0),
     customerEmail: optionalEmail,
     university: optionalText(200),
     studentId: optionalIdentifier(100),

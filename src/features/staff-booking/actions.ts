@@ -24,7 +24,7 @@ export async function createStaffBookingAction(f: FormData): Promise<StaffBookin
     if (rawAmount && amount === null) return { ok: false, code: 'validation', detail: 'amount_invalid' };
     const r = await staffBookingService.create(ctx, {
       tripId: s(f, 'tripId'), customerName: s(f, 'customerName'), customerPhone: toE164Eg(normalizeDigits(s(f, 'customerPhone'))),
-      seats: s(f, 'seats'), customerEmail: s(f, 'customerEmail') || undefined, notes: s(f, 'notes') || undefined,
+      seats: s(f, 'seats'), bags: s(f, 'bags'), customerEmail: s(f, 'customerEmail') || undefined, notes: s(f, 'notes') || undefined,
       idempotencyKey: s(f, 'idempotencyKey') || undefined, ...(amount ? { amountReceived: amount } : {}),
     });
     revalidatePath('/dashboard/bookings'); revalidatePath('/dashboard/trips');
