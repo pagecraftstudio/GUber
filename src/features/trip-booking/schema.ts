@@ -20,6 +20,7 @@ export const bookTripSchema = z.strictObject({
   pickupStopId: idSchema.optional(),
   dropoffStopId: idSchema.optional(),
   notes: optional(1000),
+  bags: z.number().int().min(0).max(50).default(0),
   idempotencyKey: z.string().min(8).max(128),
 });
 export type BookTripInput = z.output<typeof bookTripSchema>;

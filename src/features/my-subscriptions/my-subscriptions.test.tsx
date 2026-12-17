@@ -101,7 +101,7 @@ describe('BookView', () => {
     await userEvent.selectOptions(await screen.findByLabelText('Go trip'), ID);
     await userEvent.click(screen.getByRole('button', { name: 'No, only the go trip' }));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }));
-    await waitFor(() => expect(bookA).toHaveBeenCalledWith(ID, ID, null, null));
+    await waitFor(() => expect(bookA).toHaveBeenCalledWith(ID, ID, null, null, 0));
     expect(await screen.findByText('Booked')).toBeTruthy();
   });
   it('returning requires a return trip', async () => {
@@ -118,7 +118,7 @@ describe('BookView', () => {
     await userEvent.selectOptions(screen.getByLabelText('Return trip'), ID2);
     expect(confirm.disabled).toBe(false);
     await userEvent.click(confirm);
-    await waitFor(() => expect(bookA).toHaveBeenCalledWith(ID, ID, ID2, null));
+    await waitFor(() => expect(bookA).toHaveBeenCalledWith(ID, ID, ID2, null, 0));
   });
   it('explains when no return trip fits', async () => {
     day({ goBooked: false, returnBooked: false }, [trip(ID, 6)]);
@@ -169,7 +169,7 @@ describe('service', () => {
   it('passes validated ids through', async () => {
     const { r, s } = mk();
     await s.book(c, { subscriptionId: ID, outboundTripId: ID2 });
-    expect(r.book).toHaveBeenCalledWith(c, { subscriptionId: ID, outboundTripId: ID2 });
+    expect(r.book).toHaveBeenCalledWith(c, { subscriptionId: ID, outboundTripId: ID2, bags: 0 });
   });
 });
 

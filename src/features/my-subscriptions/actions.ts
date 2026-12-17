@@ -48,8 +48,8 @@ export async function loadReturnOptionsAction(subscriptionId: string, outboundTr
 }
 
 /** returnTripId = null means "not returning with this company today": only the go seat is booked. */
-export async function bookSubscriberAction(subscriptionId: string, outboundTripId: string, returnTripId: string | null, captchaToken?: string | null) {
-  return run((c) => memberSubscriptionService.book(c, { subscriptionId, outboundTripId, ...(returnTripId ? { returnTripId } : {}) }), ['/my-subscriptions', `/my-subscriptions/${subscriptionId}/book`], { purpose: 'booking', token: captchaToken });
+export async function bookSubscriberAction(subscriptionId: string, outboundTripId: string, returnTripId: string | null, captchaToken?: string | null, bags = 0) {
+  return run((c) => memberSubscriptionService.book(c, { subscriptionId, outboundTripId, bags, ...(returnTripId ? { returnTripId } : {}) }), ['/my-subscriptions', `/my-subscriptions/${subscriptionId}/book`], { purpose: 'booking', token: captchaToken });
 }
 
 /** What the marketplace profile tab shows: the member's MASAR ID and a summary of their subscriptions. Everything comes from the session. */
