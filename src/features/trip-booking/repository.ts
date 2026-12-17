@@ -38,7 +38,7 @@ export const tripBookingRepository = {
   },
   /** One free seat covered by the caller's subscription. The database re-checks coverage, validity, the daily limit and capacity. */
   async bookFree({ db }: BookingDb, i: BookTripInput): Promise<BookedTrip> {
-    const { data, error } = await db.rpc('create_my_subscriber_trip_booking', { p_trip_id: i.tripId, p_pickup_stop_id: i.pickupStopId ?? null, p_dropoff_stop_id: i.dropoffStopId ?? null });
+    const { data, error } = await db.rpc('create_my_subscriber_trip_booking', { p_trip_id: i.tripId, p_pickup_stop_id: i.pickupStopId ?? null, p_dropoff_stop_id: i.dropoffStopId ?? null, p_bags: i.bags });
     if (error) throw mapDbError(error);
     return toBooked(data as BookingRow);
   },
@@ -46,7 +46,7 @@ export const tripBookingRepository = {
     const { data, error } = await db.rpc('create_my_booking', {
       p_trip_id: i.tripId, p_seats: i.seats, p_full_name: i.fullName, p_phone: i.phone, p_email: i.email ?? null, p_university: i.university ?? null,
       p_student_id: i.studentId ?? null, p_pickup_stop_id: i.pickupStopId ?? null, p_dropoff_stop_id: i.dropoffStopId ?? null,
-      p_idempotency_key: i.idempotencyKey, p_notes: i.notes ?? null,
+      p_idempotency_key: i.idempotencyKey, p_notes: i.notes ?? null, p_bags: i.bags,
     });
     if (error) throw mapDbError(error);
     return toBooked(data as BookingRow);

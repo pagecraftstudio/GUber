@@ -16,7 +16,7 @@ type Step = 'trip' | 'passenger' | 'review' | 'pay' | 'done';
 const T = {
   en: {
     title: 'Book a seat', steps: { trip: 'Trip', passenger: 'Passenger', review: 'Invoice', pay: 'Pay', done: 'Done' } as Record<Step, string>,
-    seats: 'Seats', name: 'Full name', phone: 'Phone (with country code)', email: 'Email (optional)', university: 'University (optional)', studentId: 'Student ID (optional)',
+    seats: 'Seats', bags: 'Bags (optional)', name: 'Full name', phone: 'Phone (with country code)', email: 'Email (optional)', university: 'University (optional)', studentId: 'Student ID (optional)',
     pickup: 'Pickup stop', dropoff: 'Drop-off stop', any: 'No preference', notes: 'Notes (optional)', next: 'Continue', back: 'Back', left: (n: string) => `${n} seats left`, departs: 'Departs',
     invoice: 'Invoice', unit: 'Price per seat', total: 'Total', passenger: 'Passenger', loading: 'Calculating…', confirm: 'Confirm and reserve', confirming: 'Reserving…',
     holdTitle: 'Your seats are held', holdText: (d: string) => `Send your payment proof before ${d} or the booking is cancelled automatically and the seats are released.`,
@@ -28,7 +28,7 @@ const T = {
   },
   ar: {
     title: 'احجز مقعدًا', steps: { trip: 'الرحلة', passenger: 'الراكب', review: 'الفاتورة', pay: 'الدفع', done: 'تم' } as Record<Step, string>,
-    seats: 'عدد المقاعد', name: 'الاسم الكامل', phone: 'الهاتف (مع رمز الدولة)', email: 'البريد الإلكتروني (اختياري)', university: 'الجامعة (اختياري)', studentId: 'رقم الطالب (اختياري)',
+    seats: 'عدد المقاعد', bags: 'عدد الشنط (اختياري)', name: 'الاسم الكامل', phone: 'الهاتف (مع رمز الدولة)', email: 'البريد الإلكتروني (اختياري)', university: 'الجامعة (اختياري)', studentId: 'رقم الطالب (اختياري)',
     pickup: 'نقطة الركوب', dropoff: 'نقطة النزول', any: 'بدون تفضيل', notes: 'ملاحظات (اختياري)', next: 'متابعة', back: 'رجوع', left: (n: string) => `${n} مقعد متبقٍ`, departs: 'المغادرة',
     invoice: 'الفاتورة', unit: 'سعر المقعد', total: 'الإجمالي', passenger: 'الراكب', loading: 'جارٍ الحساب…', confirm: 'تأكيد وحجز', confirming: 'جارٍ الحجز…',
     holdTitle: 'مقاعدك محجوزة', holdText: (d: string) => `أرسل إثبات الدفع قبل ${d} وإلا يُلغى الحجز تلقائيًا وتُحرَّر المقاعد.`,
@@ -42,7 +42,7 @@ const T = {
 
 /** A fresh key per booking ATTEMPT: a double click or a retry after a lost answer gets the same booking back instead of a second one. */
 const newKey = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `k-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-type Form = { seats: number; fullName: string; phone: string; email: string; university: string; studentId: string; pickup: string; dropoff: string; notes: string };
+type Form = { seats: number; bags: number; fullName: string; phone: string; email: string; university: string; studentId: string; pickup: string; dropoff: string; notes: string };
 
 function Steps({ lang, current, order }: { lang: Lang; current: Step; order: Step[] }) {
   const t = T[lang];
@@ -90,7 +90,7 @@ export function BookTripView({ lang, trip, stops, subscription, defaults }: { la
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const gate = useCaptchaGate('booking', lang);
-  const [form, setForm] = useState<Form>({ seats: 1, fullName: defaults.fullName, phone: defaults.phone, email: '', university: '', studentId: '', pickup: '', dropoff: '', notes: '' });
+  const [form, setForm] = useState<Form>({ seats: 1, bags: 0, fullName: defaults.fullName, phone: defaults.phone, email: '', university: '', studentId: '', pickup: '', dropoff: '', notes: '' });
   const [quote, setQuote] = useState<Quote | null>(null);
   const [booked, setBooked] = useState<BookedTrip | null>(null);
   const [payment, setPayment] = useState<PaymentInfo | null>(null);
@@ -115,7 +115,7 @@ export function BookTripView({ lang, trip, stops, subscription, defaults }: { la
     funnel.submit();
     start(async () => {
       const r = await bookTripAction({
-        tripId: trip.tripId, seats: form.seats, fullName: form.fullName, phone: form.phone, email: form.email, university: form.university, studentId: form.studentId,
+        tripId: trip.tripId, seats: form.seats, bags: form.bags, fullName: form.fullName, phone: form.phone, email: form.email, university: form.university, studentId: form.studentId,
         ...(form.pickup ? { pickupStopId: form.pickup } : {}), ...(form.dropoff ? { dropoffStopId: form.dropoff } : {}), notes: form.notes, idempotencyKey: key.current,
       }, gate.token).catch(() => ({ ok: false as const, code: 'internal' }));
       gate.spent();   // the pass is one-time: a retry needs a fresh challenge
@@ -207,6 +207,7 @@ export function BookTripView({ lang, trip, stops, subscription, defaults }: { la
             <label className={field}>{t.university}<input maxLength={200} value={form.university} onChange={(e) => set('university', e.target.value)} className={`${controlClass(false)} mt-1`} /></label>
             <label className={field}>{t.studentId}<input dir="ltr" maxLength={100} value={form.studentId} onChange={(e) => set('studentId', e.target.value)} className={`${controlClass(false)} mt-1`} /></label>
           </div>
+          <label className={field}>{t.bags}<input type="number" min={0} max={20} inputMode="numeric" value={form.bags} onChange={(e) => set('bags', Math.max(0, Math.min(20, Number(e.target.value) || 0)))} className={`${controlClass(false)} mt-1`} /></label>
           <label className={field}>{t.notes}<textarea rows={2} maxLength={1000} value={form.notes} onChange={(e) => set('notes', e.target.value)} className={`${controlClass(false)} mt-1`} /></label>
           {err}
           <div className="flex gap-2"><Button type="button" variant="secondary" onClick={() => setStep('trip')}>{t.back}</Button><Button type="submit" disabled={pending}>{pending ? t.loading : t.next}</Button></div>

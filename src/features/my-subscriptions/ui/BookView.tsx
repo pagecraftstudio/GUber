@@ -35,6 +35,7 @@ export function BookView({ lang, sub, today }: { lang: 'en' | 'ar'; sub: MySubsc
   const [rets, setRets] = useState<TripOption[] | null>(null);
   const [ret, setRet] = useState('');
   const [done, setDone] = useState(false);
+  const [bags, setBags] = useState(0);
   const load = useMemberAction(lang);
   const retLoad = useMemberAction(lang);
   const book = useMemberAction(lang);
@@ -49,7 +50,7 @@ export function BookView({ lang, sub, today }: { lang: 'en' | 'ar'; sub: MySubsc
   };
   const needReturn = returning === true;
   const canConfirm = go !== '' && returning !== null && (!needReturn || ret !== '') && !book.pending && gate.ready;
-  const confirm = () => { const token = gate.token; gate.spent(); book.run(() => bookSubscriberAction(sub.id, go, needReturn ? ret : null, token), () => { setDone(true); }); };
+  const confirm = () => { const token = gate.token; gate.spent(); book.run(() => bookSubscriberAction(sub.id, go, needReturn ? ret : null, token, bags), () => { setDone(true); }); };
 
   if (done) {
     return (
@@ -87,6 +88,9 @@ export function BookView({ lang, sub, today }: { lang: 'en' | 'ar'; sub: MySubsc
                 </fieldset>
               ) : null}
               {needReturn && rets !== null ? (rets.length === 0 ? <p className="text-sm text-ink-secondary">{t.noReturn}</p> : <TripSelect lang={lang} timeZone={sub.timeZone} label={t.returnTrip} trips={rets} value={ret} onChange={setRet} />) : null}
+              <label className="block text-sm font-medium">{lang === 'ar' ? 'عدد الشنط (اختياري)' : 'Bags (optional)'}
+                <input type="number" min={0} max={20} inputMode="numeric" value={bags} onChange={(e) => setBags(Math.max(0, Math.min(20, Number(e.target.value) || 0)))} className={`${controlClass(false)} mt-1 w-24`} />
+              </label>
               {gate.widget}
               <Err text={book.error} />
               <Button onClick={confirm} disabled={!canConfirm}>{t.confirm}</Button>

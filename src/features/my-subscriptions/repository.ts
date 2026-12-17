@@ -67,7 +67,7 @@ export const memberSubscriptionRepository = {
   },
   async book({ db }: MemberDb, i: BookInput): Promise<void> {
     const { error } = await db.rpc('create_my_subscriber_booking', {
-      p_subscription_id: i.subscriptionId, p_outbound_trip_id: i.outboundTripId, p_return_trip_id: i.returnTripId ?? null,
+      p_subscription_id: i.subscriptionId, p_outbound_trip_id: i.outboundTripId, p_return_trip_id: i.returnTripId ?? null, p_bags: i.bags,
     });
     if (error) throw mapDbError(error);
   },
