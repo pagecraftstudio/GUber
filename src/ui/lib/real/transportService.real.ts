@@ -9,7 +9,7 @@ import type { BookingDetailRow, CustomerBackend, PublicStopRow, PublicTripRow } 
 
 type CreateBookingArgs = {
   tripId: string; passengerName: string; passengerPhone: string; passengerCount: number; studentId?: string;
-  pickupStopId?: string; dropoffStopId?: string; idempotencyKey?: string; email?: string;
+  pickupStopId?: string; dropoffStopId?: string; idempotencyKey?: string; email?: string; bags?: number;
   // Accepted for call-site compatibility and deliberately IGNORED: companyId, customerId, fareEgp, status,
   // passengerNames. The server derives tenant, customer and price; per-passenger tickets are the next step.
   [ignored: string]: unknown;
@@ -103,13 +103,19 @@ export class RealTransportService {
     return (await this.backend.returnOptions(tripId)).map(returnOptionFromRow);
   }
 
+  /** Bag rules of a public trip for the booking form; null when the trip offers none or is not public. */
+  async getTripBagInfo(tripId: string): Promise<{ maxPerPassenger: number; bagsLeft: number } | null> {
+    const r = (await this.backend.tripBagInfo(tripId))[0];
+    return r && r.max_bags_per_passenger > 0 && r.bags_left > 0 ? { maxPerPassenger: r.max_bags_per_passenger, bagsLeft: r.bags_left } : null;
+  }
+
   // ---- write: through the booking RPCs only ----
   async createBooking(a: CreateBookingArgs): Promise<Booking> {
     const created = await this.backend.createBooking({
       tripId: a.tripId, seats: a.passengerCount || 1, fullName: a.passengerName.trim(),
       phoneE164: this.toE164(a.passengerPhone), email: a.email, studentId: a.studentId || undefined,
       pickupStopId: a.pickupStopId || undefined, dropoffStopId: a.dropoffStopId || undefined,
-      idempotencyKey: a.idempotencyKey ?? crypto.randomUUID(),
+      idempotencyKey: a.idempotencyKey ?? crypto.randomUUID(), bags: a.bags,
     });
     const trip = this.trips.get(created.trip_id);
     if (trip) this.trips.set(trip.id, { ...trip, bookedSeats: Math.min(trip.totalSeats, trip.bookedSeats + (created.idempotent_replay ? 0 : created.seats_count)) });
@@ -132,7 +138,7 @@ export class RealTransportService {
       phoneE164: this.toE164(a.passengerPhone), email: a.email, studentId: a.studentId || undefined,
       pickupStopId: a.pickupStopId || undefined, dropoffStopId: a.dropoffStopId || undefined,
       returnPickupStopId: a.returnPickupStopId || undefined, returnDropoffStopId: a.returnDropoffStopId || undefined,
-      idempotencyKey: a.idempotencyKey ?? crypto.randomUUID(),
+      idempotencyKey: a.idempotencyKey ?? crypto.randomUUID(), bags: a.bags,
     });
     const bump = (tripId: string) => {
       const t = this.trips.get(tripId);
