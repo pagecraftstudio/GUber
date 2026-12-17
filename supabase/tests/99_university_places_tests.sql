@@ -1,7 +1,7 @@
 -- 99: universities as places (0109). Requires 01 fixtures + 05 + 08 (A u(101) active+published, bus u(221), driver u(231)).
 select t.as_admin();
 delete from t.results where name like 's99: %';
-insert into routes (id, company_id, name, origin_name, destination_name) values (t.u(99001), t.u(101), 'S99 gate', 'الفيوم', 'جامعة الجلالة بوابة ١');
+insert into routes (id, company_id, name, origin_name, destination_name) values (t.u(99901), t.u(101), 'S99 gate', 'الفيوم', 'جامعة الجلالة بوابة ١');
 insert into routes (id, company_id, name, origin_name, destination_name) values (t.u(99002), t.u(101), 'S99 english', 'Fayoum', 'Galala University');
 insert into trips (id, company_id, route_id, bus_id, driver_id, departure_at, arrival_at, price, capacity, status)
   values (t.u(99101), t.u(101), t.u(99002), t.u(221), t.u(231), now() + interval '10 days', now() + interval '10 days 2 hours', 40, 5, 'scheduled');
@@ -18,7 +18,7 @@ select t.eq('s99: arabic name resolves to the university', app_private.resolve_p
 select t.eq('s99: gate alias resolves to the university', app_private.resolve_place('بوابة جامعة الجلالة رقم ١'), t.s99_uni());
 select t.eq('s99: the bare city name still resolves to the city, not the university', (select kind from public.places where id = app_private.resolve_place('الجلالة')), 'city');
 select t.eq('s99: ordinary city resolution is unchanged', (select slug from public.places where id = app_private.resolve_place('Cairo')), 'cairo');
-select t.eq('s99: route with the gate name gets the university id', (select destination_place_id from routes where id = t.u(99001)), t.s99_uni());
+select t.eq('s99: route with the gate name gets the university id', (select destination_place_id from routes where id = t.u(99901)), t.s99_uni());
 select t.eq('s99: route with the english name gets the university id', (select destination_place_id from routes where id = t.u(99002)), t.s99_uni());
 select t.eq('s99: suggestions list the university with kind', position('galala-university:university' in t.s99_sug('galala univ')) > 0, true);
 select t.eq('s99: arabic suggestion finds it too', position('galala-university:university' in t.s99_sug('جامعة الجلالة')) > 0, true);

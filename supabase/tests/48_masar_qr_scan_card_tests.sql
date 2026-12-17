@@ -141,7 +141,8 @@ select t.as_admin();
 select t.eq('confirm: ...and still exactly one scan row', t.cnt48($$select count(*) from route_subscription_scans where subscription_id = t.sub48()$$), 1::bigint);
 select t.eq('card after boarding: ok_boarded, boarding no longer offered', t.sc48(4891, t.mid48(3001), t.u(4851))->>'verdict', 'ok_boarded');
 select t.eq('card after boarding: can_board false', (t.sc48(4891, t.mid48(3001), t.u(4851))->>'can_board')::boolean, false);
-select t.eq('card on the RETURN trip shows the go leg already used today', (t.sc48(4891, t.mid48(3001), t.u(4852))->'subscription'->>'go_used')::boolean, true);
+-- The return trip is set 90 minutes ahead; within 90 minutes before midnight (company day) it falls on the NEXT day, where the go leg is not used, so the check only applies when both trips share a day.
+select t.eq('card on the RETURN trip shows the go leg already used today', case when app_private.company_day(t.u(101), (select departure_at from trips where id = t.u(4851))) = app_private.company_day(t.u(101), (select departure_at from trips where id = t.u(4852))) then (t.sc48(4891, t.mid48(3001), t.u(4852))->'subscription'->>'go_used')::boolean else true end, true);
 select t.eq('card on the RETURN trip: direction is return and boarding is allowed', t.sc48(4891, t.mid48(3001), t.u(4852))->'subscription'->>'direction' || '/' || (t.sc48(4891, t.mid48(3001), t.u(4852))->>'can_board'), 'return/true');
 
 -- 7. ticket QR through the same card, cancelled and expired states --------------------------------------------------------------------

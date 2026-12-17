@@ -158,9 +158,10 @@ select t.eq('s1: owner B sees no A fares', (select count(*) from shuttle_fares),
 
 -- 8. integrity -------------------------------------------------------------------------------------------------------------------------
 select t.as_admin();
-select t.raises('s1: a priced stop cannot be deleted', $$delete from route_stops where id = t.u(6901)$$, '23503');
+-- RESTRICT reports 23503 on Postgres 17 (production) and 23001 on 19; both mean the delete was refused by the foreign key.
+select t.eq('s1: a priced stop cannot be deleted', left(t.err_of($$delete from route_stops where id = t.u(6901)$$), 5) in ('23503', '23001'), true);
 select t.passes('s1: an unpriced stop can still be deleted', $$delete from route_stops where id = t.u(6903)$$);
-select t.raises('s1: a route with a service cannot be hard-deleted', $$delete from routes where id = t.u(201)$$, '23503');
+select t.eq('s1: a route with a service cannot be hard-deleted', left(t.err_of($$delete from routes where id = t.u(201)$$), 5) in ('23503', '23001'), true);
 -- plan downgrade must not trap the company: turning OFF works with the feature off, turning ON does not
 update plan_entitlements set bool_value = false where key = 'feature_shuttle_ops' and plan_id = (select id from plans where code = 'professional');
 select t.as_user(t.u(2));
