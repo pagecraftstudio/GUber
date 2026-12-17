@@ -5,8 +5,8 @@ insert into auth.users (id, email) values (t.u(106001), 's106a@test.dev'), (t.u(
 insert into route_stops (id, company_id, route_id, name, stop_order, stop_type) values
   (t.u(106011), t.u(101), t.u(201), 'S106 pick', 90, 'pickup'), (t.u(106012), t.u(101), t.u(201), 'S106 drop', 91, 'dropoff');
 insert into trips (id, company_id, route_id, bus_id, driver_id, departure_at, arrival_at, price, capacity, status, bag_capacity, max_bags_per_passenger, bag_only_enabled, bag_only_price) values
-  (t.u(106101), t.u(101), t.u(201), t.u(221), t.u(231), now() + interval '70 day', now() + interval '70 day 2 hours', 40, 10, 'scheduled', 5, 2, true, 25),
-  (t.u(106102), t.u(101), t.u(201), t.u(221), t.u(231), now() + interval '71 day', now() + interval '71 day 2 hours', 40, 10, 'scheduled', 5, 2, false, null);
+  (t.u(106101), t.u(101), t.u(201), t.u(221), t.u(231), now() + interval '1061 days', now() + interval '1061 days 2 hours', 40, 10, 'scheduled', 5, 2, true, 25),
+  (t.u(106102), t.u(101), t.u(201), t.u(221), t.u(231), now() + interval '1062 days', now() + interval '1062 days 2 hours', 40, 10, 'scheduled', 5, 2, false, null);
 
 select t.as_anon();
 select t.eq('s106: anon cannot request', left(t.err_of(format($$select public.create_my_bag_shipment(%L, 1, 's', '+201000106001', 'r', '+201000106002', %L, %L)$$, t.u(106101), t.u(106011), t.u(106012))), 5), '42501');

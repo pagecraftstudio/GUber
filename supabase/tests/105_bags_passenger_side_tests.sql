@@ -3,8 +3,8 @@ select t.as_admin();
 delete from t.results where name like 's105: %';
 insert into auth.users (id, email) values (t.u(105001), 's105@test.dev') on conflict do nothing;
 insert into trips (id, company_id, route_id, bus_id, driver_id, departure_at, arrival_at, price, capacity, status, bag_capacity, max_bags_per_passenger, bag_only_enabled, bag_only_price) values
-  (t.u(105101), t.u(101), t.u(201), t.u(221), t.u(231), now() + interval '60 day', now() + interval '60 day 2 hours', 40, 10, 'scheduled', 3, 2, true, 25),
-  (t.u(105102), t.u(101), t.u(201), t.u(221), t.u(231), now() + interval '61 day', now() + interval '61 day 2 hours', 40, 10, 'scheduled', 0, 0, false, null);
+  (t.u(105101), t.u(101), t.u(201), t.u(221), t.u(231), now() + interval '1051 days', now() + interval '1051 days 2 hours', 40, 10, 'scheduled', 3, 2, true, 25),
+  (t.u(105102), t.u(101), t.u(201), t.u(221), t.u(231), now() + interval '1052 days', now() + interval '1052 days 2 hours', 40, 10, 'scheduled', 0, 0, false, null);
 
 select t.as_anon();
 select t.eq('s105: anon reads bag info of a public trip', (select max_bags_per_passenger || ':' || bags_left || ':' || bag_only_enabled from public.public_trip_bag_info(array[t.u(105101)])), '2:3:true');

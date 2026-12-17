@@ -7,8 +7,8 @@ insert into routes (id, company_id, name, origin_name, destination_name) values 
 insert into route_stops (id, company_id, route_id, name, stop_order, stop_type) values
   (t.u(100011), t.u(101), t.u(100001), 'S100 a', 1, 'pickup'), (t.u(100012), t.u(101), t.u(100001), 'S100 b', 2, 'dropoff');
 insert into trips (id, company_id, route_id, bus_id, driver_id, departure_at, arrival_at, price, capacity, status) values
-  (t.u(100101), t.u(101), t.u(100001), t.u(221), t.u(231), now() + interval '5 days', now() + interval '5 days 2 hours', 40, 5, 'scheduled'),
-  (t.u(100102), t.u(101), t.u(100001), t.u(221), t.u(231), now() + interval '6 days', now() + interval '6 days 2 hours', 40, 5, 'draft');
+  (t.u(100101), t.u(101), t.u(100001), t.u(221), t.u(231), now() + interval '1001 days', now() + interval '1001 days 2 hours', 40, 5, 'scheduled'),
+  (t.u(100102), t.u(101), t.u(100001), t.u(221), t.u(231), now() + interval '1002 days', now() + interval '1002 days 2 hours', 40, 5, 'draft');
 create function t.s100(p_ids uuid[]) returns text language plpgsql as $$
 declare r text;
 begin perform t.as_anon();
@@ -22,6 +22,6 @@ select t.eq('s100: unknown id returns nothing', t.s100(array[t.u(999999)]), '');
 update drivers set status = 'inactive' where id = t.u(231);
 select t.eq('s100: inactive driver is not named', t.s100(array[t.u(100101)]), t.u(100101)::text || ':Mercedes:Tourismo:2022:-:2');
 update drivers set status = 'active' where id = t.u(231);
-update companies set status = 'suspended' where id = t.u(101);
+update companies set status = 'suspended', suspended_at = now(), suspension_reason = 'test' where id = t.u(101);
 select t.eq('s100: suspended company returns nothing', t.s100(array[t.u(100101)]), '');
-update companies set status = 'active' where id = t.u(101);
+update companies set status = 'active', suspended_at = null, suspension_reason = null where id = t.u(101);

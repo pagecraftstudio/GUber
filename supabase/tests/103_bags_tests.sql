@@ -6,8 +6,8 @@ insert into route_stops (id, company_id, route_id, name, stop_order, stop_type) 
   (t.u(103011), t.u(101), t.u(103001), 'S103 a', 1, 'pickup'), (t.u(103012), t.u(101), t.u(103001), 'S103 b', 2, 'dropoff');
 insert into trips (id, company_id, route_id, bus_id, driver_id, departure_at, arrival_at, price, capacity, status,
                    bag_capacity, max_bags_per_passenger, bag_only_enabled, bag_only_price) values
-  (t.u(103101), t.u(101), t.u(103001), t.u(221), t.u(231), now() + interval '5 days', now() + interval '5 days 2 hours', 40, 10, 'scheduled', 4, 2, true, 15),
-  (t.u(103102), t.u(101), t.u(103001), t.u(221), t.u(231), now() + interval '6 days', now() + interval '6 days 2 hours', 40, 10, 'scheduled', 0, 0, false, null);
+  (t.u(103101), t.u(101), t.u(103001), t.u(221), t.u(231), now() + interval '1031 days', now() + interval '1031 days 2 hours', 40, 10, 'scheduled', 4, 2, true, 15),
+  (t.u(103102), t.u(101), t.u(103001), t.u(221), t.u(231), now() + interval '1032 days', now() + interval '1032 days 2 hours', 40, 10, 'scheduled', 0, 0, false, null);
 insert into customers (id, company_id, full_name, phone) values (t.u(103021), t.u(101), 'S103 rider', '+201001110301');
 
 select t.raises('s103: bag-only needs a price', $$update trips set bag_only_enabled = true, bag_only_price = null where id = t.u(103102)$$, '23514');
