@@ -15,7 +15,9 @@ export interface BookingMasarViewProps {
   open: boolean; onClose: () => void; onSubmit: (e: FormEvent) => void;
   routeTitle: string; departureDate: string; departureTime: string;
   /** Bag rules for this trip; null hides the field. maxBags already accounts for passengers and space left. */
-  bagInfo?: { maxPerPassenger: number; bagsLeft: number } | null; maxBags?: number; bags?: number; setBags?: (n: number) => void;
+  bagInfo?: { maxPerPassenger: number; bagsLeft: number; bagOnlyPrice: number | null } | null; maxBags?: number; bags?: number; setBags?: (n: number) => void;
+  /** Opens the bags-only request dialog; shown when the trip offers bag-only transport. */
+  onSendBags?: () => void;
   availableSeats: number; isFullyBooked: boolean; loading: boolean; guestBlocked: boolean;
   signedInAs: { name: string; email?: string } | null; onSignIn: () => void; onBookForOther?: () => void;
   values: { name: string; phone: string; studentId: string };
@@ -127,7 +129,7 @@ export function BookingMasarView(p: BookingMasarViewProps) {
             : <p role="note" className="text-[13px] text-ink-muted">{ar ? 'سيتم إصدار تذكرة منفصلة لكل مقعد. حاليًا تُسجَّل بيانات صاحب الحجز فقط لجميع التذاكر.' : 'A separate ticket is issued for each seat. Currently, the booking holder’s details are recorded for all tickets.'}</p>) : null}
         </fieldset>
 
-        {p.bagInfo && p.setBags ? (
+        {p.bagInfo && p.setBags && p.bagInfo.maxPerPassenger > 0 ? (
           <fieldset className="flex flex-col gap-3 border-t border-line-default pt-5" disabled={blocked} aria-describedby="bag-hint">
             <legend className="mb-1 text-base font-medium">{ar ? 'عدد الشنط' : 'Bags'}</legend>
             <div className="grid grid-cols-5 gap-2">
@@ -138,6 +140,13 @@ export function BookingMasarView(p: BookingMasarViewProps) {
             <p id="bag-hint" className="text-[13px] text-ink-muted">{ar ? `لحد ${localDigits(String(p.bagInfo.maxPerPassenger), locale)} شنطة للراكب، من غير رسوم.` : `Up to ${p.bagInfo.maxPerPassenger} per passenger, no extra charge.`}</p>
             {p.errors.bags ? <p role="alert" className="text-[13px] text-status-error-fg">{p.errors.bags}</p> : null}
           </fieldset>
+        ) : null}
+
+        {p.bagInfo?.bagOnlyPrice != null && p.onSendBags ? (
+          <p className="border-t border-line-default pt-5 text-[13px] text-ink-secondary">
+            {ar ? 'عايز تبعت شنط من غير مقعد؟ ' : 'Only sending bags, no seat? '}
+            <button type="button" onClick={p.onSendBags} className="font-medium text-action underline underline-offset-4">{ar ? `ابعت شنط بس (${money(p.bagInfo.bagOnlyPrice)} للشنطة)` : `Send bags only (${money(p.bagInfo.bagOnlyPrice)} per bag)`}</button>
+          </p>
         ) : null}
 
         <dl className="flex flex-col gap-2 border-t border-line-default pt-5 text-sm">

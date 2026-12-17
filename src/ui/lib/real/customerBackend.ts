@@ -46,6 +46,11 @@ export interface CreateBookingInput {
   idempotencyKey: string; notes?: string; bags?: number;
 }
 export interface TripBagInfoRow { trip_id: string; max_bags_per_passenger: number; bags_left: number; bag_only_enabled: boolean; bag_only_price: number | string | null }
+export interface CreateBagShipmentInput {
+  tripId: string; bags: number; senderName: string; senderPhoneE164: string; receiverName: string; receiverPhoneE164: string;
+  pickupStopId: string; dropoffStopId: string; idempotencyKey: string; notes?: string;
+}
+export interface CreatedBagShipment { id: string; reference: string; status: string; bags_count: number; total_amount: number | string; currency: string; idempotent_replay: boolean }
 export interface SearchInput { origin?: string; destination?: string; date?: string; companyId?: string; limit?: number; offset?: number }
 
 export type BackendErrorCode =
@@ -186,6 +191,12 @@ export function createCustomerBackend(client: SupabaseClient, fetchImpl: FetchLi
       }),
     /** What the booking form needs about bags for one public trip (max per passenger, space left, bag-only offer). Empty when the trip is not public. */
     tripBagInfo: (tripId: string) => rpc<TripBagInfoRow[]>(client, 'public_trip_bag_info', { p_trip_ids: [tripId] }),
+    /** A bag-only request: no seat. Company and customer come from the trip and the session; the price is computed by the database. */
+    createBagShipment: (i: CreateBagShipmentInput) =>
+      rpc<CreatedBagShipment>(client, 'create_my_bag_shipment', {
+        p_trip_id: i.tripId, p_bags: i.bags, p_sender_name: i.senderName, p_sender_phone: i.senderPhoneE164, p_receiver_name: i.receiverName,
+        p_receiver_phone: i.receiverPhoneE164, p_pickup_stop_id: i.pickupStopId, p_dropoff_stop_id: i.dropoffStopId, p_idempotency_key: i.idempotencyKey, p_notes: i.notes ?? null,
+      }),
     cancelBooking: (bookingId: string, reason?: string) =>
       rpc<{ id: string; status: string; already_cancelled: boolean; seats_released: number }>(client, 'cancel_my_booking', {
         p_booking_id: bookingId, p_reason: reason ?? null,

@@ -7,6 +7,7 @@ import {
 } from './adapters';
 import type { BookingDetailRow, CustomerBackend, PublicStopRow, PublicTripRow } from './customerBackend';
 
+export type TripBagInfo = { maxPerPassenger: number; bagsLeft: number; bagOnlyPrice: number | null };
 type CreateBookingArgs = {
   tripId: string; passengerName: string; passengerPhone: string; passengerCount: number; studentId?: string;
   pickupStopId?: string; dropoffStopId?: string; idempotencyKey?: string; email?: string; bags?: number;
@@ -104,9 +105,24 @@ export class RealTransportService {
   }
 
   /** Bag rules of a public trip for the booking form; null when the trip offers none or is not public. */
-  async getTripBagInfo(tripId: string): Promise<{ maxPerPassenger: number; bagsLeft: number } | null> {
+  async getTripBagInfo(tripId: string): Promise<TripBagInfo | null> {
     const r = (await this.backend.tripBagInfo(tripId))[0];
-    return r && r.max_bags_per_passenger > 0 && r.bags_left > 0 ? { maxPerPassenger: r.max_bags_per_passenger, bagsLeft: r.bags_left } : null;
+    if (!r || r.bags_left <= 0) return null;
+    const bagOnlyPrice = r.bag_only_enabled && r.bag_only_price !== null ? Number(r.bag_only_price) : null;
+    return r.max_bags_per_passenger > 0 || bagOnlyPrice !== null ? { maxPerPassenger: r.max_bags_per_passenger, bagsLeft: r.bags_left, bagOnlyPrice } : null;
+  }
+
+  /** Pickup and drop-off choices for a bag-only request: the trip's active stops in route order. */
+  async getTripStopOptions(tripId: string): Promise<{ id: string; name: string; order: number; type: 'pickup' | 'dropoff' | 'both' }[]> {
+    return (await this.backend.tripStops(tripId)).map((s) => ({ id: s.stop_id, name: s.name, order: s.stop_order, type: s.stop_type }));
+  }
+
+  async createBagRequest(a: { tripId: string; bags: number; senderName: string; senderPhone: string; receiverName: string; receiverPhone: string; pickupStopId: string; dropoffStopId: string; idempotencyKey: string; notes?: string }): Promise<{ reference: string; total: number; currency: string }> {
+    const c = await this.backend.createBagShipment({
+      tripId: a.tripId, bags: a.bags, senderName: a.senderName.trim(), senderPhoneE164: this.toE164(a.senderPhone), receiverName: a.receiverName.trim(),
+      receiverPhoneE164: this.toE164(a.receiverPhone), pickupStopId: a.pickupStopId, dropoffStopId: a.dropoffStopId, idempotencyKey: a.idempotencyKey, notes: a.notes || undefined,
+    });
+    return { reference: c.reference, total: Number(c.total_amount), currency: c.currency };
   }
 
   // ---- write: through the booking RPCs only ----

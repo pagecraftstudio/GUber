@@ -11,6 +11,7 @@ import { obtainCaptchaPassAction } from '@/features/captcha/actions';
 import { errorText } from '@/features/my-subscriptions/ui/text';
 
 import { BookingMasarView } from '../masar/BookingMasarView';
+import { BagRequestModal } from './BagRequestModal';
 
 
 interface BookingFlowModalProps {
@@ -70,7 +71,8 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
 
   // Bags: shown only when the company allows them on this trip and there is space left (real backend only).
   const [bags, setBags] = useState(0);
-  const [bagInfo, setBagInfo] = useState<{ maxPerPassenger: number; bagsLeft: number } | null>(null);
+  const [bagInfo, setBagInfo] = useState<{ maxPerPassenger: number; bagsLeft: number; bagOnlyPrice: number | null } | null>(null);
+  const [bagRequestOpen, setBagRequestOpen] = useState(false);
   useEffect(() => {
     setBags(0); setBagInfo(null);
     if (!isOpen || !trip || isMockMode()) return;
@@ -229,6 +231,7 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
   };
 
   return (
+    <>
     <BookingMasarView
       open={isOpen} onClose={onClose} onSubmit={handleSubmit}
       routeTitle={`${locale === 'ar' ? route?.originCityAr : route?.originCityEn} → ${locale === 'ar' ? route?.destCityAr : route?.destCityEn}`}
@@ -242,9 +245,15 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
       showStudentId={isMockMode()} count={passengerCount} setCount={setPassengerCount}
       extraNames={extraPassengerNames} setExtraName={handleApplyCompanion} showExtraNames={isMockMode()}
       offersRoundTrip={offersRoundTrip} roundTrip={roundTrip} setRoundTrip={setRoundTrip} roundTripPrice={roundTripFare}
-      bagInfo={bagInfo} maxBags={maxBags} bags={bags} setBags={setBags}
+      bagInfo={bagInfo} maxBags={maxBags} bags={bags} setBags={setBags} onSendBags={() => setBagRequestOpen(true)}
       returnOptions={returnOptions} returnsError={returnsError} returnTripId={returnTripId} setReturnTripId={setReturnTripId}
       oneWayFare={baseFarePerPassenger} saving={saving} discount={discountPerPassenger} total={finalFare} errors={errors}
     />
+    {bagInfo?.bagOnlyPrice != null ? (
+      <BagRequestModal open={bagRequestOpen} onClose={() => setBagRequestOpen(false)} tripId={trip.id}
+        routeTitle={`${locale === 'ar' ? route?.originCityAr : route?.originCityEn} → ${locale === 'ar' ? route?.destCityAr : route?.destCityEn}`}
+        pricePerBag={bagInfo.bagOnlyPrice} bagsLeft={bagInfo.bagsLeft} />
+    ) : null}
+    </>
   );
 };
