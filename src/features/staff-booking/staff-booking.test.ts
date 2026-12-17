@@ -71,3 +71,13 @@ describe('staffBookingService', () => {
     expect(setAmountPaid).not.toHaveBeenCalled();
   });
 });
+
+describe('staffBookingSchema bags', () => {
+  it('defaults to 0, reads form text, and bounds 0..50', () => {
+    expect(staffBookingSchema.parse(BASE).bags).toBe(0);
+    expect(staffBookingSchema.parse({ ...BASE, bags: '' }).bags).toBe(0);
+    expect(staffBookingSchema.parse({ ...BASE, bags: '3' }).bags).toBe(3);
+    expect(staffBookingSchema.safeParse({ ...BASE, bags: -1 }).success).toBe(false);
+    expect(staffBookingSchema.safeParse({ ...BASE, bags: 51 }).success).toBe(false);
+  });
+});

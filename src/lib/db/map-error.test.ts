@@ -102,3 +102,11 @@ describe('mapDbError: rate limiter (0020, SQLSTATE PT429)', () => {
     });
   });
 });
+
+describe('bag rule messages (P0001)', () => {
+  it.each(['too many bags for this trip', 'no bag space left on this trip'])('%s is a business rule, not internal', (m) => {
+    const r = e('P0001', m);
+    expect(r.code).toBe('business_rule');
+    expect(r.detail).toBe('bags_unavailable');
+  });
+});

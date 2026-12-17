@@ -79,7 +79,7 @@ export const bookingRepository: BookingRepository = {
         p_trip_id: i.tripId, p_customer_name: i.customerName, p_customer_phone: i.customerPhone, p_seats: i.seats,
         p_customer_email: i.customerEmail ?? null, p_university: i.university ?? null, p_student_id: i.studentId ?? null,
         p_pickup_stop_id: i.pickupStopId ?? null, p_dropoff_stop_id: i.dropoffStopId ?? null,
-        p_idempotency_key: i.idempotencyKey ?? null, p_notes: i.notes ?? null, p_status: i.status,
+        p_idempotency_key: i.idempotencyKey ?? null, p_notes: i.notes ?? null, p_status: i.status, p_bags: i.bags,
       }),
     );
     return toBookingCreated(r);
