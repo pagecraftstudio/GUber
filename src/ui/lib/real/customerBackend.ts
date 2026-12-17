@@ -32,7 +32,7 @@ export interface BookingDetailRow {
   seats_count: number; total_amount: number | string; currency: string; status: string; payment_status: string;
   created_at: string; cancelled_at: string | null;
   origin_name: string; destination_name: string; departure_at: string; arrival_at: string; trip_status: string;
-  pickup_stop_name: string | null; dropoff_stop_name: string | null; can_cancel: boolean;
+  pickup_stop_name: string | null; dropoff_stop_name: string | null; can_cancel: boolean; bags_count: number;
 }
 /** my_ticket_qr row. qr_payload is a FRESH one-time-issued token (the database keeps only its hash); null for a ticket that already boarded. */
 export interface TicketQrRow { ticket_id: string; ticket_index: number; status: 'valid' | 'boarded'; qr_payload: string | null }

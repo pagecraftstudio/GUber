@@ -128,7 +128,7 @@ const UI_BOOKING_STATUS: Record<string, Booking['status']> = {
 export function bookingFromDetail(d: BookingDetailRow, customerId: string): Booking {
   return {
     id: d.id, bookingReference: d.reference, companyId: d.company_id, customerId, tripId: d.trip_id,
-    passengerName: '', passengerPhone: '', passengerCount: d.seats_count, fareEgp: Number(d.total_amount),
+    passengerName: '', passengerPhone: '', passengerCount: d.seats_count, bagsCount: d.bags_count ?? 0, fareEgp: Number(d.total_amount),
     status: UI_BOOKING_STATUS[d.status] ?? 'pending', pickupStopId: '', dropoffStopId: '',
     createdAt: d.created_at, qrTicketToken: '', passengers: [], canCancel: d.can_cancel,
   };
