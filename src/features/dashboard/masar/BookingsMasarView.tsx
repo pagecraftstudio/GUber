@@ -55,7 +55,7 @@ export function BookingsMasarView(p: BookingsMasarViewProps) {
         <span className="text-[13px] text-ink-secondary">{b.customer?.phone ? <Identifier value={b.customer.phone} /> : '—'}</span>
         {b.customer?.studentId ? <span className="text-[13px] text-ink-muted"><Identifier value={b.customer.studentId} />{b.customer.university ? ` · ${b.customer.university}` : ''}</span> : null}</div>) },
     ...(withTrip ? [{ key: 'trip', header: t.trip, cell: (b: Booking) => <div className="flex flex-col"><span>{b.trip?.routeName ?? '—'}</span>{b.trip ? <span className="text-[13px] text-ink-secondary">{formatDateTime(b.trip.departureAt, lang, { timeZone: p.tz })}</span> : null}</div> } as Column<Booking>] : []),
-    { key: 'seats', header: t.seats, numeric: true, cell: (b) => formatNumber(b.seatsCount, lang) },
+    { key: 'seats', header: t.seats, numeric: true, cell: (b) => <div className="flex flex-col items-end"><span>{formatNumber(b.seatsCount, lang)}</span>{b.bagsCount > 0 ? <span className="text-[13px] text-ink-muted">{formatNumber(b.bagsCount, lang)} {lang === 'ar' ? 'شنطة' : b.bagsCount === 1 ? 'bag' : 'bags'}</span> : null}</div> },
     { key: 'pay', header: t.payment, cell: (b) => <PaymentCellMasar b={b} canWrite={p.canWrite} /> },
     { key: 'board', header: t.boarding, cell: (b) => <BoardingCellMasar b={b} /> },
     { key: 'act', header: t.action, hideOnCard: false, cell: (b) => <CancelCellMasar b={b} canWrite={p.canWrite} /> },

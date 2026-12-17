@@ -31,6 +31,7 @@ export type BookingRow = {
   tickets_total: number;
   tickets_boarded: number;
   boarding_status: BoardingStatus;
+  bags_count: number;
 };
 
 export type Booking = {
@@ -53,6 +54,7 @@ export type Booking = {
   ticketsTotal: number;
   ticketsBoarded: number;
   boardingStatus: BoardingStatus;
+  bagsCount: number;
   /** null when the caller's role cannot read trips (the view still returns the booking row). */
   trip: { departureAt: string; status: string | null; routeId: string | null; routeName: string | null } | null;
   /** null when the caller's role cannot read customers (for example operations staff). */
@@ -60,7 +62,7 @@ export type Booking = {
 };
 
 export const BOOKING_SELECT =
-  'id,reference,trip_id,customer_id,seats_count,unit_price,total_amount,amount_paid,currency,status,payment_status,source,notes,created_at,trip_departure_at,trip_status,route_id,route_name,customer_name,customer_phone,customer_email,customer_student_id,customer_university,tickets_total,tickets_boarded,boarding_status';
+  'id,reference,trip_id,customer_id,seats_count,unit_price,total_amount,amount_paid,currency,status,payment_status,source,notes,created_at,trip_departure_at,trip_status,route_id,route_name,customer_name,customer_phone,customer_email,customer_student_id,customer_university,tickets_total,tickets_boarded,boarding_status,bags_count';
 
 // numeric columns can arrive as strings depending on the client: always normalise.
 export const toBooking = (r: BookingRow): Booking => ({
@@ -81,6 +83,7 @@ export const toBooking = (r: BookingRow): Booking => ({
   ticketsTotal: r.tickets_total,
   ticketsBoarded: r.tickets_boarded,
   boardingStatus: r.boarding_status,
+  bagsCount: r.bags_count ?? 0,
   trip: r.trip_departure_at ? { departureAt: r.trip_departure_at, status: r.trip_status, routeId: r.route_id, routeName: r.route_name } : null,
   customer: r.customer_name !== null && r.customer_phone !== null
     ? { id: r.customer_id, fullName: r.customer_name, phone: r.customer_phone, email: r.customer_email, studentId: r.customer_student_id, university: r.customer_university }

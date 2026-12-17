@@ -176,6 +176,8 @@ export interface Booking {
   passengerPhone: string;
   studentId?: string;
   passengerCount: number;
+  /** Bags declared on the booking (0 when none). */
+  bagsCount?: number;
   seatNumber?: number;
   fareEgp: number;
   status: 'confirmed' | 'pending' | 'boarded' | 'cancellation_requested' | 'cancelled' | 'completed' | 'no_show';

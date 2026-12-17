@@ -90,7 +90,7 @@ describe('trips screen', () => {
 });
 
 const booking = (o: Partial<Booking> = {}): Booking => ({
-  id: 'b1', reference: 'MB-7K3Q9X', tripId: 't1', customerId: 'c1', seatsCount: 2, unitPrice: 90, totalAmount: 180, amountPaid: 100, currency: 'EGP', status: 'confirmed', paymentStatus: 'partial', source: 'web',
+  id: 'b1', reference: 'MB-7K3Q9X', tripId: 't1', customerId: 'c1', seatsCount: 2, bagsCount: 0, unitPrice: 90, totalAmount: 180, amountPaid: 100, currency: 'EGP', status: 'confirmed', paymentStatus: 'partial', source: 'web',
   notes: null, createdAt: '', ticketsTotal: 2, ticketsBoarded: 1, boardingStatus: 'partial',
   trip: { departureAt: '2026-11-11T06:30:00Z', status: 'scheduled', routeId: 'r1', routeName: 'Cairo to Galala' },
   customer: { id: 'c1', fullName: 'Mona Adel', phone: '+201012345678', email: null, studentId: '20261234', university: 'AUC' } as Booking['customer'], ...o,
@@ -183,5 +183,16 @@ describe('overview', () => {
     render(wrap('en', <OverviewMasarView {...base} tripsToday={0} next={[]} />));
     expect(screen.getByText('Trips today')).toBeTruthy();
     expect(screen.getByText('No upcoming trips')).toBeTruthy();
+  });
+});
+
+describe('bags on the bookings list', () => {
+  it('shows the bag count only when there are bags', () => {
+    const g = (n: number) => { const b = booking({ bagsCount: n }); return [{ key: 't1', first: b, rows: [b] }]; };
+    const { unmount } = render(wrap('en', <BookingsMasarView {...bookProps({ groups: g(3) })} />));
+    expect(screen.getAllByText('3 bags').length).toBeGreaterThan(0);
+    unmount();
+    render(wrap('en', <BookingsMasarView {...bookProps({ groups: g(0) })} />));
+    expect(screen.queryByText(/\d bags?$/)).toBeNull();
   });
 });

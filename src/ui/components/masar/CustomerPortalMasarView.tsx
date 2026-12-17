@@ -103,7 +103,7 @@ export function CustomerPortalMasarView(p: CustomerPortalMasarProps) {
                 <div className="grid gap-4 sm:grid-cols-[1fr_auto_auto] sm:items-start">
                   {origin && dest ? <RouteLine stops={[{ name: origin }, { name: dest }]} /> : <span />}
                   <div className="text-sm"><p className="text-[13px] text-ink-muted">{t('departure')}</p><p className="font-medium tabular-nums">{trip ? formatDate(trip.departureDate, locale) : '–'}</p><p className="text-ink-secondary tabular-nums">{trip ? `${formatClock(trip.departureTime, locale)} – ${formatClock(trip.arrivalTime, locale)}` : ''}</p></div>
-                  <div className="text-sm sm:text-end"><p className="text-[13px] text-ink-muted">{t('seats')} · {t('fare')}</p><p className="font-medium tabular-nums">{formatNumber(b.passengerCount || 1, locale)} {t('seats')}</p><p className="text-ink-secondary tabular-nums">{formatMoney(b.fareEgp, 'EGP', locale)}</p></div>
+                  <div className="text-sm sm:text-end"><p className="text-[13px] text-ink-muted">{t('seats')} · {t('fare')}</p><p className="font-medium tabular-nums">{formatNumber(b.passengerCount || 1, locale)} {t('seats')}{b.bagsCount ? ` · ${formatNumber(b.bagsCount, locale)} ${locale === 'ar' ? 'شنطة' : b.bagsCount === 1 ? 'bag' : 'bags'}` : ''}</p><p className="text-ink-secondary tabular-nums">{formatMoney(b.fareEgp, 'EGP', locale)}</p></div>
                 </div>
                 {b.passengers && b.passengers.length > 0 ? (
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-secondary"><span className="font-medium text-ink-primary">{x.passengers}</span>
