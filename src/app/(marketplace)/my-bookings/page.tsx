@@ -18,7 +18,7 @@ export default async function MyBookingsPage() {
   const rateable = await ratingsService.mine({ db: await createClient() }).catch(() => []);
   return (
     <>
-      <div className="flex justify-end bg-surface-card px-4 py-2 text-sm"><div className="flex gap-4"><Link href="/my-bookings/shuttle" className={pillClass()}>My shuttle requests</Link><Link href="/my-subscriptions" className={pillClass()}>My subscriptions</Link></div></div>
+      <div className="flex justify-end bg-surface-card px-4 py-2 text-sm"><div className="flex gap-4"><Link href="/my-bookings/shuttle" className={pillClass()}>My shuttle requests</Link><Link href="/my-bookings/bags" className={pillClass()}>My bag requests</Link><Link href="/my-subscriptions" className={pillClass()}>My subscriptions</Link></div></div>
       <RatingsPanel items={rateable} />
       <UiRoot initialView="customer" />
     </>
