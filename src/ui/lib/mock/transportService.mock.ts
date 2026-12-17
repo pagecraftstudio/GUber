@@ -198,6 +198,7 @@ export class MockTransportService {
 
   /** Go-and-return exists only in the real backend; the mock has no return times. */
   async getReturnOptions(_tripId: string): Promise<ReturnOption[]> { return []; }
+  async getTripBagInfo(_tripId: string): Promise<{ maxPerPassenger: number; bagsLeft: number } | null> { return null; }
   async createRoundTripBooking(_args: Record<string, unknown>): Promise<Booking> { throw new Error('Go-and-return is not available in mock mode.'); }
 
   async getTripById(id: string): Promise<Trip | undefined> {

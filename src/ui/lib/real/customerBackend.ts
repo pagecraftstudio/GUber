@@ -43,14 +43,15 @@ export interface CreatedBooking {
 export interface CreateBookingInput {
   tripId: string; seats: number; fullName: string; phoneE164: string; email?: string;
   university?: string; studentId?: string; pickupStopId?: string; dropoffStopId?: string;
-  idempotencyKey: string; notes?: string;
+  idempotencyKey: string; notes?: string; bags?: number;
 }
+export interface TripBagInfoRow { trip_id: string; max_bags_per_passenger: number; bags_left: number; bag_only_enabled: boolean; bag_only_price: number | string | null }
 export interface SearchInput { origin?: string; destination?: string; date?: string; companyId?: string; limit?: number; offset?: number }
 
 export type BackendErrorCode =
   | 'auth_required' | 'trip_unavailable' | 'seats_unavailable' | 'seats_per_booking' | 'phone_registered'
   | 'invalid_input' | 'invalid_phone' | 'cancel_window_closed' | 'booking_closed' | 'booking_not_found'
-  | 'idempotency_conflict' | 'plan_limit' | 'tickets_unavailable' | 'rate_limited' | 'unknown';
+  | 'idempotency_conflict' | 'plan_limit' | 'tickets_unavailable' | 'bags_unavailable' | 'rate_limited' | 'unknown';
 
 export class BackendError extends Error {
   constructor(readonly code: BackendErrorCode, message: string, readonly pgCode?: string, readonly hint?: string) {
@@ -73,6 +74,7 @@ const MESSAGES: Record<BackendErrorCode, { en: string; ar: string }> = {
   idempotency_conflict: { en: 'This request conflicts with an earlier one. Please start again.', ar: 'يتعارض هذا الطلب مع طلب سابق. يرجى البدء من جديد.' },
   plan_limit: { en: 'This company cannot accept more bookings right now.', ar: 'لا تستطيع هذه الشركة قبول المزيد من الحجوزات حالياً.' },
   tickets_unavailable: { en: 'Tickets are not available for this booking (it may be cancelled or the trip has closed).', ar: 'التذاكر غير متاحة لهذا الحجز (قد يكون ملغى أو أُغلقت الرحلة).' },
+  bags_unavailable: { en: 'There is not enough bag space on this trip. Reduce the bags and try again.', ar: 'مفيش مكان كفاية للشنط في الرحلة دي. قلّل عدد الشنط وجرّب تاني.' },
   rate_limited: { en: 'Too many requests. Please wait a moment and try again.', ar: 'عدد كبير من الطلبات. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.' },
   unknown: { en: 'Something went wrong. Please try again.', ar: 'حدث خطأ ما. يرجى المحاولة مرة أخرى.' },
 };
@@ -95,6 +97,7 @@ export function classifyError(pgCode: string | undefined, message: string): Back
     if (m.includes('cannot be cancelled') || m.includes('trip is closed')) return 'booking_closed';
     return 'invalid_input';
   }
+  if (pgCode === 'P0001' && m.includes('bag')) return 'bags_unavailable';
   if (pgCode === '22023') return m.includes('phone') ? 'invalid_phone' : 'invalid_input';
   return 'unknown';
 }
@@ -172,15 +175,17 @@ export function createCustomerBackend(client: SupabaseClient, fetchImpl: FetchLi
         p_email: i.email ?? null, p_university: i.university ?? null, p_student_id: i.studentId ?? null,
         p_pickup_stop_id: i.pickupStopId || null, p_dropoff_stop_id: i.dropoffStopId || null,
         p_return_pickup_stop_id: i.returnPickupStopId || null, p_return_dropoff_stop_id: i.returnDropoffStopId || null,
-        p_idempotency_key: i.idempotencyKey, p_notes: i.notes ?? null,
+        p_idempotency_key: i.idempotencyKey, p_notes: i.notes ?? null, p_bags: i.bags ?? 0,
       }),
     createBooking: (i: CreateBookingInput) =>
       rpc<CreatedBooking>(client, 'create_my_booking', {
         p_trip_id: i.tripId, p_seats: i.seats, p_full_name: i.fullName, p_phone: i.phoneE164,
         p_email: i.email ?? null, p_university: i.university ?? null, p_student_id: i.studentId ?? null,
         p_pickup_stop_id: i.pickupStopId || null, p_dropoff_stop_id: i.dropoffStopId || null,
-        p_idempotency_key: i.idempotencyKey, p_notes: i.notes ?? null,
+        p_idempotency_key: i.idempotencyKey, p_notes: i.notes ?? null, p_bags: i.bags ?? 0,
       }),
+    /** What the booking form needs about bags for one public trip (max per passenger, space left, bag-only offer). Empty when the trip is not public. */
+    tripBagInfo: (tripId: string) => rpc<TripBagInfoRow[]>(client, 'public_trip_bag_info', { p_trip_ids: [tripId] }),
     cancelBooking: (bookingId: string, reason?: string) =>
       rpc<{ id: string; status: string; already_cancelled: boolean; seats_released: number }>(client, 'cancel_my_booking', {
         p_booking_id: bookingId, p_reason: reason ?? null,

@@ -14,6 +14,8 @@ import { useLocale } from '../../context/LocaleContext';
 export interface BookingMasarViewProps {
   open: boolean; onClose: () => void; onSubmit: (e: FormEvent) => void;
   routeTitle: string; departureDate: string; departureTime: string;
+  /** Bag rules for this trip; null hides the field. maxBags already accounts for passengers and space left. */
+  bagInfo?: { maxPerPassenger: number; bagsLeft: number } | null; maxBags?: number; bags?: number; setBags?: (n: number) => void;
   availableSeats: number; isFullyBooked: boolean; loading: boolean; guestBlocked: boolean;
   signedInAs: { name: string; email?: string } | null; onSignIn: () => void; onBookForOther?: () => void;
   values: { name: string; phone: string; studentId: string };
@@ -124,6 +126,19 @@ export function BookingMasarView(p: BookingMasarViewProps) {
                 </Field>))
             : <p role="note" className="text-[13px] text-ink-muted">{ar ? 'سيتم إصدار تذكرة منفصلة لكل مقعد. حاليًا تُسجَّل بيانات صاحب الحجز فقط لجميع التذاكر.' : 'A separate ticket is issued for each seat. Currently, the booking holder’s details are recorded for all tickets.'}</p>) : null}
         </fieldset>
+
+        {p.bagInfo && p.setBags ? (
+          <fieldset className="flex flex-col gap-3 border-t border-line-default pt-5" disabled={blocked} aria-describedby="bag-hint">
+            <legend className="mb-1 text-base font-medium">{ar ? 'عدد الشنط' : 'Bags'}</legend>
+            <div className="grid grid-cols-5 gap-2">
+              {Array.from({ length: Math.min((p.maxBags ?? 0), 9) + 1 }, (_, n) => n).map((n) => (
+                <Button key={n} variant={(p.bags ?? 0) === n ? 'primary' : 'secondary'} aria-pressed={(p.bags ?? 0) === n} onClick={() => p.setBags?.(n)}>{localDigits(String(n), locale)}</Button>
+              ))}
+            </div>
+            <p id="bag-hint" className="text-[13px] text-ink-muted">{ar ? `لحد ${localDigits(String(p.bagInfo.maxPerPassenger), locale)} شنطة للراكب، من غير رسوم.` : `Up to ${p.bagInfo.maxPerPassenger} per passenger, no extra charge.`}</p>
+            {p.errors.bags ? <p role="alert" className="text-[13px] text-status-error-fg">{p.errors.bags}</p> : null}
+          </fieldset>
+        ) : null}
 
         <dl className="flex flex-col gap-2 border-t border-line-default pt-5 text-sm">
           <div className="flex justify-between gap-3"><dt className="text-ink-secondary">{p.roundTrip ? (ar ? 'ذهاب وعودة' : 'Go and return') : t('ticketFare')} ({formatNumber(p.count, locale)} × {money(fare)})</dt><dd className="tabular-nums">{money(fare * p.count)}</dd></div>

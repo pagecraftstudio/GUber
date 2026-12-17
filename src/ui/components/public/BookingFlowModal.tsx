@@ -67,6 +67,18 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
   const offersRoundTrip = !isMockMode() && trip?.roundTripPriceEgp !== undefined;
 
   useEffect(() => { setRoundTrip(false); setReturnOptions(null); setReturnTripId(''); setReturnsError(''); }, [isOpen, trip?.id]);
+
+  // Bags: shown only when the company allows them on this trip and there is space left (real backend only).
+  const [bags, setBags] = useState(0);
+  const [bagInfo, setBagInfo] = useState<{ maxPerPassenger: number; bagsLeft: number } | null>(null);
+  useEffect(() => {
+    setBags(0); setBagInfo(null);
+    if (!isOpen || !trip || isMockMode()) return;
+    let on = true;
+    transportService.getTripBagInfo(trip.id).then((i) => { if (on) setBagInfo(i); }).catch(() => { /* no bag field is safer than a broken form */ });
+    return () => { on = false; };
+  }, [isOpen, trip?.id]);
+  const maxBags = bagInfo ? Math.min(bagInfo.maxPerPassenger * passengerCount, bagInfo.bagsLeft) : 0;
   useEffect(() => {
     if (!isOpen || !trip || !roundTrip || !offersRoundTrip || returnOptions) return;
     let on = true;
@@ -149,6 +161,9 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
     if (passengerCount > availableSeats) {
       newErrors.count = t('validationSeatsAvailableOnly');
     }
+    if (bags > maxBags) {
+      newErrors.bags = locale === 'ar' ? 'عدد الشنط أكبر من المسموح.' : 'That is more bags than allowed.';
+    }
     if (roundTrip && !returnTripId) {
       newErrors.returnTrip = locale === 'ar' ? 'اختر موعد العودة.' : 'Choose a return time.';
     }
@@ -177,7 +192,7 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
       const common = {
         companyId: trip.companyId || currentCompany.id, tripId: trip.id, passengerName: passengerName.trim(), passengerPhone: passengerPhone.trim(),
         studentId: studentId.trim() || undefined, passengerCount, pickupStopId: route?.originStopId || '', dropoffStopId: route?.destStopId || '',
-        idempotencyKey: idempotencyKey.current,
+        idempotencyKey: idempotencyKey.current, bags,
       };
       const booking = roundTrip
         ? await transportService.createRoundTripBooking({ ...common, returnTripId })
@@ -194,7 +209,7 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
         pickupStopId: route?.originStopId || '',
         dropoffStopId: route?.destStopId || '',
         passengerNames: allPassengerNames,
-        idempotencyKey: idempotencyKey.current,
+        idempotencyKey: idempotencyKey.current, bags,
       } as any);
       idempotencyKey.current = crypto.randomUUID();
 
@@ -227,6 +242,7 @@ export const BookingFlowModal: React.FC<BookingFlowModalProps> = ({
       showStudentId={isMockMode()} count={passengerCount} setCount={setPassengerCount}
       extraNames={extraPassengerNames} setExtraName={handleApplyCompanion} showExtraNames={isMockMode()}
       offersRoundTrip={offersRoundTrip} roundTrip={roundTrip} setRoundTrip={setRoundTrip} roundTripPrice={roundTripFare}
+      bagInfo={bagInfo} maxBags={maxBags} bags={bags} setBags={setBags}
       returnOptions={returnOptions} returnsError={returnsError} returnTripId={returnTripId} setReturnTripId={setReturnTripId}
       oneWayFare={baseFarePerPassenger} saving={saving} discount={discountPerPassenger} total={finalFare} errors={errors}
     />
