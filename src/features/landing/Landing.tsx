@@ -5,6 +5,7 @@ import { copyFor } from './copy';
 import { RING_DARK, SiteFooter, SiteHeader } from './Chrome';
 import { Scene } from './Scene';
 import { Ticket } from './Ticket';
+import { Workflow } from './Workflow';
 
 
 /** The public home: what MASAR is, two clear doors (book / for companies), how it works, FAQ. Server-rendered, one language per URL ("/" Arabic, "/en" English). */
@@ -43,6 +44,8 @@ export function Landing({ locale }: { locale: HomeLocale }) {
             ))}
           </ol>
         </section>
+
+        <Workflow locale={locale} />
 
         <HomeCoverage first={locale} only={locale} />
 
