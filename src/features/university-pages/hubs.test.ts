@@ -37,3 +37,11 @@ describe('buildHubCopy', () => {
     expect(c.title).not.toMatch(/Galala/);
   });
 });
+
+describe('hub copy without routes', () => {
+  it('says there is none yet and lists no rows', () => {
+    const c = buildHubCopy({ slug: 'x-university', ar: 'جامعة س', en: 'X University', origins: [] }, 'en');
+    expect(c.rows).toEqual([]);
+    expect(c.answer).toMatch(/No trips to X University/);
+  });
+});
