@@ -49,6 +49,14 @@ describe('tenant public site', () => {
     expect(p.onViewDetails).toHaveBeenCalledWith(trips[1]);
     expect((screen.getByRole('button', { name: /fully booked/i }) as HTMLButtonElement).disabled).toBe(true);
   });
+  it('shows Send bags only just for trips that take it, and fires with the room', async () => {
+    const onSendBags = vi.fn();
+    render(wrap('en', <PublicSiteMasarView {...site({ trips: [trips[1]!, trips[0]!] })} bagOnly={{ [trips[1]!.id]: { price: 25, bagsLeft: 4 } }} onSendBags={onSendBags} />));
+    const btns = screen.getAllByRole('button', { name: /send bags only/i });
+    expect(btns).toHaveLength(1);
+    await userEvent.click(btns[0]!);
+    expect(onSendBags).toHaveBeenCalledWith(trips[1], { price: 25, bagsLeft: 4 });
+  });
   it('search submits the selected stops and date', async () => {
     const p = site();
     render(wrap('en', <PublicSiteMasarView {...p} />));

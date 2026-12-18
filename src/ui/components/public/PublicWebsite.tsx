@@ -7,6 +7,8 @@ import { TripDetailsModal } from './TripDetailsModal';
 import { BookingFlowModal } from './BookingFlowModal';
 import { openBookingWizard } from '../../lib/book-redirect';
 import { DigitalTicketView } from './DigitalTicketView';
+import { BagRequestModal } from './BagRequestModal';
+import { loadTripCardInfoAction } from '@/features/trip-card/actions';
 import { demoDate } from '../../lib/demoDefaults';
 import { PublicHeaderMasar, PublicFooterMasar, PublicSiteMasarView } from '../masar/PublicSiteMasarView';
 
@@ -29,8 +31,21 @@ export const PublicWebsite: React.FC = () => {
   const [inspectTrip, setInspectTrip] = useState<Trip | null>(null);
   const [bookingTrip, setBookingTripRaw] = useState<Trip | null>(null);
   const setBookingTrip = (trip: Trip | null) => { if (trip && openBookingWizard(trip.id)) return; setBookingTripRaw(trip); };
+  const [bagOnly, setBagOnly] = useState<Record<string, { price: number; bagsLeft: number }>>({});
+  const [bagTrip, setBagTrip] = useState<{ trip: Trip; price: number; bagsLeft: number } | null>(null);
   const [activeTicket, setActiveTicket] = useState<{ booking: Booking; trip: Trip } | null>(null);
 
+  // Which of the shown trips take bag-only requests; a failure just hides the buttons.
+  useEffect(() => {
+    let live = true;
+    if (trips.length === 0) return;
+    loadTripCardInfoAction(trips.slice(0, 100).map((x) => x.id)).then((r) => {
+      if (live) setBagOnly(r.ok ? Object.fromEntries(Object.entries(r.info).flatMap(([id, i]) => (i.bagOnly ? [[id, i.bagOnly]] : []))) : {});
+    }, () => { if (live) setBagOnly({}); });
+    return () => { live = false; };
+  }, [trips]);
+
+  const bagRoute = (trip: Trip) => { const r = routes.find((x) => x.id === trip.routeId); return r ? `${locale === 'ar' ? r.originCityAr : r.originCityEn} → ${locale === 'ar' ? r.destCityAr : r.destCityEn}` : ''; };
   const loadData = async () => {
     const [r, tr, b, d, s] = await Promise.all([
       transportService.getRoutes(currentCompany.id),
@@ -134,10 +149,12 @@ export const PublicWebsite: React.FC = () => {
           routes={routes} trips={displayedTrips} buses={buses} stops={stops}
           origin={selectedOrigin} dest={selectedDest} date={selectedDate}
           onSearch={handleSearch} onSelectTrip={(trip) => setBookingTrip(trip)} onViewDetails={(trip) => setInspectTrip(trip)}
+          bagOnly={bagOnly} onSendBags={(trip, b) => setBagTrip({ trip, ...b })}
         />
       </div>
       <PublicFooterMasar />
       {modals}
+      {bagTrip ? <BagRequestModal open onClose={() => setBagTrip(null)} tripId={bagTrip.trip.id} routeTitle={bagRoute(bagTrip.trip)} pricePerBag={bagTrip.price} bagsLeft={bagTrip.bagsLeft} /> : null}
     </div>
   );
 };

@@ -96,6 +96,8 @@ export interface PublicSiteMasarViewProps {
   origin: string; dest: string; date: string;
   onSearch: (originId: string, destId: string, date: string) => void;
   onSelectTrip: (t: Trip) => void; onViewDetails: (t: Trip) => void;
+  /** Trips that take bag-only requests (id -> price per bag, bags left) and the handler that opens the request. */
+  bagOnly?: Record<string, { price: number; bagsLeft: number }>; onSendBags?: (t: Trip, b: { price: number; bagsLeft: number }) => void;
   children?: ReactNode;
 }
 
@@ -161,6 +163,7 @@ export function PublicSiteMasarView(p: PublicSiteMasarViewProps) {
                       note={bus?.model}
                       seatsLeftLabel={(n) => `${n} ${t('seatsLeft')}`}
                       soldOutLabel={t('fullyBooked')}
+                      secondaryAction={p.bagOnly?.[trip.id] && p.onSendBags ? <Button variant="ghost" onClick={() => p.onSendBags!(trip, p.bagOnly![trip.id]!)}>{ar ? 'ابعت شنط بس' : 'Send bags only'}</Button> : undefined}
                       action={<div className="flex gap-2"><Button variant="ghost" onClick={(e) => morphOpen(e.currentTarget.closest('article'), () => p.onViewDetails(trip))}>{t('viewDetails')}</Button><Button disabled={left <= 0} onClick={() => p.onSelectTrip(trip)}>{left <= 0 ? t('fullyBooked') : t('bookNow')}</Button></div>}
                     />
                   </li>
