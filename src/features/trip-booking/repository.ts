@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { mapDbError } from '@/lib/db/map-error';
+import { toBagRooms, type BagRoom } from '@/features/bags/room';
 import type { BookTripInput } from './schema';
 import { toBooked, toPayment, toQuote, toStop, toTripDetail, type BookedTrip, type BookingRow, type PaymentInfo, type PaymentRow, type Quote, type QuoteRow, type StopRow, type TripDetail, type TripDetailRow, type TripStop } from './types';
 
@@ -12,6 +13,11 @@ export const tripBookingRepository = {
     if (error) throw mapDbError(error);
     const row = Array.isArray(data) ? (data[0] as TripDetailRow | undefined) : undefined;
     return row ? toTripDetail(row) : null;
+  },
+  /** Bag room of one public trip; undefined when the database has no row (not public, no live subscription). */
+  async bagRoom({ db }: BookingDb, tripId: string): Promise<BagRoom | undefined> {
+    const { data } = await db.rpc('public_trip_bag_info', { p_trip_ids: [tripId] });
+    return toBagRooms(data)[tripId];
   },
   async stops({ db }: BookingDb, tripId: string): Promise<TripStop[]> {
     const { data, error } = await db.rpc('public_trip_stops', { p_trip_id: tripId });

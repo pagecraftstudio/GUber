@@ -1,3 +1,4 @@
+import type { BagRoom } from '@/features/bags/room';
 export type MemberStatus = 'pending' | 'active' | 'rejected' | 'cancelled' | 'expired' | 'revoked';
 
 export type MySubscriptionRow = {
@@ -35,7 +36,7 @@ export const toPublicPlan = (r: PublicPlanRow): PublicPlan => ({
 });
 
 export type TripOptionRow = { trip_id: string; route_id: string; departure_at: string; arrival_at: string; seats_available: number; origin_name?: string; destination_name?: string };
-export type TripOption = { tripId: string; departureAt: string; arrivalAt: string; seatsAvailable: number; originName: string; destinationName: string };
+export type TripOption = { tripId: string; departureAt: string; arrivalAt: string; seatsAvailable: number; originName: string; destinationName: string; bagRoom?: BagRoom };
 export const toTripOption = (r: TripOptionRow): TripOption => ({
   tripId: r.trip_id, departureAt: r.departure_at, arrivalAt: r.arrival_at, seatsAvailable: r.seats_available, originName: r.origin_name ?? '', destinationName: r.destination_name ?? '',
 });

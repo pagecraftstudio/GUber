@@ -7,6 +7,7 @@ import { buttonClass } from '@/ds/primitives/button-class';
 import { controlClass } from '@/ds/primitives/Input';
 import { useCaptchaGate } from '@/components/captcha/useCaptchaGate';
 import { bookSubscriberAction, loadDayAction, loadReturnOptionsAction } from '../actions';
+import { bagLimit, bagRoomText } from '@/features/bags/room';
 import type { DayState, MySubscription, TripOption } from '../types';
 import { MT } from './text';
 import { useMemberAction } from './useMemberAction';
@@ -50,6 +51,9 @@ export function BookView({ lang, sub, today }: { lang: 'en' | 'ar'; sub: MySubsc
   };
   const needReturn = returning === true;
   const canConfirm = go !== '' && returning !== null && (!needReturn || ret !== '') && !book.pending && gate.ready;
+  const rooms = [trips?.find((x) => x.tripId === go)?.bagRoom, needReturn ? rets?.find((x) => x.tripId === ret)?.bagRoom : undefined];
+  const bagMax = Math.min(...rooms.map((r) => bagLimit(r, 1, 20))); // the same count is stored on both legs
+  const bagHints = rooms.map((r) => bagRoomText(lang, r)).filter((h, i, a) => h !== '' && a.indexOf(h) === i);
   const confirm = () => { const token = gate.token; gate.spent(); book.run(() => bookSubscriberAction(sub.id, go, needReturn ? ret : null, token, bags), () => { setDone(true); }); };
 
   if (done) {
@@ -89,7 +93,8 @@ export function BookView({ lang, sub, today }: { lang: 'en' | 'ar'; sub: MySubsc
               ) : null}
               {needReturn && rets !== null ? (rets.length === 0 ? <p className="text-sm text-ink-secondary">{t.noReturn}</p> : <TripSelect lang={lang} timeZone={sub.timeZone} label={t.returnTrip} trips={rets} value={ret} onChange={setRet} />) : null}
               <label className="block text-sm font-medium">{lang === 'ar' ? 'عدد الشنط (اختياري)' : 'Bags (optional)'}
-                <input type="number" min={0} max={20} inputMode="numeric" value={bags} onChange={(e) => setBags(Math.max(0, Math.min(20, Number(e.target.value) || 0)))} className={`${controlClass(false)} mt-1 w-24`} />
+                <input type="number" min={0} max={bagMax} inputMode="numeric" value={bags} onChange={(e) => setBags(Math.max(0, Math.min(bagMax, Number(e.target.value) || 0)))} className={`${controlClass(false)} mt-1 w-24`} />
+                {bagHints.map((h) => <span key={h} className="mt-1 block text-xs font-normal text-ink-secondary">{h}</span>)}
               </label>
               {gate.widget}
               <Err text={book.error} />
