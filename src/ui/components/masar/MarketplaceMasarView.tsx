@@ -36,6 +36,8 @@ export interface MarketplaceMasarViewProps {
   onFilter: (u: Partial<MarketplaceSearchParams>) => void;
   onReset: () => void;
   onBook: (t: MarketplaceTripItem) => void;
+  /** Opens the bag-only request for a trip whose card shows the button. */
+  onSendBags?: (t: MarketplaceTripItem, bagOnly: { price: number; bagsLeft: number }) => void;
   /** Real mode, signed in: trips that are free for this student (their subscription), by trip id. */
   freeFor?: Record<string, { planName: string; available: boolean }>;
   /** Public company ratings by company id; `average` is null until the company has enough ratings (shown as "New"). */
@@ -149,6 +151,7 @@ export function MarketplaceMasarView(p: MarketplaceMasarViewProps) {
                         } : undefined}
                         seatsLeftLabel={(n) => `${n} ${t('seatsAvailable')}`}
                         soldOutLabel={t('soldOut')}
+                        secondaryAction={info?.bagOnly && p.onSendBags ? <Button variant="ghost" onClick={() => p.onSendBags!(trip, info.bagOnly!)}>{ar ? 'ابعت شنط بس' : 'Send bags only'}</Button> : undefined}
                         action={<Button disabled={trip.isFullyBooked} onClick={() => p.onBook(trip)}>{trip.isFullyBooked ? t('fullyBooked') : t('bookNow')}</Button>}
                       />
                     </li>
