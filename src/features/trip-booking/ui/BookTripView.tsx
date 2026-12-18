@@ -5,6 +5,7 @@ import { formatDateTime, formatMoney, formatNumber } from '@/ds/format';
 import { Button } from '@/ds/primitives/Button';
 import { buttonClass } from '@/ds/primitives/button-class';
 import { controlClass } from '@/ds/primitives/Input';
+import { bagLimit, bagRoomText, type BagRoom } from '@/features/bags/room';
 import { errorText } from '@/features/my-subscriptions/ui/text';
 import { useCaptchaGate } from '@/components/captcha/useCaptchaGate';
 import { bookingPaymentAction, bookTripAction, quoteBookingAction } from '../actions';
@@ -82,7 +83,7 @@ function CopyRow({ lang, label, value }: { lang: Lang; label: string; value: str
   );
 }
 
-export function BookTripView({ lang, trip, stops, subscription, defaults }: { lang: Lang; trip: TripDetail; stops: TripStop[]; subscription: QuoteSubscription | null; defaults: { fullName: string; phone: string } }) {
+export function BookTripView({ lang, trip, stops, subscription, defaults, bagRoom }: { bagRoom?: BagRoom; lang: Lang; trip: TripDetail; stops: TripStop[]; subscription: QuoteSubscription | null; defaults: { fullName: string; phone: string } }) {
   const t = T[lang];
   const freeSeat = subscription?.free === true;                                  // the page asked the database for 1 seat; the booking service decides again
   const legName = subscription ? (subscription.leg === 'go' ? t.goLeg : t.returnLeg) : '';
@@ -91,6 +92,7 @@ export function BookTripView({ lang, trip, stops, subscription, defaults }: { la
   const [error, setError] = useState<string | null>(null);
   const gate = useCaptchaGate('booking', lang);
   const [form, setForm] = useState<Form>({ seats: 1, bags: 0, fullName: defaults.fullName, phone: defaults.phone, email: '', university: '', studentId: '', pickup: '', dropoff: '', notes: '' });
+  const bagMax = bagLimit(bagRoom, freeSeat ? 1 : form.seats, 20);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [booked, setBooked] = useState<BookedTrip | null>(null);
   const [payment, setPayment] = useState<PaymentInfo | null>(null);
@@ -207,7 +209,7 @@ export function BookTripView({ lang, trip, stops, subscription, defaults }: { la
             <label className={field}>{t.university}<input maxLength={200} value={form.university} onChange={(e) => set('university', e.target.value)} className={`${controlClass(false)} mt-1`} /></label>
             <label className={field}>{t.studentId}<input dir="ltr" maxLength={100} value={form.studentId} onChange={(e) => set('studentId', e.target.value)} className={`${controlClass(false)} mt-1`} /></label>
           </div>
-          <label className={field}>{t.bags}<input type="number" min={0} max={20} inputMode="numeric" value={form.bags} onChange={(e) => set('bags', Math.max(0, Math.min(20, Number(e.target.value) || 0)))} className={`${controlClass(false)} mt-1`} /></label>
+          <label className={field}>{t.bags}<input type="number" min={0} max={bagMax} inputMode="numeric" value={form.bags} onChange={(e) => set('bags', Math.max(0, Math.min(bagMax, Number(e.target.value) || 0)))} className={`${controlClass(false)} mt-1`} />{bagRoomText(lang, bagRoom) ? <span className="mt-1 block text-xs font-normal text-ink-secondary">{bagRoomText(lang, bagRoom)}</span> : null}</label>
           <label className={field}>{t.notes}<textarea rows={2} maxLength={1000} value={form.notes} onChange={(e) => set('notes', e.target.value)} className={`${controlClass(false)} mt-1`} /></label>
           {err}
           <div className="flex gap-2"><Button type="button" variant="secondary" onClick={() => setStep('trip')}>{t.back}</Button><Button type="submit" disabled={pending}>{pending ? t.loading : t.next}</Button></div>

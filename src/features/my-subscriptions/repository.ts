@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { mapDbError } from '@/lib/db/map-error';
 import type { BookInput } from './schema';
+import { toBagRooms } from '@/features/bags/room';
 import {
   toMemberNotice, toMySubscription, toPublicPlan, toSubscriberBooking, toTripOption,
   type DayState, type MemberNotice, type MemberNoticeRow, type MemberProfile, type MySubscription, type MySubscriptionRow, type PublicPlan, type PublicPlanRow, type SubscriberBooking,
@@ -14,6 +15,14 @@ async function rows<T>(p: PromiseLike<{ data: unknown; error: { code?: string; m
   const { data, error } = await p;
   if (error) throw mapDbError(error);
   return Array.isArray(data) ? (data as T[]) : [];
+}
+
+/** Best effort: bag room comes from the public-trip function, so a trip it does not know simply shows no hint. */
+async function withBagRoom(db: SupabaseClient, trips: TripOption[]): Promise<TripOption[]> {
+  if (trips.length === 0) return trips;
+  const { data } = await db.rpc('public_trip_bag_info', { p_trip_ids: trips.map((t) => t.tripId) });
+  const room = toBagRooms(data);
+  return trips.map((t) => (room[t.tripId] ? { ...t, bagRoom: room[t.tripId] } : t));
 }
 
 export const memberSubscriptionRepository = {
@@ -53,10 +62,10 @@ export const memberSubscriptionRepository = {
     if (error) throw mapDbError(error);
   },
   async outboundOptions({ db }: MemberDb, subscriptionId: string, day: string): Promise<TripOption[]> {
-    return (await rows<TripOptionRow>(db.rpc('subscriber_outbound_options', { p_subscription_id: subscriptionId, p_day: day }))).map(toTripOption);
+    return withBagRoom(db, (await rows<TripOptionRow>(db.rpc('subscriber_outbound_options', { p_subscription_id: subscriptionId, p_day: day }))).map(toTripOption));
   },
   async returnOptions({ db }: MemberDb, subscriptionId: string, outboundTripId: string): Promise<TripOption[]> {
-    return (await rows<TripOptionRow>(db.rpc('subscriber_return_options', { p_subscription_id: subscriptionId, p_outbound_trip_id: outboundTripId }))).map(toTripOption);
+    return withBagRoom(db, (await rows<TripOptionRow>(db.rpc('subscriber_return_options', { p_subscription_id: subscriptionId, p_outbound_trip_id: outboundTripId }))).map(toTripOption));
   },
   async dayState({ db }: MemberDb, subscriptionId: string, day: string): Promise<DayState> {
     const [r] = await rows<{ go_booked: boolean; return_booked: boolean }>(db.rpc('subscriber_day_state', { p_subscription_id: subscriptionId, p_day: day }));

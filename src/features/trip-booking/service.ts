@@ -11,6 +11,7 @@ export type BookingContext = BookingDb & { readonly userId: string };
 export function makeTripBookingService(repo: TripBookingRepository) {
   return {
     detail: (c: BookingContext, tripId: unknown) => repo.detail(c, parseInput(idSchema, tripId)),
+    bagRoom: (c: BookingContext, tripId: unknown) => repo.bagRoom(c, parseInput(idSchema, tripId)),
     stops: (c: BookingContext, tripId: unknown) => repo.stops(c, parseInput(idSchema, tripId)),
     quote: (c: BookingContext, tripId: unknown, seats: unknown) => repo.quote(c, parseInput(idSchema, tripId), parseInput(seatsSchema, seats)),
     coverage: async (c: BookingContext, tripIds: unknown) => repo.coverage(c, parseInput(z.array(idSchema).max(200), tripIds)),

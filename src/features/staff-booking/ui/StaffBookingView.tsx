@@ -10,7 +10,8 @@ import { PageHeaderMasar } from '@/features/dashboard/masar/PageHeaderMasar';
 import { errorText } from '@/features/my-subscriptions/ui/text';
 import { createStaffBookingAction, type StaffBookingActionResult } from '../actions';
 
-export type StaffTripOption = { id: string; route: string; departureAt: string; price: number; seatsAvailable: number };
+import { bagRoomText, type BagRoom } from '@/features/bags/room';
+export type StaffTripOption = { id: string; route: string; departureAt: string; price: number; seatsAvailable: number; bagRoom?: BagRoom };
 type Done = Extract<StaffBookingActionResult, { ok: true }>;
 
 const T = {
@@ -32,8 +33,10 @@ export function StaffBookingView({ trips, tz, currency, maxSeats }: { trips: Sta
   const lang = useDsLang();
   const t = T[lang];
   const [pending, start] = useTransition();
+  const [sel, setSel] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<(Done & { tripLabel: string; phone: string }) | null>(null);
+  const hint = bagRoomText(lang, trips.find((x) => x.id === sel)?.bagRoom);
   const key = useRef<string>(crypto.randomUUID()); // one per attempt: a double click or retry never books twice
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -77,7 +80,7 @@ export function StaffBookingView({ trips, tz, currency, maxSeats }: { trips: Sta
       {trips.length === 0 ? <p className="text-sm text-ink-secondary">{t.none}</p> : (
         <form ref={formRef} onSubmit={submit} className="max-w-xl space-y-4 rounded-2xl border border-line-default bg-surface-card p-5">
           <label className="block text-sm font-semibold">{t.trip}
-            <select name="tripId" required defaultValue="" className={`${controlClass} mt-1`}>
+            <select name="tripId" required defaultValue="" onChange={(e) => setSel(e.target.value)} className={`${controlClass} mt-1`}>
               <option value="" disabled>{t.pick}</option>
               {trips.map((o) => <option key={o.id} value={o.id}>{o.route} · {formatDateTime(o.departureAt, lang, { timeZone: tz })} · {formatMoney(o.price, currency, lang)} · {t.left(formatNumber(o.seatsAvailable, lang))}</option>)}
             </select>
@@ -87,7 +90,7 @@ export function StaffBookingView({ trips, tz, currency, maxSeats }: { trips: Sta
             <label className="block text-sm font-semibold">{t.phone}<input name="customerPhone" required inputMode="tel" dir="ltr" autoComplete="off" className={`${controlClass} mt-1`} /></label>
             <label className="block text-sm font-semibold">{t.seats}<input name="seats" type="number" required min={1} max={maxSeats} defaultValue={1} inputMode="numeric" className={`${controlClass} mt-1`} /></label>
           </div>
-          <label className="block text-sm font-semibold">{t.bags}<input name="bags" type="number" min={0} max={50} defaultValue={0} inputMode="numeric" className={`${controlClass} mt-1`} /></label>
+          <label className="block text-sm font-semibold">{t.bags}<input name="bags" type="number" min={0} max={50} defaultValue={0} inputMode="numeric" className={`${controlClass} mt-1`} />{hint ? <span className="mt-1 block text-xs font-normal text-ink-secondary">{hint}</span> : null}</label>
           <label className="block text-sm font-semibold">{t.email}<input name="customerEmail" type="email" dir="ltr" autoComplete="off" className={`${controlClass} mt-1`} /></label>
           <label className="block text-sm font-semibold">{t.paid}<input name="amountReceived" inputMode="decimal" dir="ltr" autoComplete="off" className={`${controlClass} mt-1`} /><span className="mt-1 block text-xs font-normal text-ink-secondary">{t.paidHint}</span></label>
           <label className="block text-sm font-semibold">{t.notes}<textarea name="notes" maxLength={1000} rows={2} className={`${controlClass} mt-1`} /></label>
