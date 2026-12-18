@@ -10,6 +10,7 @@ export function buildHubCopy(hub: UniversityHub, lang: Lang): HubCopy {
   const origins = hub.origins.map((o) => (ar ? o.ar : o.en));
   const list = (xs: string[]) => new Intl.ListFormat(ar ? 'ar' : 'en', { style: 'long', type: 'conjunction' }).format(xs);
   const shown = list(origins.slice(0, 6));
+  if (origins.length === 0) return noRoutes(hub, lang, name);
   return {
     lang, name,
     title: ar ? `حجز باص إلى ${name} | مسار` : `Bus to ${name} | MASAR`,
@@ -33,5 +34,19 @@ export function buildHubCopy(hub: UniversityHub, lang: Lang): HubCopy {
           { q: 'Who runs the trips?', a: 'Each trip is operated by the transport company that lists it. MASAR is the booking platform, not the bus operator.' },
           { q: 'How do I book a seat?', a: 'Open a route from the table, choose a company and open its site, where you can see the trip and book your seat.' },
         ],
+  };
+}
+
+/** A university no company serves yet: says so plainly, no invented routes. The page is noindex. */
+function noRoutes(hub: UniversityHub, lang: Lang, name: string): HubCopy {
+  const ar = lang === 'ar';
+  const answer = ar ? `لسه مفيش رحلات منشورة إلى ${name} على مسار. أول ما شركة نقل تضيف خط هتلاقيه هنا.` : `No trips to ${name} are listed on MASAR yet. When a transport company adds a route it will appear here.`;
+  return {
+    lang, name, title: ar ? `باص إلى ${name} | مسار` : `Bus to ${name} | MASAR`, description: answer, h1: ar ? `باص إلى ${name}` : `Bus to ${name}`, answer,
+    tableTitle: '', headers: ar ? ['من', 'عدد الشركات'] : ['From', 'Companies'], rows: [],
+    faqTitle: ar ? 'أسئلة شائعة' : 'Common questions',
+    faq: ar
+      ? [{ q: 'مين بيشغّل الرحلات؟', a: 'كل رحلة بتشغّلها شركة النقل اللي عرضتها. مسار منصة الحجز، مش مشغّل الباصات.' }]
+      : [{ q: 'Who runs the trips?', a: 'Each trip is operated by the transport company that lists it. MASAR is the booking platform, not the bus operator.' }],
   };
 }
