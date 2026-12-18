@@ -40,14 +40,14 @@ const T = {
   },
 } as const;
 
-const Field = ({ label, value }: { label: string; value: string }) => (
+export const Field = ({ label, value }: { label: string; value: string }) => (
   <div className="rounded-lg border border-line-default px-3 py-2"><p className="text-xs text-ink-muted">{label}</p><p className="text-sm font-medium">{value}</p></div>
 );
-const Btn = ({ children }: { children: ReactNode }) => <span className="inline-block rounded-full bg-brand-green-800 px-4 py-1.5 text-sm font-semibold text-on-brand">{children}</span>;
-const Line = ({ a, b, c }: { a: string; b: string; c?: string }) => (
+export const Btn = ({ children }: { children: ReactNode }) => <span className="inline-block rounded-full bg-brand-green-800 px-4 py-1.5 text-sm font-semibold text-on-brand">{children}</span>;
+export const Line = ({ a, b, c }: { a: string; b: string; c?: string }) => (
   <div className="flex items-center justify-between gap-2 border-b border-line-default py-1.5 text-sm last:border-0"><span className="font-medium">{a}</span><span className="tabular-nums text-ink-secondary">{b}</span>{c ? <span className="tabular-nums text-ink-muted">{c}</span> : null}</div>
 );
-const Chip = ({ children, on }: { children: ReactNode; on?: boolean }) => <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${on ? 'bg-brand-green-700 text-on-brand' : 'bg-surface-sunken text-ink-secondary'}`}>{children}</span>;
+export const Chip = ({ children, on }: { children: ReactNode; on?: boolean }) => <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${on ? 'bg-brand-green-700 text-on-brand' : 'bg-surface-sunken text-ink-secondary'}`}>{children}</span>;
 
 function frames(l: Loc) {
   const s = T[l].s;
@@ -63,7 +63,7 @@ function frames(l: Loc) {
   };
 }
 
-function Step({ i, total, title, text, children, label }: { i: number; total: number; title: string; text: string; children: ReactNode; label: string }) {
+export function Step({ i, total, title, text, children, label }: { i: number; total: number; title: string; text: string; children: ReactNode; label: string }) {
   return (
     <li className="flex flex-col gap-3">
       <div className="flex-1 rounded-ds-lg border border-line-default bg-surface-card p-4 shadow-sm" aria-hidden>{children}</div>

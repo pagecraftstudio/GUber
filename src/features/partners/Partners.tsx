@@ -1,6 +1,7 @@
 import { RING, RING_DARK, SiteFooter, SiteHeader, contactInfo } from '@/features/landing/Chrome';
 import { Scene } from '@/features/landing/Scene';
 import { MockSite } from './MockSite';
+import { PartnersWorkflow } from './PartnersWorkflow';
 import { copyFor } from '@/features/landing/copy';
 import { jsonLdScript, type HomeLocale } from '@/lib/seo/home';
 import { readTenantConfig } from '@/lib/tenant/config';
@@ -44,6 +45,8 @@ export function Partners({ locale }: { locale: HomeLocale }) {
             {c.features.map((f) => <li key={f} className="border-t border-line-default py-4 text-lg leading-relaxed text-ink-secondary">{f}</li>)}
           </ul>
         </section>
+
+        <PartnersWorkflow locale={locale} />
 
         <section className="bg-surface-sunken">
           <div className="mx-auto max-w-5xl px-4 py-14">
