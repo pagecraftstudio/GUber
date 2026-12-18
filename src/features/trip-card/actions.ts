@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 
-export interface TripCardInfo { busMake: string | null; busModel: string | null; busYear: number | null; driverFirstName: string | null; stopCount: number }
+export interface TripCardInfo { busMake: string | null; busModel: string | null; busYear: number | null; driverFirstName: string | null; stopCount: number; /** Set only when the company takes bag-only requests for this trip. */ bagOnly?: { price: number; bagsLeft: number } }
 export interface TripStopInfo { id: string; name: string; address: string | null; order: number; type: 'pickup' | 'dropoff' | 'both'; offsetMinutes: number }
 
 const ids = z.array(z.uuid()).max(100);
@@ -10,6 +10,7 @@ const infoRow = z.object({
   trip_id: z.uuid(), bus_make: z.string().nullable(), bus_model: z.string().nullable(), bus_year: z.number().int().nullable(),
   driver_first_name: z.string().nullable(), stop_count: z.number().int(),
 });
+const bagRow = z.object({ trip_id: z.uuid(), bag_only_enabled: z.boolean(), bag_only_price: z.union([z.number(), z.string()]).nullable(), bags_left: z.number().int() });
 const stopRow = z.object({
   stop_id: z.uuid(), name: z.string(), address: z.string().nullable(), stop_order: z.number().int(),
   stop_type: z.enum(['pickup', 'dropoff', 'both']), offset_minutes: z.number().int(),
@@ -24,10 +25,13 @@ export async function loadTripCardInfoAction(input: unknown): Promise<{ ok: true
   if (!parsed.success) return { ok: false };
   if (parsed.data.length === 0) return { ok: true, info: {} };
   try {
-    const { data, error } = await (await createClient()).rpc('public_trip_card_info', { p_trip_ids: [...new Set(parsed.data)] });
+    const db = await createClient(), tripIds = [...new Set(parsed.data)];
+    const [{ data, error }, bags] = await Promise.all([db.rpc('public_trip_card_info', { p_trip_ids: tripIds }), db.rpc('public_trip_bag_info', { p_trip_ids: tripIds })]);
     if (error) return { ok: false };
     const rows = z.array(infoRow).parse(data ?? []);
-    return { ok: true, info: Object.fromEntries(rows.map((r) => [r.trip_id, { busMake: r.bus_make, busModel: r.bus_model, busYear: r.bus_year, driverFirstName: r.driver_first_name, stopCount: r.stop_count }])) };
+    // A bag lookup failure only hides the bags button; it never breaks the card.
+    const bagOnly = new Map((bags.error ? [] : z.array(bagRow).safeParse(bags.data ?? []).data ?? []).filter((b) => b.bag_only_enabled && b.bag_only_price !== null && b.bags_left > 0).map((b) => [b.trip_id, { price: Number(b.bag_only_price), bagsLeft: b.bags_left }]));
+    return { ok: true, info: Object.fromEntries(rows.map((r) => [r.trip_id, { busMake: r.bus_make, busModel: r.bus_model, busYear: r.bus_year, driverFirstName: r.driver_first_name, stopCount: r.stop_count, ...(bagOnly.has(r.trip_id) ? { bagOnly: bagOnly.get(r.trip_id) } : {}) }])) };
   } catch { return { ok: false }; }
 }
 

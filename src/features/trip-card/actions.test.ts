@@ -32,5 +32,14 @@ describe('loadTripStopsAction', () => {
     rpc.mockResolvedValue({ data: [{ stop_id: ID, name: 'Gate 3', address: null, stop_order: 1, stop_type: 'pickup', offset_minutes: 0 }], error: null });
     expect(await loadTripStopsAction(ID)).toEqual({ ok: true, stops: [{ id: ID, name: 'Gate 3', address: null, order: 1, type: 'pickup', offsetMinutes: 0 }] });
   });
+  it('adds bagOnly only when enabled, priced and with room', async () => {
+    const card = { trip_id: ID, bus_make: null, bus_model: null, bus_year: null, driver_first_name: null, stop_count: 0 };
+    rpc.mockImplementation(async (name: string) => name === 'public_trip_card_info' ? { data: [card], error: null }
+      : { data: [{ trip_id: ID, bag_only_enabled: true, bag_only_price: '25.00', bags_left: 4 }], error: null });
+    expect((await loadTripCardInfoAction([ID]) as { info: Record<string, { bagOnly?: unknown }> }).info[ID]!.bagOnly).toEqual({ price: 25, bagsLeft: 4 });
+    rpc.mockImplementation(async (name: string) => name === 'public_trip_card_info' ? { data: [card], error: null }
+      : { data: [{ trip_id: ID, bag_only_enabled: true, bag_only_price: '25.00', bags_left: 0 }], error: null });
+    expect((await loadTripCardInfoAction([ID]) as { info: Record<string, { bagOnly?: unknown }> }).info[ID]!.bagOnly).toBeUndefined();
+  });
   it('rejects a non-uuid', async () => { expect(await loadTripStopsAction('1; drop table')).toEqual({ ok: false }); expect(rpc).not.toHaveBeenCalled(); });
 });

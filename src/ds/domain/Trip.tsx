@@ -60,6 +60,8 @@ export interface TripCardProps {
   timeZone?: string;
   /** Exactly one action (for example a Button "Select seats"). */
   action: ReactNode;
+  /** Optional quieter second action under the first (e.g. "Send bags only"). */
+  secondaryAction?: ReactNode;
   lang?: Lang;
   seatsLeftLabel: (formatted: string) => string;
   soldOutLabel: string;
@@ -101,6 +103,7 @@ export function TripCard(p: TripCardProps) {
         {p.seatsLeft != null ? <p className={p.lowSeats && !soldOut ? 'text-[13px] font-medium text-status-warning-fg' : 'text-[13px] text-ink-secondary'}>{soldOut ? p.soldOutLabel : p.seatsLeftLabel(formatNumber(p.seatsLeft, lang))}</p> : <span />}
         {p.action}
       </footer>
+      {p.secondaryAction ? <div className="-mt-1 flex justify-end">{p.secondaryAction}</div> : null}
     </article>
   );
 }

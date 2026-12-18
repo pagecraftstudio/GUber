@@ -10,6 +10,7 @@ import { MarketplaceHeader } from './MarketplaceHeader';
 
 import { CompanyProfileModal } from './CompanyProfileModal';
 import { BookingFlowModal } from '../public/BookingFlowModal';
+import { BagRequestModal } from '../public/BagRequestModal';
 import { openBookingWizard } from '../../lib/book-redirect';
 import { isMockMode } from '../../lib/runtime';
 import { locationNameFromId, marketplaceItemFromRow } from '../../lib/real/adapters';
@@ -56,6 +57,7 @@ export const MasterMarketplace: React.FC = () => {
   const { isAuthenticated } = useAuth();
   const [freeFor, setFreeFor] = useState<Record<string, { planName: string; available: boolean }>>({});
   const [bookingTrip, setBookingTrip] = useState<Trip | null>(null);
+  const [bagTrip, setBagTrip] = useState<{ id: string; title: string; price: number; bagsLeft: number } | null>(null);
   const [activeTicket, setActiveTicket] = useState<{ booking: Booking; trip: Trip } | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
@@ -228,10 +230,11 @@ export const MasterMarketplace: React.FC = () => {
           page={currentPage} pageSize={pageSize} onPage={setCurrentPage}
           onSearch={handleSearch} onFilter={handleFilterChange} onReset={handleResetFilters}
           freeFor={freeFor} companyRatings={companyRatings} cardInfo={cardInfo} suggested={suggested} renewals={renewals}
-          loadStops={async (id) => { const r = await loadTripStopsAction(id); return r.ok ? r.stops : null; }} onBook={handleStartBooking} onOperator={(cid) => setSelectedCompanyId(cid)}
+          loadStops={async (id) => { const r = await loadTripStopsAction(id); return r.ok ? r.stops : null; }} onBook={handleStartBooking} onSendBags={(t, b) => setBagTrip({ id: t.id, title: `${locale === 'ar' ? t.originLocationNameAr : t.originLocationNameEn} → ${locale === 'ar' ? t.destLocationNameAr : t.destLocationNameEn}`, price: b.price, bagsLeft: b.bagsLeft })} onOperator={(cid) => setSelectedCompanyId(cid)}
         />
       </div>
       <QuietFooter credit={SHELL_TEXT[locale].poweredBy}>© {formatYear(new Date(), locale)} {SHELL_TEXT[locale].productName}{isMockMode() ? ' · ' : ''}{isMockMode() ? t('demoDataNotice') : ''}</QuietFooter>
+      {bagTrip ? <BagRequestModal open onClose={() => setBagTrip(null)} tripId={bagTrip.id} routeTitle={bagTrip.title} pricePerBag={bagTrip.price} bagsLeft={bagTrip.bagsLeft} /> : null}
       <CompanyProfileModal isOpen={!!selectedCompanyId} onClose={() => setSelectedCompanyId(null)} company={selectedCompanyObj} companyTrips={companyTrips} onBookTrip={handleStartBooking} />
       <BookingFlowModal
         isOpen={!!bookingTrip} onClose={() => setBookingTrip(null)} trip={bookingTrip} routes={routes} buses={buses} stops={stops}
