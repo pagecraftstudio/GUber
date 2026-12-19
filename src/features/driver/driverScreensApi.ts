@@ -15,6 +15,21 @@ export interface ManifestPassenger {
   pickup_stop: string | null;
   dropoff_stop: string | null;
 }
+export interface ManifestBag {
+  id: string;
+  reference: string;
+  bags_count: number;
+  sender_name: string;
+  /** null once delivered: the database stops sending phones after the handover */
+  sender_phone: string | null;
+  receiver_name: string;
+  receiver_phone: string | null;
+  pickup_stop: string | null;
+  dropoff_stop: string | null;
+  status: 'confirmed' | 'delivered';
+  picked_up_at: string | null;
+}
+export type BagAction = 'picked_up' | 'delivered';
 export interface EndTripResult {
   trip_id: string;
   status: 'completed';
@@ -41,7 +56,7 @@ export interface DriverProfile {
   rating_distribution?: number[];
 }
 
-export type ScreenErrorCode = 'not_signed_in' | 'trip_not_found' | 'driver_not_found' | 'not_started' | 'cannot_end' | 'rate_limited' | 'network' | 'unknown';
+export type ScreenErrorCode = 'not_signed_in' | 'trip_not_found' | 'driver_not_found' | 'not_started' | 'cannot_end' | 'bags_not_picked_up' | 'trip_over' | 'rate_limited' | 'network' | 'unknown';
 export class ScreenError extends Error {
   constructor(readonly code: ScreenErrorCode) { super(code); this.name = 'ScreenError'; }
 }
@@ -56,6 +71,8 @@ export function classifyScreenError(code: string | undefined, message: string): 
   if (code === '23514') {
     if (m.includes('has not started')) return 'not_started';
     if (m.includes('cannot be ended')) return 'cannot_end';
+    if (m.includes('not picked up')) return 'bags_not_picked_up';
+    if (m.includes('trip is over')) return 'trip_over';
   }
   return 'unknown';
 }
@@ -79,6 +96,14 @@ export function createDriverScreensApi(client: SupabaseClient) {
       // bigint counts can arrive as strings; the screen only ever sees numbers
       return rows.map((r) => ({ ...r, seats: Number(r.seats), seats_boarded: Number(r.seats_boarded) }));
     },
+    /** Confirmed bag-only requests of the assigned driver's trip, with names, stops and phones (phones only until delivered). */
+    bags: async (tripId: string): Promise<ManifestBag[]> => {
+      const rows = (await call<(Omit<ManifestBag, 'bags_count'> & { bags_count: number | string })[]>(client, 'driver_trip_bags', { p_trip_id: tripId })) ?? [];
+      return rows.map((r) => ({ ...r, bags_count: Number(r.bags_count) }));
+    },
+    /** "Took the bags" at pickup, then "Delivered" at the drop-off. The database enforces the order and ownership. */
+    markBags: (tripId: string, shipmentId: string, action: BagAction) =>
+      call<{ shipment_id: string; action: BagAction; changed: boolean }>(client, 'driver_mark_bags', { p_trip_id: tripId, p_shipment_id: shipmentId, p_action: action }),
     /** Assigned driver only, once. The server decides every rule; the screen only reports the answer. */
     endTrip: (tripId: string) => call<EndTripResult>(client, 'driver_end_trip', { p_trip_id: tripId }),
     myProfile: () => call<DriverProfile>(client, 'driver_my_profile'),

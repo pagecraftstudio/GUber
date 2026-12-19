@@ -11,7 +11,7 @@ import type { DriverProfile as Profile, ManifestPassenger } from './driverScreen
 // vi.mock factories are hoisted above everything else, so the fakes they close over must be hoisted too
 const { trips, screens, inbox, nav } = vi.hoisted(() => ({
   trips: { myTrips: vi.fn() },
-  screens: { manifest: vi.fn(), endTrip: vi.fn(), myProfile: vi.fn() },
+  screens: { manifest: vi.fn(), bags: vi.fn(), markBags: vi.fn(), endTrip: vi.fn(), myProfile: vi.fn() },
   inbox: { fetchInbox: vi.fn(), markRead: vi.fn() },
   nav: { path: '/driver' },
 }));
@@ -58,6 +58,8 @@ beforeAll(() => {
 beforeEach(() => {
   trips.myTrips.mockReset().mockResolvedValue([trip()]);
   screens.manifest.mockReset().mockResolvedValue([pax(), pax({ booking_id: 'b2', reference: 'BK-101', passenger_name: 'Nour Samir', seats: 1, seats_boarded: 1, is_subscriber: true, pickup_stop: null, dropoff_stop: null })]);
+  screens.bags.mockReset().mockResolvedValue([]);
+  screens.markBags.mockReset();
   screens.endTrip.mockReset();
   screens.myProfile.mockReset().mockResolvedValue(profile());
   inbox.fetchInbox.mockReset().mockResolvedValue([]);
@@ -185,6 +187,20 @@ describe('Trip manifest and End trip', () => {
     expect(screen.getByTestId('manifest-summary').textContent).toMatch(ARABIC_INDIC);
     expect(document.body.textContent).not.toMatch(/\+20|01\d{9}/);
     expect(screens.manifest).toHaveBeenCalledWith('t1');
+  });
+  it('bag requests: names, stops and phones show; took then delivered are two server calls; no phone after delivery', async () => {
+    const bag = { id: 's1', reference: 'BG-1', bags_count: 2, sender_name: 'Sara', sender_phone: '+201001112223', receiver_name: 'Omar', receiver_phone: '+201004445556', pickup_stop: 'Maadi', dropoff_stop: 'Galala', status: 'confirmed' as const, picked_up_at: null };
+    screens.bags.mockResolvedValueOnce([bag]).mockResolvedValueOnce([{ ...bag, picked_up_at: '2026-11-24T08:00:00Z' }]).mockResolvedValueOnce([{ ...bag, status: 'delivered', sender_phone: null, receiver_phone: null, picked_up_at: '2026-11-24T08:00:00Z' }]);
+    screens.markBags.mockResolvedValue({ shipment_id: 's1', action: 'picked_up', changed: true });
+    renderIn('en', <DriverTripManifest tripId="t1" lang="en" />);
+    expect(await screen.findByText('Sara')).toBeTruthy();
+    expect(screen.getByText('+201004445556')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Took the bags' }));
+    expect(screens.markBags).toHaveBeenLastCalledWith('t1', 's1', 'picked_up');
+    await userEvent.click(await screen.findByRole('button', { name: 'Delivered' }));
+    expect(screens.markBags).toHaveBeenLastCalledWith('t1', 's1', 'delivered');
+    await waitFor(() => expect(screen.queryByText('+201004445556')).toBeNull());
+    expect(screen.queryByTestId('bag-mark')).toBeNull();
   });
   it('the scan link carries the trip id', async () => {
     renderIn('ar', <DriverTripManifest tripId="t1" lang="ar" />);

@@ -118,6 +118,8 @@ const ACTION_LABEL: Record<string, string> = {
   'shuttle_boarding.void': 'Shuttle boarding voided',
   'shuttle_boarding.pass_boarded': 'Shuttle boarded with a pass',
   'bag_shipment.created': 'Bag request created',
+  'bag_shipment.picked_up': 'Driver took the bags',
+  'bag_shipment.delivered': 'Driver delivered the bags',
   'shuttle_payment.collected': 'Shuttle cash collected',
   'shuttle_payment.voided': 'Shuttle payment voided',
   'shuttle_payment.collected_late': 'Shuttle late payment collected',

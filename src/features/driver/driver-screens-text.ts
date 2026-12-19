@@ -29,6 +29,10 @@ export interface DriverScreensText {
     doneBody: (endedIso: string | null, boarded: number | undefined, expected: number | undefined, lang: Lang) => string;
     doneAlready: string;
     offlineCopyTitle: string; offlineCopyBody: (savedIso: string, lang: Lang) => string; offlineEnd: string;
+    bags: {
+      heading: string; bagCount: (n: number, lang: Lang) => string; sender: string; receiver: string; call: string;
+      took: string; delivered: string; pickedUp: string; done: string;
+    };
   };
   profile: {
     title: string; company: string; phone: string; licenseNumber: string; licenseExpiry: string; tripsCompleted: string; notOnFile: string;
@@ -80,6 +84,10 @@ export const DRIVER_SCREENS_TEXT: Record<Lang, DriverScreensText> = {
       offlineCopyTitle: 'Offline copy',
       offlineCopyBody: (at, lang) => `No signal. This is the list saved at ${formatTime(at, lang)}. Boarding and ending the trip need a connection.`,
       offlineEnd: 'Ending the trip needs a connection.',
+      bags: {
+        heading: 'Bags', bagCount: (n, lang) => `${formatNumber(n, lang)} bag${n === 1 ? '' : 's'}`, sender: 'From', receiver: 'To', call: 'Call',
+        took: 'Took the bags', delivered: 'Delivered', pickedUp: 'Picked up', done: 'Delivered',
+      },
     },
     profile: {
       title: 'My profile', company: 'Company', phone: 'Phone', licenseNumber: 'Licence number', licenseExpiry: 'Licence expiry', tripsCompleted: 'Trips completed', notOnFile: 'Not on file',
@@ -100,6 +108,8 @@ export const DRIVER_SCREENS_TEXT: Record<Lang, DriverScreensText> = {
       driver_not_found: 'Your driver record could not be found. Ask your company.',
       not_started: 'This trip has not started yet.',
       cannot_end: 'This trip cannot be ended.',
+      bags_not_picked_up: 'Confirm you took the bags first.',
+      trip_over: 'This trip is over.',
       rate_limited: 'Too many requests. Wait a few seconds, then try again.',
       network: 'No connection. Check your signal, then try again.',
       unknown: 'Something went wrong. Try again.',
@@ -132,6 +142,10 @@ export const DRIVER_SCREENS_TEXT: Record<Lang, DriverScreensText> = {
       offlineCopyTitle: 'نسخة غير متصلة',
       offlineCopyBody: (at, lang) => `لا توجد إشارة. هذه القائمة المحفوظة الساعة ${formatTime(at, lang)}. الصعود وإنهاء الرحلة يحتاجان إلى اتصال.`,
       offlineEnd: 'إنهاء الرحلة يحتاج إلى اتصال.',
+      bags: {
+        heading: 'الشنط', bagCount: (n, lang) => (n === 1 ? 'شنطة واحدة' : n === 2 ? 'شنطتان' : `${formatNumber(n, lang)} ${n <= 10 ? 'شنط' : 'شنطة'}`), sender: 'المرسل', receiver: 'المستلم', call: 'اتصال',
+        took: 'استلمت الشنط', delivered: 'تم التسليم', pickedUp: 'تم الاستلام', done: 'تم التسليم',
+      },
     },
     profile: {
       title: 'ملفي', company: 'الشركة', phone: 'الهاتف', licenseNumber: 'رقم الرخصة', licenseExpiry: 'انتهاء الرخصة', tripsCompleted: 'الرحلات المكتملة', notOnFile: 'غير مسجّل',
@@ -152,6 +166,8 @@ export const DRIVER_SCREENS_TEXT: Record<Lang, DriverScreensText> = {
       driver_not_found: 'تعذّر العثور على سجل السائق الخاص بك. اسأل شركتك.',
       not_started: 'لم تبدأ هذه الرحلة بعد.',
       cannot_end: 'لا يمكن إنهاء هذه الرحلة.',
+      bags_not_picked_up: 'أكّد أولًا أنك استلمت الشنط.',
+      trip_over: 'انتهت هذه الرحلة.',
       rate_limited: 'طلبات كثيرة. انتظر بضع ثوانٍ ثم حاول مرة أخرى.',
       network: 'لا يوجد اتصال. تحقق من الإشارة ثم حاول مرة أخرى.',
       unknown: 'حدث خطأ ما. حاول مرة أخرى.',
