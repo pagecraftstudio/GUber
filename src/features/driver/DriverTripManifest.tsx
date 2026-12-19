@@ -16,9 +16,40 @@ import { getSupabaseBrowser } from '@/ui/lib/real/supabaseBrowser';
 import { arBoardMessages, DRIVER_TEXT } from './driver-text';
 import { DRIVER_SCREENS_TEXT } from './driver-screens-text';
 import { BOARD_MESSAGES, BoardError, createDriverApi, type DriverTrip } from './driverApi';
-import { createDriverScreensApi, ScreenError, type EndTripResult, type ManifestPassenger, type ScreenErrorCode } from './driverScreensApi';
+import { createDriverScreensApi, ScreenError, type BagAction, type EndTripResult, type ManifestBag, type ManifestPassenger, type ScreenErrorCode } from './driverScreensApi';
 import { browserStore, clearManifest, loadManifest, saveManifest } from './manifest-cache';
 import { isOpenTrip } from './trip-groups';
+
+function BagCard({ b, lang, busy, onMark }: { b: ManifestBag; lang: Lang; busy: boolean; onMark: (a: BagAction) => void }) {
+  const x = DRIVER_SCREENS_TEXT[lang].manifest;
+  const t = x.bags;
+  const done = b.status === 'delivered';
+  const party = (label: string, name: string, phone: string | null) => (
+    <p className="text-[13px] text-ink-secondary">{label}: <bdi className="text-ink-primary">{name}</bdi>
+      {phone ? <> · <a href={`tel:${phone}`} className="underline" aria-label={`${t.call} ${name}`}><bdi dir="ltr" className="tabular-nums">{phone}</bdi></a></> : null}</p>
+  );
+  return (
+    <li className="space-y-1 border-b border-line-default py-3" data-testid="bag-row">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-base font-medium text-ink-primary">{t.bagCount(b.bags_count, lang)}</p>
+        <span className="text-[13px] text-ink-secondary">{done ? t.done : b.picked_up_at ? t.pickedUp : null}</span>
+      </div>
+      {party(t.sender, b.sender_name, b.sender_phone)}
+      {party(t.receiver, b.receiver_name, b.receiver_phone)}
+      {b.pickup_stop || b.dropoff_stop ? (
+        <p className="text-[13px] text-ink-secondary">
+          {b.pickup_stop ? <>{x.pickup}: <bdi>{b.pickup_stop}</bdi></> : null}{b.pickup_stop && b.dropoff_stop ? ' · ' : null}{b.dropoff_stop ? <>{x.dropoff}: <bdi>{b.dropoff_stop}</bdi></> : null}
+        </p>
+      ) : null}
+      <p className="text-[13px] text-ink-muted">{x.reference}: <Identifier value={b.reference} /></p>
+      {!done ? (
+        <Button variant={b.picked_up_at ? 'primary' : 'secondary'} size="lg" fullWidth disabled={busy} onClick={() => onMark(b.picked_up_at ? 'delivered' : 'picked_up')} data-testid="bag-mark">
+          {b.picked_up_at ? t.delivered : t.took}
+        </Button>
+      ) : null}
+    </li>
+  );
+}
 
 const boardingOf = (p: ManifestPassenger): 'not_boarded' | 'partial' | 'boarded' => (p.seats_boarded <= 0 ? 'not_boarded' : p.seats_boarded >= p.seats ? 'boarded' : 'partial');
 
@@ -61,6 +92,9 @@ export function DriverTripManifest({ tripId, lang = 'ar' }: { tripId: string; la
 
   const [trip, setTrip] = useState<DriverTrip | null>(null);
   const [rows, setRows] = useState<ManifestPassenger[] | null>(null);
+  const [bags, setBags] = useState<ManifestBag[]>([]);
+  const [bagBusy, setBagBusy] = useState(false);
+  const [bagError, setBagError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [endError, setEndError] = useState<string | null>(null);
@@ -80,9 +114,11 @@ export function DriverTripManifest({ tripId, lang = 'ar' }: { tripId: string; la
       if (e instanceof BoardError && e.code === 'not_signed_in') throw e;
       return null;
     });
-    Promise.all([header, screens.manifest(tripId)])
-      .then(async ([t, list]) => {
-        setTrip(t); setRows(list); setOfflineCopy(null);
+    // bags are best effort: a failure here never hides the passenger list (an older database has no bag RPC)
+    const bagList = screens.bags(tripId).catch(() => [] as ManifestBag[]);
+    Promise.all([header, screens.manifest(tripId), bagList])
+      .then(async ([t, list, bagRows]) => {
+        setTrip(t); setRows(list); setBags(bagRows); setOfflineCopy(null);
         const uid = await userId();
         // a finished trip is wiped, an open one is kept for the next time the signal drops; an unknown header (not in my open list) is not cached
         if (t && uid && isOpenTrip(t.status)) saveManifest(browserStore(), { tripId, userId: uid, rows: list, trip: { origin_name: t.origin_name, destination_name: t.destination_name, departure_at: t.departure_at, arrival_at: t.arrival_at, status: t.status } });
@@ -116,6 +152,16 @@ export function DriverTripManifest({ tripId, lang = 'ar' }: { tripId: string; la
       const code: ScreenErrorCode = e instanceof ScreenError ? e.code : 'unknown';
       setEndError(x.errors[code]);
     } finally { setConfirming(false); }
+  };
+
+  const markBag = async (id: string, action: BagAction) => {
+    setBagError(null); setBagBusy(true);
+    try {
+      await screens.markBags(tripId, id, action);
+      setBags(await screens.bags(tripId));
+    } catch (e) {
+      setBagError(x.errors[e instanceof ScreenError ? e.code : 'unknown']);
+    } finally { setBagBusy(false); }
   };
 
   const back = (
@@ -174,6 +220,14 @@ export function DriverTripManifest({ tripId, lang = 'ar' }: { tripId: string; la
         </div>
         {rows.length === 0 ? <EmptyState title={m.noPassengersTitle} description={m.noPassengersBody} /> : <ul>{rows.map((p) => <Passenger key={p.booking_id} p={p} lang={lang} />)}</ul>}
       </section>
+
+      {bags.length > 0 ? (
+        <section aria-labelledby="manifest-bags" className="space-y-1">
+          <h2 id="manifest-bags" className="text-lg font-medium text-ink-primary">{m.bags.heading}</h2>
+          {bagError ? <InlineAlert tone="error">{bagError}</InlineAlert> : null}
+          <ul>{bags.map((b) => <BagCard key={b.id} b={b} lang={lang} busy={bagBusy || !!offlineCopy} onMark={(a) => markBag(b.id, a)} />)}</ul>
+        </section>
+      ) : null}
 
       <ConfirmDialog open={confirming} tone="destructive" title={m.confirmTitle}
         description={<><p>{m.confirmBody(boarded, expected, lang)}</p>{remaining > 0 ? <p className="mt-2 font-medium text-ink-primary">{m.confirmRemaining(remaining, lang)}</p> : null}</>}

@@ -9,7 +9,7 @@ import type { ManifestPassenger } from './driverScreensApi';
 
 const { trips, screens, auth } = vi.hoisted(() => ({
   trips: { myTrips: vi.fn() },
-  screens: { manifest: vi.fn(), endTrip: vi.fn() },
+  screens: { manifest: vi.fn(), bags: vi.fn().mockResolvedValue([]), endTrip: vi.fn() },
   auth: { getSession: vi.fn() },
 }));
 vi.mock('@/ui/lib/real/supabaseBrowser', () => ({ getSupabaseBrowser: () => ({ auth }) }));
