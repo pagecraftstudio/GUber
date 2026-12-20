@@ -6,7 +6,7 @@ describe('site theme', () => {
   it('an old snapshot (no theme) gets the platform look', () => { expect(readTheme(undefined)).toEqual(DEFAULT_THEME); expect(readTheme(null)).toEqual(DEFAULT_THEME); expect(readTheme('x')).toEqual(DEFAULT_THEME); });
   it('unknown values fall back per field, never reach CSS', () => {
     const t = readTheme({ font_heading: 'comic-sans', font_body: 'cairo', button_style: 'url(javascript:1)' });
-    expect(t).toEqual({ fontHeading: 'plex', fontBody: 'cairo', buttonStyle: 'soft' });
+    expect(t).toEqual({ fontHeading: 'plex', fontBody: 'cairo', buttonStyle: 'soft', navBg: null, navText: null, logoHeight: 32 });
     const v = themeVars(t); expect(Object.values(v).join(' ')).not.toMatch(/javascript|comic/);
   });
   it('every pair and button style resolves to a stack and radius', () => {

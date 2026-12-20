@@ -6,7 +6,7 @@ import { requireTenant } from '@/lib/auth/guards';
 import { AppError } from '@/lib/errors';
 import { createTenantServiceContext, type TenantServiceContext } from '@/lib/service/context';
 import { websiteService } from '@/features/website/service';
-import { FONT_PAIRS } from '@/features/site/theme';
+import { FONT_PAIRS, LOGO_HEIGHTS } from '@/features/site/theme';
 import { pageSlugFrom } from '@/features/website/page-slug';
 import { pagesService } from '@/features/website/pages-service';
 import { publishService } from '@/features/website/publish-service';
@@ -132,7 +132,7 @@ export async function setSectionImagePositionFormAction(_prev: FormState, f: For
 
 /** The Look panel (E3): fonts, colours and button shape. Every value is checked against the fixed lists in site/theme.ts and again by the settings schema and the database CHECKs. */
 export async function saveLookFormAction(_prev: FormState, f: FormData): Promise<FormState> {
-  const patch: Record<string, string> = {};
+  const patch: Record<string, string | number | null> = {};
   const pairId = str(f, 'fontPair');
   if (pairId) {
     const pair = FONT_PAIRS.find((p) => p.id === pairId);
@@ -140,6 +140,11 @@ export async function saveLookFormAction(_prev: FormState, f: FormData): Promise
     patch.fontHeading = pair.heading; patch.fontBody = pair.body;
   }
   for (const k of ['buttonStyle', 'primaryColor', 'secondaryColor'] as const) { const v = str(f, k); if (v) patch[k] = v; }
+  // Header look (0127): both colours are saved together, 'reset' goes back to the platform look; the logo height is one of the offered sizes.
+  if (str(f, 'navReset')) { patch.navBg = null; patch.navText = null; }
+  else for (const k of ['navBg', 'navText'] as const) { const v = str(f, k); if (v) patch[k] = v; }
+  const lh = Number(str(f, 'logoHeight'));
+  if (str(f, 'logoHeight')) { if (!(LOGO_HEIGHTS as readonly number[]).includes(lh)) return errorState(new AppError('validation', { detail: 'invalid_logo_height' })); patch.logoHeight = lh; }
   if (Object.keys(patch).length === 0) return errorState(new AppError('validation', { detail: 'nothing_to_save' }));
   return run(['/dashboard/website/design', '/dashboard/website'], 'saved', async (c) => { await websiteService.updateSettings(c, patch); });
 }

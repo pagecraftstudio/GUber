@@ -3,7 +3,8 @@ import { useState, useTransition } from 'react';
 import { SaveStatus, viewOfForm } from '@/components/dashboard/SaveStatus';
 import { tenantAccent } from '@/ds/contrast';
 import { buttonClass } from '@/ds/primitives/button-class';
-import { BUTTON_LABEL, BUTTON_RADIUS, BUTTON_STYLES, COLOR_PRESETS, FONT_PAIRS, FONT_STACK, readTheme } from '@/features/site/theme';
+import { contrast } from '@/ds/contrast';
+import { BUTTON_LABEL, BUTTON_RADIUS, BUTTON_STYLES, COLOR_PRESETS, DEFAULT_LOGO_HEIGHT, FONT_PAIRS, FONT_STACK, LOGO_HEIGHTS, readTheme } from '@/features/site/theme';
 import { IDLE, type FormState } from '../form-state';
 import { useDashLang } from '../lang';
 import { saveLookFormAction } from '../website-actions';
@@ -11,7 +12,7 @@ import { saveLookFormAction } from '../website-actions';
 /** Native colour inputs need some value while a hex is incomplete; built so no colour literal sits in the source. */
 const FALLBACK_HEX = '#' + '0'.repeat(6);
 
-type Look = { fontHeading: string; fontBody: string; buttonStyle: string; primaryColor: string; secondaryColor: string };
+type Look = { fontHeading: string; fontBody: string; buttonStyle: string; primaryColor: string; secondaryColor: string; navBg: string | null; navText: string | null; logoHeight: number | null };
 
 /**
  * Fonts, colours and button shape as a few clear choices. A choice saves the moment it is picked (the canvas below redraws from the
@@ -25,7 +26,9 @@ export function LookPanel({ look, canWrite }: { look: Look; canWrite: boolean })
   const [state, setState] = useState<FormState>(IDLE);
   const [primary, setPrimary] = useState(look.primaryColor);
   const [secondary, setSecondary] = useState(look.secondaryColor);
-  const theme = readTheme({ font_heading: look.fontHeading, font_body: look.fontBody, button_style: look.buttonStyle });
+  const [navBg, setNavBg] = useState(look.navBg ?? '');
+  const [navText, setNavText] = useState(look.navText ?? '');
+  const theme = readTheme({ font_heading: look.fontHeading, font_body: look.fontBody, button_style: look.buttonStyle, logo_height: look.logoHeight });
   const save = (values: Record<string, string>) => {
     const fd = new FormData();
     for (const [k, v] of Object.entries(values)) fd.set(k, v);
@@ -33,6 +36,7 @@ export function LookPanel({ look, canWrite }: { look: Look; canWrite: boolean })
   };
   const hex = (v: string) => /^#[0-9a-fA-F]{6}$/.test(v);
   const readable = !hex(primary) || tenantAccent(primary) !== null;
+  const navReadable = !hex(navBg) || !hex(navText) || contrast(navBg, navText) >= 4.5;
   const group = 'space-y-2';
   const label = 'text-xs font-medium text-ink-secondary';
   const choice = (on: boolean) => `rounded-ds-md border px-3 py-2 text-sm transition-colors duration-(--duration-ds-feedback) disabled:opacity-60 ${on ? 'border-line-strong bg-surface-sunken font-medium' : 'border-line-default bg-surface-card hover:bg-surface-sunken'}`;
@@ -83,6 +87,22 @@ export function LookPanel({ look, canWrite }: { look: Look; canWrite: boolean })
                 <span aria-hidden className="mb-1 block h-4 w-10 bg-ink-primary" style={{ borderRadius: BUTTON_RADIUS[b] }} />{BUTTON_LABEL[b][lang]}
               </button>
             ))}
+          </div>
+        </div>
+        <div className={`${group} md:col-span-3`}>
+          <p className={label}>{t('Header: bar colours and logo size', 'الشريط العلوي: الألوان وحجم الشعار')}</p>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="text-xs text-ink-secondary">{t('Bar', 'الشريط')}<input type="color" value={hex(navBg) ? navBg : FALLBACK_HEX} onChange={(e) => setNavBg(e.target.value)} className="mt-1 block h-9 w-14 rounded-ds-md border border-line-default" /></label>
+            <label className="text-xs text-ink-secondary">{t('Text', 'النص')}<input type="color" value={hex(navText) ? navText : FALLBACK_HEX} onChange={(e) => setNavText(e.target.value)} className="mt-1 block h-9 w-14 rounded-ds-md border border-line-default" /></label>
+            <button type="button" disabled={!hex(navBg) || !hex(navText) || !navReadable} onClick={() => save({ navBg, navText })} className={buttonClass('secondary', 'md')}>{t('Use these header colours', 'استخدم ألوان الشريط')}</button>
+            <button type="button" onClick={() => { setNavBg(''); setNavText(''); save({ navReset: '1' }); }} className={buttonClass('secondary', 'md')}>{t('Standard header', 'الشريط الافتراضي')}</button>
+          </div>
+          {!navReadable && <p role="alert" className="text-xs text-status-warning-fg">{t('The text would be hard to read on this bar colour. Pick a darker or lighter one.', 'النص هيبقى صعب القراءة على لون الشريط ده. اختار لون أغمق أو أفتح.')}</p>}
+          <div className="flex flex-wrap gap-2 pt-1">
+            {LOGO_HEIGHTS.map((h) => {
+              const on = (look.logoHeight ?? DEFAULT_LOGO_HEIGHT) === h;
+              return <button key={h} type="button" aria-pressed={on} onClick={() => save({ logoHeight: String(h) })} className={choice(on)}>{t('Logo', 'الشعار')} {h}px</button>;
+            })}
           </div>
         </div>
       </fieldset>

@@ -4,7 +4,7 @@ import { Sections, SiteFooter, type SectionsCtx } from './Sections';
 import type { EditorBlock } from './editor-markup';
 import type { PublicSite, SitePage } from './schema';
 import { mediaSize, mediaUrl, pick, type SiteLocale } from './text';
-import { readTheme, themeVars } from './theme';
+import { navColors, readTheme, themeVars } from './theme';
 import { SiteRatingBadge, type SiteRating } from './SiteRatingBadge';
 import type { SitePlan } from './plans';
 import type { SiteTrip } from './trips-data';
@@ -37,6 +37,8 @@ export function SiteView({ data, page, pageSlug, locale, supabaseUrl, trips, pla
   const st = data.site.settings;
   // Invalid / low-contrast company colour -> no override: the platform action colours (tokens) apply through the var() fallbacks.
   const accent = tenantAccent(st.primary_color);
+  const theme = readTheme(st.theme);
+  const nav = navColors(theme);
   const logoMedia = st.logo_media_id ? data.site.media[st.logo_media_id] : undefined;
   const logo = mediaUrl(supabaseUrl, logoMedia);
   const name = pick(st.site_title, locale) || data.company.name;
@@ -44,12 +46,12 @@ export function SiteView({ data, page, pageSlug, locale, supabaseUrl, trips, pla
   const other: SiteLocale = locale === 'ar' ? 'en' : 'ar';
   const navPages = data.site.pages.filter((p) => !p.is_home);
   return (
-    <div lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={`${editor ? 'min-h-full' : 'min-h-screen'} bg-surface-page font-[family-name:var(--site-font-body)] text-ink-primary [&_h1]:font-[family-name:var(--site-font-heading)] [&_h2]:font-[family-name:var(--site-font-heading)] [&_h3]:font-[family-name:var(--site-font-heading)]`} style={{ ...themeVars(readTheme(st.theme)), ...(accent ? { ['--site-accent' as string]: accent.accent, ['--site-on-accent' as string]: accent.onAccent } : {}) }}>
-      <header className="border-b border-line-default">
+    <div lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={`${editor ? 'min-h-full' : 'min-h-screen'} bg-surface-page font-[family-name:var(--site-font-body)] text-ink-primary [&_h1]:font-[family-name:var(--site-font-heading)] [&_h2]:font-[family-name:var(--site-font-heading)] [&_h3]:font-[family-name:var(--site-font-heading)]`} style={{ ...themeVars(theme), ...(accent ? { ['--site-accent' as string]: accent.accent, ['--site-on-accent' as string]: accent.onAccent } : {}) }}>
+      <header className="border-b border-line-default" {...(nav ? { style: { backgroundColor: nav.bg, color: nav.fg } } : {})}>
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <a href={links.home()} className="flex items-center gap-2 font-semibold">
-              {logo ? <SiteImage src={logo} alt="" {...mediaSize(logoMedia)} sizes="128px" className="h-8 w-auto" /> : null}<span>{name}</span>
+              {logo ? <SiteImage src={logo} alt="" {...mediaSize(logoMedia)} sizes="256px" className="w-auto" style={{ height: theme.logoHeight }} /> : null}<span>{name}</span>
             </a>
             <SiteRatingBadge rating={rating} locale={locale} showNew={pageSlug === null} />
           </div>
