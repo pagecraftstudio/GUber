@@ -2,6 +2,7 @@ import { SiteImage } from './SiteImage';
 import type { PublicSite } from './schema';
 import { parseSection, type ParsedSection } from './sections';
 import { sectionWrap } from './section-style';
+import { readLayout, stackOrder, ROW_PX, GRID_COLS, type LayoutElement } from './section-layout';
 import { mediaSize, mediaUrl, pick, safeHref, type SiteLocale } from './text';
 import { RichText } from './RichText';
 import { distinctRoutes } from './trip-routes';
@@ -25,6 +26,30 @@ export interface SectionsCtx {
 
 const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="text-2xl font-semibold mb-4">{children}</h2>;
 const Wrap = ({ children, id }: { children: React.ReactNode; id?: string }) => <section id={id} className="mx-auto w-full max-w-5xl px-4 py-[var(--sec-py,2.5rem)]">{children}</section>;
+
+const ALIGN = { start: 'text-start', center: 'text-center', end: 'text-end' } as const;
+const WEIGHT = { normal: 'font-normal', medium: 'font-medium', bold: 'font-bold' } as const;
+function FreeElement({ el, site, locale, supabaseUrl }: { el: LayoutElement; site: PublicSite['site']; locale: SiteLocale; supabaseUrl: string }) {
+  const grid = {
+    ['--x' as string]: el.x, ['--y' as string]: el.y, ['--w' as string]: el.w, ['--h' as string]: el.h, zIndex: el.z,
+  };
+  const place = 'relative md:absolute md:[inset-inline-start:calc(var(--x)*100%/12)] md:top-[calc(var(--y)*var(--row))] md:w-[calc(var(--w)*100%/12)] md:h-[calc(var(--h)*var(--row))]';
+  if (el.kind === 'image') {
+    const m = el.image_media_id ? site.media[el.image_media_id] : undefined;
+    const url = mediaUrl(supabaseUrl, m);
+    if (!url) return null;
+    return (
+      <div className={`${place} aspect-[var(--ar)] md:aspect-auto overflow-hidden rounded-lg`} style={{ ...grid, ['--ar' as string]: `${el.w} / ${el.h}` }}>
+        <SiteImage src={url} alt={pick(el.alt, locale) || m?.alt || ''} fill sizes={`(min-width: 768px) ${Math.round((el.w / GRID_COLS) * 100)}vw, 100vw`} className={el.fit === 'contain' ? 'object-contain' : 'object-cover'} />
+      </div>
+    );
+  }
+  const text = pick(el.text, locale);
+  if (!text) return null;
+  const st = el.text_style ?? {};
+  const cls = [place, 'whitespace-pre-line break-words md:overflow-hidden', ALIGN[st.align ?? 'start'], WEIGHT[st.weight ?? 'normal'], st.italic ? 'italic' : '', st.underline ? 'underline' : '', 'text-[length:min(var(--fs),9vw)] md:text-[length:var(--fs)]'].filter(Boolean).join(' ');
+  return <div className={cls} style={{ ...grid, ['--fs' as string]: `${st.size ?? 16}px`, ...(st.color ? { color: st.color } : {}) }}>{text}</div>;
+}
 
 export const needsTrips = (site: PublicSite['site']): boolean =>
   site.pages.some((p) => p.sections.some((s) => s.type === 'trips' || s.type === 'routes'));
@@ -121,6 +146,18 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
       const url = mediaUrl(ctx.supabaseUrl, m);
       if (!url) return null;
       return <Wrap><figure><SiteImage src={url} alt={m?.alt ?? ''} {...mediaSize(m)} sizes="(min-width: 1024px) 1024px, 100vw" className="w-full rounded-lg" />{pick(s.content.caption, locale) ? <figcaption className="mt-2 text-sm text-ink-secondary">{pick(s.content.caption, locale)}</figcaption> : null}</figure></Wrap>;
+    }
+    case 'free': {
+      const layout = readLayout(s.content.layout);
+      if (!layout || layout.elements.length === 0) return null;
+      return (
+        <section className="mx-auto w-full max-w-5xl px-4 py-[var(--sec-py,2.5rem)]">
+          {/* phones: a plain column in reading order; from md up the elements sit on the grid (inline-start based, so Arabic mirrors) */}
+          <div className="flex flex-col gap-4 md:relative md:block md:h-[calc(var(--rows)*var(--row))]" style={{ ['--rows' as string]: layout.rows, ['--row' as string]: `${ROW_PX}px` }}>
+            {stackOrder(layout.elements).map((el) => <FreeElement key={el.id} el={el} site={site} locale={locale} supabaseUrl={ctx.supabaseUrl} />)}
+          </div>
+        </section>
+      );
     }
     case 'routes': {
       const routes = distinctRoutes(ctx.trips);

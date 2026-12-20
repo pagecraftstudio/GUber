@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { sectionStyleWrite } from '@/features/site/section-style';
 import { localizedTextSchema } from '@/lib/validation/common';
+import { layoutWrite } from '@/features/site/section-layout';
 import { sectionSchemas, type SectionType } from '@/features/site/sections';
 
 /**
@@ -27,7 +28,7 @@ export type HeroImagePosition = (typeof HERO_IMAGE_POSITIONS)[number];
  * (which upload, validate and discard files). A text save keeps whatever is stored for these keys, so a stale form can never put
  * back an old image id, and a client can never point a section at an arbitrary media id through the save action.
  */
-const MANAGED_EXTRA: Partial<Record<SectionType, readonly string[]>> = { hero: ['image_media_id', 'image_position'] };
+const MANAGED_EXTRA: Partial<Record<SectionType, readonly string[]>> = { hero: ['image_media_id', 'image_position'], free: ['layout'] };
 /** `style` (E4) is managed for every type: it changes only through its own action, so a stale text form can never put an old look back. */
 export const managedKeys = (type: SectionType): readonly string[] => ['style', ...(MANAGED_EXTRA[type] ?? [])];
 
@@ -42,6 +43,7 @@ export const sectionWriteSchemas = {
   subscriptions: z.strictObject({ style: sectionStyleWrite.optional(), title: loc(120).optional() }),
   rich_text: z.strictObject({ style: sectionStyleWrite.optional(), body: loc(8000).optional() }),
   image: z.strictObject({ style: sectionStyleWrite.optional(), image_media_id: mediaId.optional(), caption: loc(200).optional() }),
+  free: z.strictObject({ style: sectionStyleWrite.optional(), layout: layoutWrite.optional() }),
   footer: z.strictObject({}),
 } as const satisfies Record<SectionType, z.ZodType>;
 
