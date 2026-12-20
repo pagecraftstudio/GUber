@@ -12,6 +12,9 @@ export type WebsiteSettingsRow = {
   font_heading: string;
   button_style: string;
   font_body: string;
+  nav_bg: string | null;
+  nav_text: string | null;
+  logo_height: number | null;
   contact_email: string | null;
   contact_phone: string | null;
   contact_whatsapp: string | null;
@@ -33,6 +36,10 @@ export type WebsiteSettings = {
   fontHeading: string;
   buttonStyle: string;
   fontBody: string;
+  /** Header look (0127). null = the platform look. */
+  navBg: string | null;
+  navText: string | null;
+  logoHeight: number | null;
   contactEmail: string | null;
   contactPhone: string | null;
   contactWhatsapp: string | null;
@@ -44,7 +51,7 @@ export type WebsiteSettings = {
 };
 
 export const WEBSITE_SELECT =
-  'is_published,site_title,meta_description,logo_media_id,favicon_media_id,primary_color,secondary_color,font_heading,font_body,button_style,contact_email,contact_phone,contact_whatsapp,contact_address,social_links,footer_text,updated_at';
+  'is_published,site_title,meta_description,logo_media_id,favicon_media_id,primary_color,secondary_color,font_heading,font_body,button_style,nav_bg,nav_text,logo_height,contact_email,contact_phone,contact_whatsapp,contact_address,social_links,footer_text,updated_at';
 
 /** Mirrors the column defaults in migration 0003 for a company that has not saved settings yet. */
 export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
@@ -58,6 +65,9 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   fontHeading: 'plex',
   fontBody: 'plex',
   buttonStyle: 'soft',
+  navBg: null,
+  navText: null,
+  logoHeight: null,
   contactEmail: null,
   contactPhone: null,
   contactWhatsapp: null,
@@ -77,6 +87,9 @@ export const toWebsiteSettings = (r: WebsiteSettingsRow): WebsiteSettings => ({
   secondaryColor: r.secondary_color,
   fontHeading: r.font_heading,
   buttonStyle: r.button_style,
+  navBg: r.nav_bg,
+  navText: r.nav_text,
+  logoHeight: r.logo_height,
   fontBody: r.font_body,
   contactEmail: r.contact_email,
   contactPhone: r.contact_phone,

@@ -77,7 +77,7 @@ export async function CanvasStep({ ctx, auth, sp }: { ctx: TenantServiceContext;
         </div>
       </div>
       <SiteDetailsPanel canWrite={canWrite} logoUrl={mediaUrl(supabaseUrl, logoPath ? { path: logoPath, mime: 'image/png' } : undefined)} settings={{ titleEn: settings.siteTitle?.en ?? '', titleAr: settings.siteTitle?.ar ?? '', email: settings.contactEmail ?? '', phone: settings.contactPhone ?? '', whatsapp: settings.contactWhatsapp ?? '', addressEn: settings.contactAddress?.en ?? '', addressAr: settings.contactAddress?.ar ?? '', footerEn: settings.footerText?.en ?? '', footerAr: settings.footerText?.ar ?? '' }} />
-      <LookPanel canWrite={canWrite} look={{ fontHeading: settings.fontHeading, fontBody: settings.fontBody, buttonStyle: settings.buttonStyle, primaryColor: settings.primaryColor, secondaryColor: settings.secondaryColor }} />
+      <LookPanel canWrite={canWrite} look={{ fontHeading: settings.fontHeading, fontBody: settings.fontBody, buttonStyle: settings.buttonStyle, primaryColor: settings.primaryColor, secondaryColor: settings.secondaryColor, navBg: settings.navBg, navText: settings.navText, logoHeight: settings.logoHeight }} />
       <LiveCanvas key={selected.id} shell={{ pageId: selected.id, sections, canWrite, canUpload: can(auth, PERMISSIONS.mediaWrite), imageUrls }}
         site={{ data: view.data, page: view.page, pageSlug: selected.isHome ? null : selected.slug, locale, supabaseUrl, trips, plans, editor: view.blocks }} />
     </div></LiveProvider>

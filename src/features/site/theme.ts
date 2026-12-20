@@ -1,3 +1,4 @@
+import { contrast } from '@/ds/contrast';
 /**
  * Look of a company website (E3): a FIXED set of choices, never free CSS. Fonts and button shapes come from these tables, colours
  * are validated hex (and checked for contrast by tenantAccent). Because every value is picked from a list, any combination stays
@@ -41,8 +42,11 @@ export const COLOR_PRESETS: Array<{ id: string; label: Bi; primary: string; seco
 const isFont = (v: unknown): v is FontKey => typeof v === 'string' && (FONT_KEYS as readonly string[]).includes(v);
 const isButton = (v: unknown): v is ButtonStyle => typeof v === 'string' && (BUTTON_STYLES as readonly string[]).includes(v);
 
-export type SiteTheme = { fontHeading: FontKey; fontBody: FontKey; buttonStyle: ButtonStyle };
-export const DEFAULT_THEME: SiteTheme = { fontHeading: 'plex', fontBody: 'plex', buttonStyle: 'soft' };
+export const LOGO_HEIGHTS = [24, 32, 48, 64] as const;
+export const DEFAULT_LOGO_HEIGHT = 32;
+export type SiteTheme = { fontHeading: FontKey; fontBody: FontKey; buttonStyle: ButtonStyle; navBg: string | null; navText: string | null; logoHeight: number };
+export const DEFAULT_THEME: SiteTheme = { fontHeading: 'plex', fontBody: 'plex', buttonStyle: 'soft', navBg: null, navText: null, logoHeight: DEFAULT_LOGO_HEIGHT };
+const hexOrNull = (v: unknown): string | null => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null);
 
 /**
  * The theme a snapshot carries. A snapshot published BEFORE E3 has no `theme` key and renders with the platform look, exactly as
@@ -50,10 +54,16 @@ export const DEFAULT_THEME: SiteTheme = { fontHeading: 'plex', fontBody: 'plex',
  */
 export function readTheme(raw: unknown): SiteTheme {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  return { fontHeading: isFont(o.font_heading) ? o.font_heading : DEFAULT_THEME.fontHeading, fontBody: isFont(o.font_body) ? o.font_body : DEFAULT_THEME.fontBody, buttonStyle: isButton(o.button_style) ? o.button_style : DEFAULT_THEME.buttonStyle };
+  return { fontHeading: isFont(o.font_heading) ? o.font_heading : DEFAULT_THEME.fontHeading, fontBody: isFont(o.font_body) ? o.font_body : DEFAULT_THEME.fontBody, buttonStyle: isButton(o.button_style) ? o.button_style : DEFAULT_THEME.buttonStyle, navBg: hexOrNull(o.nav_bg), navText: hexOrNull(o.nav_text), logoHeight: typeof o.logo_height === 'number' && o.logo_height >= 24 && o.logo_height <= 96 ? Math.round(o.logo_height) : DEFAULT_LOGO_HEIGHT };
 }
 
 /** CSS custom properties a site wrapper sets; the renderer's classes read them. Only values from the tables above ever reach CSS. */
 export function themeVars(t: SiteTheme): Record<string, string> {
   return { '--site-font-heading': FONT_STACK[t.fontHeading], '--site-font-body': FONT_STACK[t.fontBody], '--site-btn-radius': BUTTON_RADIUS[t.buttonStyle] };
+}
+
+/** The header colours to apply, or null for the platform look. Both colours are needed and must be readable together (4.5:1): one without the other, or an unreadable pair, is ignored so a bad choice never reaches visitors. */
+export function navColors(t: Pick<SiteTheme, 'navBg' | 'navText'>): { bg: string; fg: string } | null {
+  if (!t.navBg || !t.navText) return null;
+  return contrast(t.navBg, t.navText) >= 4.5 ? { bg: t.navBg, fg: t.navText } : null;
 }
