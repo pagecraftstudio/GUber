@@ -20,6 +20,7 @@ export const SECTION_LABELS: Record<SectionType, Label> = {
   routes: { en: 'Routes (live from your routes)', ar: 'الخطوط (مباشرة من خطوطك)' }, trips: { en: 'Upcoming trips (live)', ar: 'الرحلات القادمة (مباشرة)' },
   faq: { en: 'FAQ', ar: 'الأسئلة الشائعة' }, contact: { en: 'Contact', ar: 'التواصل' }, rich_text: { en: 'Text block', ar: 'نص' },
   image: { en: 'Image', ar: 'صورة' }, subscriptions: { en: 'Subscription plans (live)', ar: 'باقات الاشتراك (مباشرة)' }, footer: { en: 'Footer', ar: 'التذييل' },
+  free: { en: 'Free layout', ar: 'تصميم حر' },
 };
 /** Types the editor can add today (image waits for the media picker). */
 export const ADDABLE_SECTIONS: SectionType[] = ['hero', 'about', 'features', 'routes', 'trips', 'faq', 'contact', 'rich_text', 'footer', 'subscriptions'];
@@ -40,6 +41,7 @@ export const SECTION_FIELDS: Record<SectionType, FieldDef[]> = {
   subscriptions: [title],
   rich_text: [{ key: 'body', kind: 'richtext', localized: true, label: { en: 'Text', ar: 'النص' }, max: 8000 }],
   image: [],
+  free: [],   // edited on the canvas (builder B3), not through a form
   footer: [],
 };
 

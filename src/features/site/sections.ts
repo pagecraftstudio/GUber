@@ -22,6 +22,7 @@ export const sectionSchemas = {
   subscriptions: z.object({ style: sectionStyleRead, title: L.optional() }),
   rich_text: z.object({ style: sectionStyleRead, body: L.optional() }),
   image: z.object({ style: sectionStyleRead, image_media_id: z.string().optional(), caption: L.optional() }),
+  free: z.object({ style: sectionStyleRead, layout: z.unknown().optional() }),
   footer: z.object({}),
 } as const;
 
