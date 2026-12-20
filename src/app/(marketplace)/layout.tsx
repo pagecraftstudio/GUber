@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { AnalyticsRoot } from '@/components/analytics/AnalyticsRoot';
+import { RatingPopup } from '@/features/ratings/ui/RatingPopup';
 import { readTenantConfig } from '@/lib/tenant/config';
 
 // Public customer marketplace. This is the only indexable surface; dashboard/admin/driver/operator-login stay noindex (root layout).
@@ -15,6 +16,7 @@ export default function MarketplaceLayout({ children }: { children: React.ReactN
       {children}
       {/* Consent banner + page views (P10). Records nothing until the visitor agrees. */}
       <AnalyticsRoot />
+      <RatingPopup />
     </>
   );
 }

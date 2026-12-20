@@ -10,7 +10,7 @@ import type { RateableBooking } from '../types';
 import { RATING_TEXT, ratingErrorKey } from '../text';
 import { StarInput } from './StarInput';
 
-function RateCard({ item, lang, onDone }: { item: RateableBooking; lang: Lang; onDone: (id: string) => void }) {
+export function RateCard({ item, lang, onDone }: { item: RateableBooking; lang: Lang; onDone: (id: string) => void }) {
   const x = RATING_TEXT[lang];
   const gate = useCaptchaGate('rating', lang);
   const [tripStars, setTripStars] = useState(0);
