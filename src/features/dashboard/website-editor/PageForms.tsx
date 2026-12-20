@@ -55,6 +55,9 @@ export function PageMetaForm({ page, canWrite }: { page: DraftPage; canWrite: bo
           <Txt name="seoDescEn" label="Search description (English)" defaultValue={page.seoDescription?.en} />
           <Txt name="seoDescAr" label="وصف محركات البحث (العربية)" defaultValue={page.seoDescription?.ar} dir="rtl" />
         </div>
+        {!page.seoDescription?.en && !page.seoDescription?.ar ? (
+          <p className="text-sm text-amber-700" data-testid="seo-nudge"><Bi en="Add a search description: it is the text people see under your site in Google." ar="أضف وصفًا لمحركات البحث: هو النص اللي بيظهر تحت موقعك في جوجل." /></p>
+        ) : null}
         {!page.isHome && (
           <label className="flex items-center gap-2 text-sm"><input type="hidden" name="isPublished" value="0" />
             <input type="checkbox" name="isPublished" value="1" defaultChecked={page.isPublished} onChange={() => {}} />
