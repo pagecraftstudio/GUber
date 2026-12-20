@@ -5,6 +5,7 @@ import { toClientError } from '@/lib/errors';
 import { createClient } from '@/lib/supabase/server';
 import { ensureCaptchaPass } from '@/lib/captcha/pass';
 import { ratingsService } from './service';
+import type { RateableBooking } from './types';
 
 export type RatingResult = { ok: true } | { ok: false; code: string; detail?: string };
 const isNextSignal = (e: unknown) => typeof e === 'object' && e !== null && 'digest' in e && String((e as { digest: unknown }).digest).startsWith('NEXT_');
@@ -23,6 +24,14 @@ export async function submitRatingAction(input: unknown, captchaToken?: string |
   }
   revalidatePath('/my-bookings');
   return { ok: true };
+}
+
+/** The rider's trips that can be rated right now, for the popup. Signed out or any failure means nothing to show, never an error. */
+export async function loadMyOpenRatingsAction(): Promise<RateableBooking[]> {
+  try {
+    await requireCustomer();
+    return (await ratingsService.mine({ db: await createClient() })).filter((i) => i.state === 'open');
+  } catch { return []; }
 }
 
 export type CompanyRatingsResult = { ok: true; ratings: Record<string, { ratings: number; average: number | null }> } | { ok: false };
