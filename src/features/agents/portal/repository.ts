@@ -1,7 +1,7 @@
 import { mapDbError } from '@/lib/db/map-error';
 import { AppError } from '@/lib/errors';
 import type { AgentServiceContext } from './context';
-import { branchRawSchema, teamRawSchema, type Branch, type TeamMember } from './schema';
+import { agreementRawSchema, branchRawSchema, teamRawSchema, type AgentAgreement, type Branch, type TeamMember } from './schema';
 import type { z } from 'zod';
 import type { addUserSchema, saveBranchSchema, setUserBranchesSchema, setUserSchema } from './schema';
 
@@ -9,6 +9,7 @@ import type { addUserSchema, saveBranchSchema, setUserBranchesSchema, setUserSch
 export type AgentPortalRepository = {
   branches(ctx: AgentServiceContext): Promise<Branch[]>;
   team(ctx: AgentServiceContext): Promise<TeamMember[]>;
+  agreements(ctx: AgentServiceContext): Promise<AgentAgreement[]>;
   saveBranch(ctx: AgentServiceContext, i: z.output<typeof saveBranchSchema>): Promise<string>;
   addUser(ctx: AgentServiceContext, i: z.output<typeof addUserSchema>): Promise<void>;
   setUser(ctx: AgentServiceContext, i: z.output<typeof setUserSchema>): Promise<void>;
@@ -23,6 +24,13 @@ export const agentPortalRepository: AgentPortalRepository = {
     const p = branchRawSchema.safeParse(r.data);
     if (!p.success) throw new AppError('internal', { cause: p.error });
     return p.data;
+  },
+  async agreements(ctx) {
+    const r = await ctx.db.rpc('agent_my_agreements', { p_agent: ctx.agentId });
+    fail(r.error);
+    const p = agreementRawSchema.safeParse(r.data);
+    if (!p.success) throw new AppError('internal', { cause: p.error });
+    return p.data.map((a) => ({ id: a.id, companyName: a.company_name, status: a.status, rate: a.commission_rate, modes: a.payment_modes, cycle: a.settlement_cycle, routeCount: a.route_count }));
   },
   async team(ctx) {
     const r = await ctx.db.rpc('agent_team', { p_agent: ctx.agentId });   // profiles is not readable by an agent owner, so a definer function returns the fields the page needs

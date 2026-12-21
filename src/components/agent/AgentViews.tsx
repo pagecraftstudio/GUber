@@ -4,7 +4,7 @@ import { Button } from '@/ds/primitives/Button';
 import { Field } from '@/ds/primitives/Field';
 import { Input, Select } from '@/ds/primitives/Input';
 import { addUserAction, saveBranchAction, setUserAction, setUserBranchesAction } from '@/features/agents/portal/actions';
-import { AGENT_ROLES, type Branch, type TeamMember } from '@/features/agents/portal/schema';
+import { AGENT_ROLES, type AgentAgreement, type Branch, type TeamMember } from '@/features/agents/portal/schema';
 
 const NOTICE: Record<string, { tone: 'success' | 'error'; text: string }> = {
   saved: { tone: 'success', text: 'Saved.' },
@@ -93,6 +93,29 @@ export function TeamView({ team, branches, notice }: { team: TeamMember[] | { er
                   <Button type="submit" variant="secondary">Save branches</Button>
                 </form>
               ) : <p className="text-sm text-ink-secondary">Works in every branch.</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const pct = (n: number) => `${+(n * 100).toFixed(2)}%`;
+const STATE: Record<string, string> = { proposed: 'Waiting for the company', active: 'Active', suspended: 'Suspended', terminated: 'Ended', declined: 'Declined' };
+
+export function AgreementsView({ agreements }: { agreements: AgentAgreement[] | { error: string } }) {
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-medium text-ink-primary">Agreements</h1>
+      {'error' in agreements ? <ErrorState title="Agreements could not be loaded" description={agreements.error} /> : agreements.length === 0 ? (
+        <EmptyState title="No agreements yet" description="MALAKY proposes an agreement with each company. It appears here and becomes active when the company accepts." />
+      ) : (
+        <ul className="space-y-3">
+          {agreements.map((a) => (
+            <li key={a.id} className="rounded-ds-md border border-line-default bg-surface-card p-4">
+              <p className="text-base font-medium text-ink-primary"><bdi>{a.companyName}</bdi> <span className="ms-2 rounded-ds-sm border border-line-default px-1.5 py-0.5 text-[12px] font-normal text-ink-secondary">{STATE[a.status] ?? a.status}</span></p>
+              <p className="text-sm text-ink-secondary tabular-nums">Commission {pct(a.rate)} · {a.modes.join(', ')} · settled {a.cycle} · {a.routeCount} {a.routeCount === 1 ? 'route' : 'routes'}</p>
             </li>
           ))}
         </ul>

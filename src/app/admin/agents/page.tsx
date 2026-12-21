@@ -1,3 +1,5 @@
+import { AgreementsAdmin } from '@/components/admin/masar/AgreementsAdmin';
+import { loadAgreementsAdmin } from '@/features/agents/agreements-data';
 import { AgentsAdminView } from '@/components/admin/masar/AgentsAdminView';
 import { agentService } from '@/features/agents/service';
 import type { AgentRow } from '@/features/agents/schema';
@@ -19,5 +21,12 @@ export default async function AgentsPage({ searchParams }: { searchParams: RawSe
   } catch (e) {
     result = { error: toClientError(e).message };
   }
-  return <AgentsAdminView result={result} isSuper={ctx.auth.platformRole === 'super_admin'} notice={n === 'saved' || n === 'error' ? n : null} />;
+  const isSuper = ctx.auth.platformRole === 'super_admin';
+  const ag = await loadAgreementsAdmin(ctx).catch(() => null);
+  return (
+    <div className="space-y-10">
+      <AgentsAdminView result={result} isSuper={isSuper} notice={n === 'saved' || n === 'error' ? n : null} />
+      {ag ? <AgreementsAdmin {...ag} isSuper={isSuper} /> : null}
+    </div>
+  );
 }
