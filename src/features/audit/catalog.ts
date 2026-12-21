@@ -2,11 +2,12 @@
  * What the UI knows about audit entries. Unknown actions still render (raw action string); the SQL suite 15 fails
  * when the log contains a namespace missing here, so the catalogue cannot silently fall behind new audit writers.
  */
-export const AUDIT_NAMESPACES = ['company', 'subscription', 'invite', 'booking', 'trip', 'ticket', 'route', 'member', 'driver', 'route_plan', 'route_subscription', 'domain', 'website', 'media', 'identity', 'payment_settings', 'captcha', 'auth', 'rating', 'acting', 'plan', 'entitlement', 'platform', 'analytics', 'shuttle_service', 'shuttle_fares', 'shuttle_day', 'shuttle_booking', 'shuttle_session', 'shuttle_boarding', 'shuttle_payment', 'bag_shipment'] as const;
+export const AUDIT_NAMESPACES = ['company', 'agent', 'subscription', 'invite', 'booking', 'trip', 'ticket', 'route', 'member', 'driver', 'route_plan', 'route_subscription', 'domain', 'website', 'media', 'identity', 'payment_settings', 'captcha', 'auth', 'rating', 'acting', 'plan', 'entitlement', 'platform', 'analytics', 'shuttle_service', 'shuttle_fares', 'shuttle_day', 'shuttle_booking', 'shuttle_session', 'shuttle_boarding', 'shuttle_payment', 'bag_shipment'] as const;
 export type AuditNamespace = (typeof AUDIT_NAMESPACES)[number];
 
 export const NAMESPACE_LABEL: Record<AuditNamespace, string> = {
   company: 'Company',
+  agent: 'Sales agent',
   subscription: 'Subscription',
   invite: 'Invite',
   booking: 'Booking',
@@ -40,16 +41,24 @@ export const NAMESPACE_LABEL: Record<AuditNamespace, string> = {
   analytics: 'Analytics',
 };
 
-export const ACTOR_TYPES = ['platform_user', 'company_user', 'customer', 'system'] as const;
+export const ACTOR_TYPES = ['platform_user', 'company_user', 'customer', 'system', 'agent_user'] as const;
 export type AuditActorType = (typeof ACTOR_TYPES)[number];
 export const ACTOR_LABEL: Record<AuditActorType, string> = {
   platform_user: 'MASAR platform team',
   company_user: 'Company staff',
   customer: 'Customer',
   system: 'System',
+  agent_user: 'Sales agent staff',
 };
 
 const ACTION_LABEL: Record<string, string> = {
+  'agent.created': 'Sales agent created',
+  'agent.status_changed': 'Sales agent status changed',
+  'agent.branch_created': 'Agent branch added',
+  'agent.branch_updated': 'Agent branch updated',
+  'agent.user_added': 'Agent staff member added',
+  'agent.user_changed': 'Agent staff member changed',
+  'agent.user_branches_set': 'Agent staff branches set',
   'company.created': 'Company created',
   'company.updated': 'Company profile updated',
   'company.status_changed': 'Company status changed',
