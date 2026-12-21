@@ -7,7 +7,7 @@ import { BranchesView, TeamView } from '@/components/agent/AgentViews';
 vi.mock('./actions', () => ({ addUserAction: vi.fn(), saveBranchAction: vi.fn(), setUserAction: vi.fn(), setUserBranchesAction: vi.fn() }));
 const ID = '00000000-0000-4000-8000-000000000001';
 const ctx = (perms: string[]): AgentServiceContext => ({ db: {} as never, agentId: 'a1', agentName: 'A', role: 'sales_agent', permissions: new Set(perms) });
-const repo = () => ({ branches: vi.fn(async () => []), team: vi.fn(async () => []), saveBranch: vi.fn(async () => 'b'), addUser: vi.fn(async () => undefined), setUser: vi.fn(async () => undefined), setUserBranches: vi.fn(async () => undefined) });
+const repo = () => ({ branches: vi.fn(async () => []), agreements: vi.fn(async () => []), team: vi.fn(async () => []), saveBranch: vi.fn(async () => 'b'), addUser: vi.fn(async () => undefined), setUser: vi.fn(async () => undefined), setUserBranches: vi.fn(async () => undefined) });
 
 describe('agent portal', () => {
   it('context comes from agent_me, first agent, no agent -> null', () => {
