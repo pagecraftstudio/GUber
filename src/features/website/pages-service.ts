@@ -1,4 +1,7 @@
 import { compactStyle, sectionStyleWrite } from '@/features/site/section-style';
+import { textStyleWrite } from '@/features/site/section-layout';
+import { compactTextStyle, TEXT_FIELDS_BY_TYPE, type TextField } from '@/features/site/text-style';
+import type { SectionType } from '@/features/site/sections';
 import { AppError, parseInput } from '@/lib/errors';
 import { PERMISSIONS } from '@/lib/auth/permission-keys';
 import { requirePermission } from '@/lib/service/authorize';
@@ -113,6 +116,20 @@ export function makePagesService(repo: PagesRepository) {
       if (!current) throw new AppError('not_found');
       const { style: _old, ...rest } = current.content;
       const parsed = parseSectionContent(current.type, Object.keys(style).length > 0 ? { ...rest, style } : rest);
+      if (!parsed.success) throw new AppError('validation', { detail: 'invalid_section_content' });
+      return repo.updateSection(ctx, id, { content: parsed.data });
+    },
+    /** B2b: set the style of ONE text field of a section (title/subtitle/body/caption). Only `text_styles` changes; content is re-validated. */
+    async setTextStyle(ctx: TenantServiceContext, id: string, field: TextField, input: unknown): Promise<DraftSection> {
+      requirePermission(ctx, PERMISSIONS.websiteWrite);
+      const current = await repo.getSection(ctx, id);
+      if (!current) throw new AppError('not_found');
+      if (!TEXT_FIELDS_BY_TYPE[current.type as SectionType]?.includes(field)) fail('invalid_text_field');
+      const style = compactTextStyle(parseInput(textStyleWrite, input));
+      const { text_styles: old, ...rest } = current.content;
+      const all = { ...(old && typeof old === 'object' ? (old as Record<string, unknown>) : {}), [field]: style } as Record<string, unknown>;
+      if (Object.keys(style).length === 0) delete all[field];
+      const parsed = parseSectionContent(current.type, Object.keys(all).length > 0 ? { ...rest, text_styles: all } : rest);
       if (!parsed.success) throw new AppError('validation', { detail: 'invalid_section_content' });
       return repo.updateSection(ctx, id, { content: parsed.data });
     },

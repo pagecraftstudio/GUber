@@ -1,4 +1,5 @@
 'use server';
+import type { TextField } from '@/features/site/text-style';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
@@ -173,5 +174,14 @@ export async function setSectionStyleFormAction(_prev: FormState, f: FormData): 
     // The form sends the choices it changes; merge them over what is stored so one click never resets the other two.
     const { section } = await pagesService.getSectionForStyle(c, id);
     await pagesService.setSectionStyle(c, id, { ...section, ...style });
+  });
+}
+
+/** Canvas (B2b): the style of one text field of a section. The form sends the field's whole style as JSON; the service validates it strictly. */
+export async function setTextStyleFormAction(_prev: FormState, f: FormData): Promise<FormState> {
+  let style: unknown = {};
+  try { style = JSON.parse(str(f, 'style') || '{}'); } catch { return errorState(new AppError('validation', { detail: 'invalid_style' })); }
+  return run([pagePath(str(f, 'pageId'))], 'saved', async (c) => {
+    await pagesService.setTextStyle(c, str(f, 'sectionId'), str(f, 'field') as TextField, style);
   });
 }

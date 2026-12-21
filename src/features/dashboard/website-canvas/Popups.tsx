@@ -11,6 +11,7 @@ import { HeroImageCard } from './HeroImageCard';
 import { useLiveDraft } from './LiveCanvas';
 import { PopupFields } from './PopupFields';
 import { StyleCard } from './StyleCard';
+import { TextStyleCard } from './TextStyleCard';
 
 /** Every section that draws content has a look; the footer is always drawn from settings. */
 const SECTION_HAS_LOOK = new Set(['hero', 'about', 'features', 'routes', 'trips', 'subscriptions', 'faq', 'contact', 'rich_text', 'image']);
@@ -56,6 +57,7 @@ export const BlockPopup = forwardRef<HTMLDivElement, { section: DraftSection; in
       </div>
       {section.type === 'hero' ? <HeroImageCard key={`img:${section.id}:${section.updatedAt}`} section={section} imageUrl={imageUrl} canUpload={canUpload} /> : null}
       {SECTION_HAS_LOOK.has(section.type) ? <StyleCard key={`look:${section.id}:${section.updatedAt}`} section={section} /> : null}
+      {SECTION_HAS_LOOK.has(section.type) ? <TextStyleCard key={`text:${section.id}:${section.updatedAt}`} section={section} /> : null}
       <PopupFields key={section.id} section={section} />
     </Frame>
   );
