@@ -13,7 +13,7 @@ import { PAGE_LANG_HEADER, pageLang } from '@/lib/locale/page-lang';
  * and keeps the auth cookie fresh.
  */
 /** '/' (marketplace), '/login', '/register', '/company/login' and the trip search are deliberately NOT here: public. */
-const SESSION_REQUIRED = ['/dashboard', '/driver', '/admin', '/my-bookings', '/reset-password', '/suspended', '/no-access'];
+const SESSION_REQUIRED = ['/dashboard', '/agent', '/driver', '/admin', '/my-bookings', '/reset-password', '/suspended', '/no-access'];
 
 /**
  * Anonymous, cacheable public data. It must NOT pass through updateSession(): that can attach Set-Cookie to the response,

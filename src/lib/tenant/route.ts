@@ -20,7 +20,7 @@ export type TenantDecision =
 
 /** Platform areas. On a tenant host these redirect to the same path on the platform host. */
 export const PLATFORM_PREFIXES = [
-  '/dashboard', '/admin', '/driver', '/staff', '/company', '/login', '/register', '/my-bookings', '/my-subscriptions',
+  '/dashboard', '/admin', '/agent', '/driver', '/staff', '/company', '/login', '/register', '/my-bookings', '/my-subscriptions',
   '/no-access', '/suspended', '/auth', '/continue', '/forgot-password', '/reset-password', '/invite', '/app',
 ] as const;
 
