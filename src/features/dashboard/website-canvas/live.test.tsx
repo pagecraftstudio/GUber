@@ -12,7 +12,7 @@ vi.mock('../website-actions', () => {
   return {
     saveSectionFormAction: async (_p: unknown, fd: FormData) => { saved.push(Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)]))); return { status: 'success' as const, message: 'saved', nonce: saved.length }; },
     moveSectionFormAction: ok, toggleSectionFormAction: ok, deleteSectionFormAction: ok,
-    insertSectionFormAction: async (_p: unknown, fd: FormData) => { inserted.push(Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)]))); return new Promise(() => undefined); }, uploadSectionImageFormAction: ok, removeSectionImageFormAction: ok, setSectionImagePositionFormAction: ok, setSectionStyleFormAction: ok,
+    insertSectionFormAction: async (_p: unknown, fd: FormData) => { inserted.push(Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)]))); return new Promise(() => undefined); }, uploadSectionImageFormAction: ok, removeSectionImageFormAction: ok, setSectionImagePositionFormAction: ok, setSectionStyleFormAction: ok, setTextStyleFormAction: ok,
   };
 });
 import { LiveCanvas, LiveProvider } from './LiveCanvas';

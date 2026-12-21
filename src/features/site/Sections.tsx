@@ -11,6 +11,7 @@ import { Fragment } from 'react';
 import type { SiteTrip } from './trips-data';
 import { planRequestPath, tripBookPath, type SitePlan } from './plans';
 import { trackAttrs } from './track';
+import { textStyleCss, type TextField } from './text-style';
 
 export interface SectionsCtx {
   site: PublicSite['site'];
@@ -24,9 +25,10 @@ export interface SectionsCtx {
   track?: boolean;
 }
 
-const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="text-2xl font-semibold mb-4">{children}</h2>;
+const H2 = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => <h2 className="text-2xl font-semibold mb-4" style={style}>{children}</h2>;
 const Wrap = ({ children, id }: { children: React.ReactNode; id?: string }) => <section id={id} className="mx-auto w-full max-w-5xl px-4 py-[var(--sec-py,2.5rem)]">{children}</section>;
 
+const ts = (c: { text_styles?: unknown }, f: TextField) => textStyleCss(c.text_styles, f);
 const ALIGN = { start: 'text-start', center: 'text-center', end: 'text-end' } as const;
 const WEIGHT = { normal: 'font-normal', medium: 'font-medium', bold: 'font-bold' } as const;
 function FreeElement({ el, site, locale, supabaseUrl }: { el: LayoutElement; site: PublicSite['site']; locale: SiteLocale; supabaseUrl: string }) {
@@ -99,8 +101,8 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
             <SiteImage src={img} alt="" fill sizes="100vw" priority className="-z-20 object-cover" />
             <div className="absolute inset-0 -z-10 bg-[var(--ds-media-scrim)]" aria-hidden="true" />
             <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-[var(--hero-py,5rem)] md:py-[var(--hero-py,7rem)]">
-              <h1 className="max-w-3xl text-3xl font-bold md:text-5xl">{title}</h1>
-              <p className="max-w-2xl text-lg">{subtitle}</p>
+              <h1 style={ts(s.content, 'title')} className="max-w-3xl text-3xl font-bold md:text-5xl">{title}</h1>
+              <p style={ts(s.content, 'subtitle')} className="max-w-2xl text-lg">{subtitle}</p>
               {href && cta ? <a href={href} {...trackAttrs(ctx.track, 'cta_click', { section: 'hero', cta: 'primary' })} className="inline-block rounded-[var(--site-btn-radius,0.375rem)] bg-[var(--ds-on-media)] px-5 py-2.5 font-medium text-[var(--ds-media-base)]">{cta}</a> : null}
             </div>
           </section>
@@ -110,8 +112,8 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
         <section className="bg-[var(--site-accent,var(--ds-action-primary))] text-[var(--site-on-accent,var(--ds-action-on-primary))]">
           <div className={`mx-auto grid w-full max-w-5xl gap-6 px-4 py-[var(--hero-py,3.5rem)] ${img ? 'md:grid-cols-2 md:items-center' : ''}`}>
             <div className="space-y-4">
-              <h1 className="text-3xl font-bold md:text-4xl">{title}</h1>
-              <p className="text-lg opacity-90">{subtitle}</p>
+              <h1 style={ts(s.content, 'title')} className="text-3xl font-bold md:text-4xl">{title}</h1>
+              <p style={ts(s.content, 'subtitle')} className="text-lg opacity-90">{subtitle}</p>
               {href && cta ? <a href={href} {...trackAttrs(ctx.track, 'cta_click', { section: 'hero', cta: 'primary' })} className="inline-block rounded-[var(--site-btn-radius,0.375rem)] bg-[var(--site-on-accent,var(--ds-action-on-primary))] px-5 py-2.5 font-medium text-[var(--site-accent,var(--ds-action-primary))]">{cta}</a> : null}
             </div>
             {img ? <SiteImage src={img} alt={(s.content.image_media_id && site.media[s.content.image_media_id]?.alt) || ''} {...heroSize} sizes="(min-width: 768px) 576px, 100vw" priority className={`max-h-80 w-full ${heroSize.width ? '' : 'aspect-video '} rounded-lg object-cover`} /> : null}
@@ -119,11 +121,11 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
         </section>
       );
     }
-    case 'about': return <Wrap id="about"><H2>{pick(s.content.title, locale)}</H2><RichText source={pick(s.content.body, locale)} /></Wrap>;
-    case 'rich_text': return <Wrap><RichText source={pick(s.content.body, locale)} /></Wrap>;
+    case 'about': return <Wrap id="about"><H2 style={ts(s.content, 'title')}>{pick(s.content.title, locale)}</H2><div style={ts(s.content, 'body')}><RichText source={pick(s.content.body, locale)} /></div></Wrap>;
+    case 'rich_text': return <Wrap><div style={ts(s.content, 'body')}><RichText source={pick(s.content.body, locale)} /></div></Wrap>;
     case 'features': return (
       <Wrap id="features">
-        <H2>{pick(s.content.title, locale)}</H2>
+        <H2 style={ts(s.content, 'title')}>{pick(s.content.title, locale)}</H2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {(s.content.items ?? []).map((it, i) => (
             <li key={i} className="rounded-lg border border-line-default p-4"><h3 className="font-semibold">{pick(it.title, locale)}</h3><p className="mt-1 text-ink-secondary">{pick(it.body, locale)}</p></li>
@@ -133,7 +135,7 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
     );
     case 'faq': return (
       <Wrap id="faq">
-        <H2>{pick(s.content.title, locale)}</H2>
+        <H2 style={ts(s.content, 'title')}>{pick(s.content.title, locale)}</H2>
         <div className="space-y-2">
           {(s.content.items ?? []).map((it, i) => (
             <details key={i} className="rounded-lg border border-line-default p-4"><summary className="cursor-pointer font-medium">{pick(it.question, locale)}</summary><div className="mt-2 text-ink-secondary"><RichText source={pick(it.answer, locale)} /></div></details>
@@ -145,7 +147,7 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
       const m = s.content.image_media_id ? site.media[s.content.image_media_id] : undefined;
       const url = mediaUrl(ctx.supabaseUrl, m);
       if (!url) return null;
-      return <Wrap><figure><SiteImage src={url} alt={m?.alt ?? ''} {...mediaSize(m)} sizes="(min-width: 1024px) 1024px, 100vw" className="w-full rounded-lg" />{pick(s.content.caption, locale) ? <figcaption className="mt-2 text-sm text-ink-secondary">{pick(s.content.caption, locale)}</figcaption> : null}</figure></Wrap>;
+      return <Wrap><figure><SiteImage src={url} alt={m?.alt ?? ''} {...mediaSize(m)} sizes="(min-width: 1024px) 1024px, 100vw" className="w-full rounded-lg" />{pick(s.content.caption, locale) ? <figcaption style={ts(s.content, 'caption')} className="mt-2 text-sm text-ink-secondary">{pick(s.content.caption, locale)}</figcaption> : null}</figure></Wrap>;
     }
     case 'free': {
       const layout = readLayout(s.content.layout);
@@ -163,7 +165,7 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
       const routes = distinctRoutes(ctx.trips);
       return (
         <Wrap id="routes">
-          <H2>{pick(s.content.title, locale)}</H2>
+          <H2 style={ts(s.content, 'title')}>{pick(s.content.title, locale)}</H2>
           {routes.length === 0 ? <p className="text-ink-secondary">{locale === 'ar' ? 'لا توجد خطوط متاحة حاليًا.' : 'No routes available right now.'}</p>
             : <ul className="grid gap-3 sm:grid-cols-2">{routes.map((r, i) => <li key={i} className="rounded-lg border border-line-default p-4">{r.origin} <span aria-hidden>→</span><span className="sr-only">{locale === 'ar' ? 'إلى' : 'to'}</span> {r.destination}</li>)}</ul>}
         </Wrap>
@@ -173,7 +175,7 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
       const trips = ctx.trips.slice(0, s.content.limit ?? 10);
       return (
         <Wrap id="trips">
-          <H2>{pick(s.content.title, locale)}</H2>
+          <H2 style={ts(s.content, 'title')}>{pick(s.content.title, locale)}</H2>
           {trips.length === 0 ? <p className="text-ink-secondary">{locale === 'ar' ? 'لا توجد رحلات قادمة.' : 'No upcoming trips.'}</p>
             : <ul className="divide-y divide-line-default rounded-lg border border-line-default">{trips.map((t) => (
               <li key={t.trip_id} className="flex flex-wrap items-center justify-between gap-2 p-4">
@@ -191,7 +193,7 @@ function SectionBody({ s, ctx }: { s: ParsedSection; ctx: SectionsCtx }) {
       const ar = locale === 'ar';
       return (
         <Wrap id="subscriptions">
-          <H2>{pick(s.content.title, locale)}</H2>
+          <H2 style={ts(s.content, 'title')}>{pick(s.content.title, locale)}</H2>
           {plans.length === 0 ? <p className="text-ink-secondary">{ar ? 'لا توجد باقات اشتراك متاحة حاليًا.' : 'No subscription plans available right now.'}</p>
             : <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{plans.map((p) => (
               <li key={p.plan_id} className="flex flex-col rounded-lg border border-line-default p-4">
