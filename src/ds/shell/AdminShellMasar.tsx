@@ -1,5 +1,5 @@
 'use client';
-import { Building2, CreditCard, Layers, LayoutDashboard, LogOut, ScrollText, ShieldCheck, Circle, type LucideIcon } from 'lucide-react';
+import { Building2, CreditCard, Users, Layers, LayoutDashboard, LogOut, ScrollText, ShieldCheck, Circle, type LucideIcon } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { DsLangProvider } from '../lang';
 import { Logo } from '../brand/Logo';
@@ -9,7 +9,7 @@ import { AccountMenu } from './AccountMenu';
 import { ShellFrame, type ShellNavItem } from './ShellFrame';
 import { SHELL_TEXT } from './text';
 
-const ICON: Record<string, LucideIcon> = { '/admin': LayoutDashboard, '/admin/companies': Building2, '/admin/subscriptions': CreditCard, '/admin/plans': Layers, '/admin/audit-logs': ScrollText };
+const ICON: Record<string, LucideIcon> = { '/admin': LayoutDashboard, '/admin/companies': Building2, '/admin/subscriptions': CreditCard, '/admin/plans': Layers, '/admin/agents': Users, '/admin/audit-logs': ScrollText };
 const isActive = (href: string, pathname: string) => (href === '/admin' ? pathname === '/admin' : pathname === href || pathname.startsWith(`${href}/`));
 
 export interface AdminShellMasarProps { fullName: string; roleLabel: string; items: { href: string; label: string; available: boolean }[]; logoutAction: () => void; children: React.ReactNode }
