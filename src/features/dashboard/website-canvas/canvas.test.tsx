@@ -9,7 +9,7 @@ import type { EditorBlock } from '@/features/site/editor-markup';
 
 vi.mock('../website-actions', () => {
   const ok = async () => ({ status: 'success' as const, message: 'saved', nonce: 1 });
-  return { saveSectionFormAction: ok, moveSectionFormAction: ok, toggleSectionFormAction: ok, deleteSectionFormAction: ok, insertSectionFormAction: ok, uploadSectionImageFormAction: ok, removeSectionImageFormAction: ok, setSectionImagePositionFormAction: ok, setSectionStyleFormAction: ok, setTextStyleFormAction: ok };
+  return { saveSectionFormAction: ok, moveSectionFormAction: ok, toggleSectionFormAction: ok, deleteSectionFormAction: ok, insertSectionFormAction: ok, uploadSectionImageFormAction: ok, removeSectionImageFormAction: ok, setSectionImagePositionFormAction: ok, setSectionStyleFormAction: ok, setTextStyleFormAction: ok, setSectionLayoutFormAction: ok };
 });
 import { CanvasShell } from './CanvasShell';
 
@@ -69,7 +69,7 @@ describe('canvas interaction', () => {
     const plus = document.querySelector<HTMLElement>('[data-insert-at="1"]')!;
     plus.focus(); fireEvent.click(plus);
     const dlg = screen.getByRole('dialog');
-    expect(dlg.querySelectorAll('li button')).toHaveLength(9);
+    expect(dlg.querySelectorAll('li button')).toHaveLength(10);
     expect(dlg.textContent).toContain('FAQ');
     fireEvent.keyDown(dlg, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
