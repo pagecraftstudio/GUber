@@ -17,6 +17,8 @@ export const PERMISSIONS = {
   customersWrite: 'customers.write',
   bookingsRead: 'bookings.read',
   bookingsWrite: 'bookings.write',
+  agentsRead: 'agents.read',
+  agentsWrite: 'agents.write',
   websiteRead: 'website.read',
   websiteWrite: 'website.write',
   websitePublish: 'website.publish',
