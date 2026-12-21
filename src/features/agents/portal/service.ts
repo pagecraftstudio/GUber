@@ -7,6 +7,7 @@ import { addUserSchema, saveBranchSchema, setUserBranchesSchema, setUserSchema }
 export function makeAgentPortalService(repo: AgentPortalRepository) {
   return {
     async branches(ctx: AgentServiceContext) { return repo.branches(ctx); },
+    async agreements(ctx: AgentServiceContext) { return repo.agreements(ctx); },
     async team(ctx: AgentServiceContext) { requireAgentPermission(ctx, 'agent.users.manage'); return repo.team(ctx); },
     async saveBranch(ctx: AgentServiceContext, input: unknown) { requireAgentPermission(ctx, 'agent.branches.manage'); return repo.saveBranch(ctx, parseInput(saveBranchSchema, input)); },
     async addUser(ctx: AgentServiceContext, input: unknown) { requireAgentPermission(ctx, 'agent.users.manage'); return repo.addUser(ctx, parseInput(addUserSchema, input)); },

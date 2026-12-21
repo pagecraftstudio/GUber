@@ -20,3 +20,8 @@ export const branchRawSchema = z.array(z.object({ id: z.string(), name: z.string
 export const teamRawSchema = z.array(z.object({
   id: z.string(), email: z.string(), full_name: z.string(), role: z.enum(AGENT_ROLES), status: z.enum(['active', 'disabled']), branch_ids: z.array(z.string()),
 }));
+
+export type AgentAgreement = { id: string; companyName: string; status: string; rate: number; modes: string[]; cycle: string; routeCount: number };
+export const agreementRawSchema = z.array(z.object({
+  id: z.string(), company_name: z.string(), status: z.string(), commission_rate: z.coerce.number(), payment_modes: z.array(z.string()), settlement_cycle: z.string(), route_count: z.number(),
+}));

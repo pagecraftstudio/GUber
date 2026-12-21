@@ -5,6 +5,7 @@ import { SubmitButton } from '@/ds/primitives/Button';
 
 const NAV = [
   { href: '/agent', label: 'Overview', need: null },
+  { href: '/agent/agreements', label: 'Agreements', need: null },
   { href: '/agent/branches', label: 'Branches', need: null },
   { href: '/agent/team', label: 'Team', need: 'agent.users.manage' },
 ] as const;
