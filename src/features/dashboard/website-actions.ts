@@ -185,3 +185,10 @@ export async function setTextStyleFormAction(_prev: FormState, f: FormData): Pro
     await pagesService.setTextStyle(c, str(f, 'sectionId'), str(f, 'field') as TextField, style);
   });
 }
+
+/** Canvas (B3): the whole layout of a free section as JSON; the service validates it strictly. */
+export async function setSectionLayoutFormAction(_prev: FormState, f: FormData): Promise<FormState> {
+  let layout: unknown = null;
+  try { layout = JSON.parse(str(f, 'layout')); } catch { return errorState(new AppError('validation', { detail: 'invalid_layout' })); }
+  return run([pagePath(str(f, 'pageId'))], 'saved', async (c) => { await pagesService.setSectionLayout(c, str(f, 'sectionId'), layout); });
+}

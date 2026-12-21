@@ -1,5 +1,5 @@
 import { compactStyle, sectionStyleWrite } from '@/features/site/section-style';
-import { textStyleWrite } from '@/features/site/section-layout';
+import { layoutWrite, textStyleWrite } from '@/features/site/section-layout';
 import { compactTextStyle, TEXT_FIELDS_BY_TYPE, type TextField } from '@/features/site/text-style';
 import type { SectionType } from '@/features/site/sections';
 import { AppError, parseInput } from '@/lib/errors';
@@ -130,6 +130,17 @@ export function makePagesService(repo: PagesRepository) {
       const all = { ...(old && typeof old === 'object' ? (old as Record<string, unknown>) : {}), [field]: style } as Record<string, unknown>;
       if (Object.keys(style).length === 0) delete all[field];
       const parsed = parseSectionContent(current.type, Object.keys(all).length > 0 ? { ...rest, text_styles: all } : rest);
+      if (!parsed.success) throw new AppError('validation', { detail: 'invalid_section_content' });
+      return repo.updateSection(ctx, id, { content: parsed.data });
+    },
+    /** B3: replace the layout of a free section. Only `layout` changes; the strict schema checks grid, bounds, ids, media ids. */
+    async setSectionLayout(ctx: TenantServiceContext, id: string, input: unknown): Promise<DraftSection> {
+      requirePermission(ctx, PERMISSIONS.websiteWrite);
+      const layout = parseInput(layoutWrite, input);
+      const current = await repo.getSection(ctx, id);
+      if (!current) throw new AppError('not_found');
+      if (current.type !== 'free') fail('not_a_free_section');
+      const parsed = parseSectionContent('free', { ...current.content, layout });
       if (!parsed.success) throw new AppError('validation', { detail: 'invalid_section_content' });
       return repo.updateSection(ctx, id, { content: parsed.data });
     },

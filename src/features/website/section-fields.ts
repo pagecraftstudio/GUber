@@ -46,7 +46,7 @@ export const SECTION_FIELDS: Record<SectionType, FieldDef[]> = {
 };
 
 /** What the visual editor offers in its "add a section" menu (footer is always drawn from settings; image waits for the media picker). */
-export const CANVAS_SECTIONS: SectionType[] = ['hero', 'about', 'features', 'faq', 'routes', 'trips', 'subscriptions', 'contact', 'rich_text'];
+export const CANVAS_SECTIONS: SectionType[] = ['hero', 'about', 'features', 'faq', 'routes', 'trips', 'subscriptions', 'contact', 'rich_text', 'free'];
 
 /**
  * Content a section starts with when added from the visual editor: a heading only, never invented claims or body text. Every value
@@ -58,6 +58,7 @@ export const SECTION_DEFAULTS: Partial<Record<SectionType, Record<string, unknow
   features: { title: { en: 'Why ride with us', ar: 'لماذا تركب معنا' } },
   faq: { title: { en: 'Frequently asked questions', ar: 'الأسئلة الشائعة' } },
   routes: { title: { en: 'Our routes', ar: 'خطوطنا' } },
+  free: { layout: { rows: 8, elements: [] } },
   trips: { title: { en: 'Upcoming trips', ar: 'الرحلات القادمة' }, limit: 8 },
   contact: { title: { en: 'Contact us', ar: 'تواصل معنا' } },
   subscriptions: { title: { en: 'Subscription plans', ar: 'باقات الاشتراك' } },
