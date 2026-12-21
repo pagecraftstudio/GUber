@@ -18,6 +18,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: '/admin/companies', label: 'Companies', available: true, roles: ALL },
   { href: '/admin/subscriptions', label: 'Subscriptions', available: true, roles: ALL },
   { href: '/admin/plans', label: 'Plans', available: true, roles: ALL },
+  { href: '/admin/agents', label: 'Sales agents', available: true, roles: ALL },
   { href: '/admin/audit-logs', label: 'Audit logs', available: true, roles: ALL },
   // Rating moderation is super_admin only (hiding and listing are both refused by the database for any other role): hidden from everyone else.
   // Security review (P9c): who opened which company, who signed in from a new device. Super admin only, like the actions inside it.
