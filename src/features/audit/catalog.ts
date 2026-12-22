@@ -78,6 +78,7 @@ const ACTION_LABEL: Record<string, string> = {
   'agent.settlement_closed': 'Agent settlement closed',
   'agent.settlement_settled': 'Agent settlement paid',
   'agent.settlement_cancelled': 'Agent settlement cancelled',
+  'agent.tickets_shown': 'Agent tickets shown',
   'agent.refund_requested': 'Agent refund requested',
   'agent.refund_approved': 'Agent refund approved',
   'agent.refund_rejected': 'Agent refund rejected',

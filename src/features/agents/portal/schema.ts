@@ -44,3 +44,14 @@ export type RefundRequest = { id: string; requestId: string; reference: string; 
 export const refundRawSchema = z.array(z.object({
   id: z.string(), request_id: z.string(), reference: z.string(), status: z.string(), requested_amount: z.coerce.number(), policy_allowed_amount: z.coerce.number(), policy_window_hours: z.number(), decision_reason: z.string().nullable(),
 }));
+
+export const createSaleSchema = z.strictObject({
+  tripId: idSchema, branchId: idSchema, customerName: z.string().trim().min(1).max(120), customerPhone: z.string().trim().min(6).max(30),
+  seats: z.coerce.number().int().min(1).max(20), mode: z.enum(['cash', 'prepaid']), idempotencyKey: z.string().trim().min(8).max(100),
+});
+export type SellableTrip = { id: string; company: string; route: string; from: string; to: string; departureAt: string; price: number; freeSeats: number };
+export const sellableRawSchema = z.array(z.object({
+  trip_id: z.string(), company_name: z.string(), route_name: z.string(), origin_name: z.string(), destination_name: z.string(), departure_at: z.string(), price: z.coerce.number(), free_seats: z.number(),
+}));
+export const ticketRawSchema = z.array(z.object({ ticket_index: z.number(), status: z.string(), qr_payload: z.string().nullable() }));
+export type SaleTicket = { index: number; status: string; payload: string | null };

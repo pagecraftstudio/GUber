@@ -1,13 +1,17 @@
 import { parseInput } from '@/lib/errors';
+import { idSchema } from '@/lib/validation/common';
 import { requireAgentPermission, type AgentServiceContext } from './context';
 import { agentPortalRepository, type AgentPortalRepository } from './repository';
-import { addUserSchema, requestIdSchema, saveBranchSchema, setUserBranchesSchema, setUserSchema } from './schema';
+import { addUserSchema, createSaleSchema, requestIdSchema, saveBranchSchema, setUserBranchesSchema, setUserSchema } from './schema';
 
 /** Agent side. Order: permission (UX copy of the database rule) -> validate -> repository. Postgres checks the permission and the agent again. */
 export function makeAgentPortalService(repo: AgentPortalRepository) {
   return {
     async branches(ctx: AgentServiceContext) { return repo.branches(ctx); },
     async agreements(ctx: AgentServiceContext) { return repo.agreements(ctx); },
+    async sellableTrips(ctx: AgentServiceContext) { requireAgentPermission(ctx, 'agent.bookings.create'); return repo.sellableTrips(ctx); },
+    async createSale(ctx: AgentServiceContext, input: unknown) { requireAgentPermission(ctx, 'agent.bookings.create'); return repo.createSale(ctx, parseInput(createSaleSchema, input)); },
+    async tickets(ctx: AgentServiceContext, requestId: unknown) { requireAgentPermission(ctx, 'agent.bookings.read'); return repo.tickets(ctx, parseInput(idSchema, requestId)); },
     async sales(ctx: AgentServiceContext) { requireAgentPermission(ctx, 'agent.bookings.read'); return repo.sales(ctx); },
     async refunds(ctx: AgentServiceContext) { requireAgentPermission(ctx, 'agent.bookings.read'); return repo.refunds(ctx); },
     async wallets(ctx: AgentServiceContext) { requireAgentPermission(ctx, 'agent.wallet.read'); return repo.wallets(ctx); },
