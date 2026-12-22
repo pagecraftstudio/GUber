@@ -1,7 +1,7 @@
 import { mapDbError } from '@/lib/db/map-error';
 import { AppError } from '@/lib/errors';
 import type { AgentServiceContext } from './context';
-import { agreementRawSchema, branchRawSchema, teamRawSchema, type AgentAgreement, type Branch, type TeamMember } from './schema';
+import { agreementRawSchema, branchRawSchema, refundRawSchema, saleRawSchema, settlementRawSchema, teamRawSchema, walletRawSchema, type AgentAgreement, type Branch, type RefundRequest, type SaleRequest, type Settlement, type TeamMember, type Wallet } from './schema';
 import type { z } from 'zod';
 import type { addUserSchema, saveBranchSchema, setUserBranchesSchema, setUserSchema } from './schema';
 
@@ -10,6 +10,13 @@ export type AgentPortalRepository = {
   branches(ctx: AgentServiceContext): Promise<Branch[]>;
   team(ctx: AgentServiceContext): Promise<TeamMember[]>;
   agreements(ctx: AgentServiceContext): Promise<AgentAgreement[]>;
+  sales(ctx: AgentServiceContext): Promise<SaleRequest[]>;
+  refunds(ctx: AgentServiceContext): Promise<RefundRequest[]>;
+  wallets(ctx: AgentServiceContext): Promise<Wallet[]>;
+  settlements(ctx: AgentServiceContext): Promise<Settlement[]>;
+  cancelRequest(ctx: AgentServiceContext, requestId: string, reason?: string): Promise<void>;
+  recordCash(ctx: AgentServiceContext, requestId: string, reference?: string): Promise<void>;
+  requestRefund(ctx: AgentServiceContext, requestId: string, reason?: string): Promise<void>;
   saveBranch(ctx: AgentServiceContext, i: z.output<typeof saveBranchSchema>): Promise<string>;
   addUser(ctx: AgentServiceContext, i: z.output<typeof addUserSchema>): Promise<void>;
   setUser(ctx: AgentServiceContext, i: z.output<typeof setUserSchema>): Promise<void>;
@@ -17,7 +24,29 @@ export type AgentPortalRepository = {
 };
 const fail = (e: { message: string; code?: string } | null) => { if (e) throw mapDbError(e as never); };
 
+/** One agent-scoped read RPC, validated. The agent id is the context's, never input. */
+async function read<T>(ctx: AgentServiceContext, fn: string, schema: z.ZodType<T>): Promise<T> {
+  const r = await ctx.db.rpc(fn, { p_agent: ctx.agentId });
+  fail(r.error);
+  const p = schema.safeParse(r.data);
+  if (!p.success) throw new AppError('internal', { cause: p.error });
+  return p.data;
+}
+
 export const agentPortalRepository: AgentPortalRepository = {
+  async sales(ctx) {
+    return (await read(ctx, 'agent_my_booking_requests', saleRawSchema)).map((x) => ({ id: x.id, reference: x.reference, status: x.status, mode: x.collection_mode, company: x.company_name, route: x.route_name, departureAt: x.departure_at, customer: x.customer_name, seats: x.seats, total: x.total_amount, holdExpiresAt: x.hold_expires_at, reason: x.decision_reason }));
+  },
+  async refunds(ctx) {
+    return (await read(ctx, 'agent_my_refund_requests', refundRawSchema)).map((x) => ({ id: x.id, requestId: x.request_id, reference: x.reference, status: x.status, amount: x.requested_amount, policyAllowed: x.policy_allowed_amount, windowHours: x.policy_window_hours, decisionReason: x.decision_reason }));
+  },
+  async wallets(ctx) { return (await read(ctx, 'agent_my_wallets', walletRawSchema)).map((x) => ({ id: x.id, company: x.company_name, available: x.available_balance, reserved: x.reserved_balance, status: x.status })); },
+  async settlements(ctx) {
+    return (await read(ctx, 'agent_my_settlements', settlementRawSchema)).map((x) => ({ id: x.id, company: x.company_name, from: x.period_start, to: x.period_end, status: x.status, gross: x.gross_sales, commission: x.commission_total, netDue: x.operator_net_due, reference: x.payment_reference }));
+  },
+  async cancelRequest(ctx, requestId, reason) { fail((await ctx.db.rpc('agent_cancel_booking_request', { p_request: requestId, p_reason: reason ?? null })).error); },
+  async recordCash(ctx, requestId, reference) { fail((await ctx.db.rpc('agent_record_cash_collection', { p_request: requestId, p_reference: reference ?? null })).error); },
+  async requestRefund(ctx, requestId, reason) { fail((await ctx.db.rpc('agent_create_refund_request', { p_request: requestId, p_reason: reason ?? null })).error); },
   async branches(ctx) {
     const r = await ctx.db.from('agent_branches').select('id, name, address, city, governorate, phone, status').eq('agent_id', ctx.agentId).order('name');
     fail(r.error);

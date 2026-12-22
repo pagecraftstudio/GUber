@@ -9,7 +9,7 @@ const isNextSignal = (e: unknown) => typeof e === 'object' && e !== null && 'dig
 const str = (fd: FormData, k: string) => (typeof fd.get(k) === 'string' ? (fd.get(k) as string) : '');
 
 /** Runs one write, then returns to the page with a notice. The agent is never in the form: the guard derives it from the signed-in user. */
-async function go(page: '/agent/branches' | '/agent/team', permission: string, run: (ctx: Awaited<ReturnType<typeof getAgentServiceContext>>) => Promise<unknown>): Promise<never> {
+async function go(page: '/agent/branches' | '/agent/team' | '/agent/sales', permission: string, run: (ctx: Awaited<ReturnType<typeof getAgentServiceContext>>) => Promise<unknown>): Promise<never> {
   const ctx = await getAgentServiceContext(permission);
   let notice = 'saved';
   try { await run(ctx); } catch (e) {
@@ -31,3 +31,7 @@ export async function setUserAction(fd: FormData): Promise<void> { await go('/ag
 export async function setUserBranchesAction(fd: FormData): Promise<void> {
   await go('/agent/team', 'agent.users.manage', (ctx) => agentPortalService.setUserBranches(ctx, { agentUserId: str(fd, 'agentUserId'), branchIds: fd.getAll('branchIds').filter((v): v is string => typeof v === 'string') }));
 }
+
+export async function cancelRequestAction(fd: FormData): Promise<void> { await go('/agent/sales', 'agent.bookings.cancel', (ctx) => agentPortalService.cancelRequest(ctx, { requestId: str(fd, 'requestId'), reason: str(fd, 'reason') })); }
+export async function recordCashAction(fd: FormData): Promise<void> { await go('/agent/sales', 'agent.collections.create', (ctx) => agentPortalService.recordCash(ctx, { requestId: str(fd, 'requestId'), reference: str(fd, 'reference') })); }
+export async function requestRefundAction(fd: FormData): Promise<void> { await go('/agent/sales', 'agent.bookings.cancel', (ctx) => agentPortalService.requestRefund(ctx, { requestId: str(fd, 'requestId'), reason: str(fd, 'reason') })); }
