@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react';
 import { useDsLang } from '@/ds/lang';
 import { Button } from '@/ds/primitives/Button';
+import { AgentsTabs } from './AgentsTabs';
 import { PageHeaderMasar } from '@/features/dashboard/masar/PageHeaderMasar';
 import { agreementAction } from './actions';
 import type { AgreementRow, RouteOption } from './data';
@@ -81,6 +82,7 @@ export function AgreementsView({ agreements, routes, canWrite }: { agreements: A
   const t = TEXT[useDsLang()];
   return (
     <>
+      <AgentsTabs />
       <PageHeaderMasar title={t.title} description={t.text} />
       {agreements.length === 0 ? (
         <div className="rounded-ds-md border border-line-default bg-surface-card p-6"><p className="font-medium text-ink-primary">{t.empty}</p><p className="mt-1 text-sm text-ink-secondary">{t.emptyText}</p></div>
