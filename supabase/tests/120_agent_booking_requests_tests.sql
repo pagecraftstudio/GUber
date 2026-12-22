@@ -26,7 +26,7 @@ select public.company_set_agreement_routes((select g from s120g), array[t.u(1200
 
 -- create
 select t.as_user(t.u(120002));
-create temp table s120r as select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali Hassan', '+201001234567', 2, 'key-s120-0001') j;
+create temp table s120r as select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali Hassan', '+201001234567', 2, 'cash', 'key-s120-0001') j;
 grant all on s120r to authenticated;
 select t.eq('s120: request is pending approval', (select j->>'status' from s120r), 'pending_approval');
 select t.as_admin();
@@ -34,18 +34,18 @@ select t.eq('s120: booking is pending, source agent', (select status || '/' || s
 select t.eq('s120: seats are held', (select seats_booked::bigint from trips where id = t.u(120011)), 2::bigint);
 select t.eq('s120: hold is about 30 minutes', (select hold_expires_at between now() + interval '29 minutes' and now() + interval '31 minutes' from agent_booking_requests where id = ((select j->>'request_id' from s120r))::uuid), true);
 select t.as_user(t.u(120002));
-select t.eq('s120: replay returns the same request', (select agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali Hassan', '+201001234567', 2, 'key-s120-0001')->>'idempotent_replay'), 'true');
-select t.raises('s120: same key, other seats', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali Hassan', '+201001234567', 3, 'key-s120-0001')$$, '23505');
+select t.eq('s120: replay returns the same request', (select agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali Hassan', '+201001234567', 2, 'cash', 'key-s120-0001')->>'idempotent_replay'), 'true');
+select t.raises('s120: same key, other seats', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali Hassan', '+201001234567', 3, 'cash', 'key-s120-0001')$$, '23505');
 select t.as_admin();
 select t.eq('s120: replay made no second hold', (select seats_booked::bigint from trips where id = t.u(120011)), 2::bigint);
 select t.as_user(t.u(120002));
-select t.raises('s120: short key refused', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali', '+201001234567', 1, 'short')$$, '22023');
-select t.raises('s120: too many seats', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali', '+201001234567', 50, 'key-s120-0002')$$, '23514');
-select t.raises('s120: other company trip has no agreement', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120012), 'Ali', '+201001234567', 1, 'key-s120-0003')$$, '23514');
+select t.raises('s120: short key refused', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali', '+201001234567', 1, 'cash', 'short')$$, '22023');
+select t.raises('s120: too many seats', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali', '+201001234567', 50, 'cash', 'key-s120-0002')$$, '23514');
+select t.raises('s120: other company trip has no agreement', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120012), 'Ali', '+201001234567', 1, 'cash', 'key-s120-0003')$$, '23514');
 select t.as_user(t.u(120003));
-select t.raises('s120: staff outside the branch', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali', '+201001234567', 1, 'key-s120-0004')$$, 'P0002');
+select t.raises('s120: staff outside the branch', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali', '+201001234567', 1, 'cash', 'key-s120-0004')$$, 'P0002');
 select t.as_user(t.u(7));
-select t.raises('s120: company B user is not an agent', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali', '+201001234567', 1, 'key-s120-0005')$$, 'P0002');
+select t.raises('s120: company B user is not an agent', $$select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Ali', '+201001234567', 1, 'cash', 'key-s120-0005')$$, 'P0002');
 select t.eq('s120: company B sees no requests', (select count(*) from agent_booking_requests), 0::bigint);
 select t.eq('s120: company B queue empty', (select count(*) from company_agent_booking_requests()), 0::bigint);
 select t.raises('s120: company B cannot decide', $$select public.company_decide_agent_booking(((select j->>'request_id' from s120r))::uuid, true)$$, 'P0002');
@@ -74,7 +74,7 @@ select t.eq('s120: cancel released the seats once', (select seats_booked::bigint
 
 -- reject releases the seats
 select t.as_user(t.u(120001));
-create temp table s120x as select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Mona', '+201001234568', 3, 'key-s120-0010') j;
+create temp table s120x as select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Mona', '+201001234568', 3, 'cash', 'key-s120-0010') j;
 grant all on s120x to authenticated;
 select t.as_user(t.u(3));
 select t.eq('s120: manager rejects with reason', (select public.company_decide_agent_booking(((select j->>'request_id' from s120x))::uuid, false, 'bus is full')->>'status'), 'rejected');
@@ -83,7 +83,7 @@ select t.eq('s120: reject released the seats', (select seats_booked::bigint from
 
 -- expiry: once, and a late approval never revives
 select t.as_user(t.u(120001));
-create temp table s120e as select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Sara', '+201001234569', 4, 'key-s120-0020') j;
+create temp table s120e as select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Sara', '+201001234569', 4, 'cash', 'key-s120-0020') j;
 grant all on s120e to authenticated;
 select t.as_admin();
 update agent_booking_requests set hold_expires_at = now() - interval '1 minute' where id = ((select j->>'request_id' from s120e))::uuid;
@@ -92,7 +92,7 @@ select t.eq('s120: late approval does not revive', (select public.company_decide
 select t.as_admin();
 select t.eq('s120: expiry released the seats', (select seats_booked::bigint from trips where id = t.u(120011)), 0::bigint);
 select t.as_user(t.u(120001));
-create temp table s120f as select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Hoda', '+201001234570', 1, 'key-s120-0021') j;
+create temp table s120f as select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Hoda', '+201001234570', 1, 'cash', 'key-s120-0021') j;
 grant all on s120f to authenticated;
 select t.as_admin();
 update agent_booking_requests set hold_expires_at = now() - interval '1 minute' where id = ((select j->>'request_id' from s120f))::uuid;
@@ -104,7 +104,7 @@ select t.eq('s120: seats back after the job', (select seats_booked::bigint from 
 
 -- MALAKY path: separate permission, 10 minutes of silence, reason
 select t.as_user(t.u(120001));
-create temp table s120p as select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Nada', '+201001234571', 1, 'key-s120-0030') j;
+create temp table s120p as select public.agent_create_booking_request((select a from s120), (select b from s120b), t.u(120011), 'Nada', '+201001234571', 1, 'cash', 'key-s120-0030') j;
 grant all on s120p to authenticated;
 select t.as_user(t.u(1));
 select t.raises('s120: super admin without the flag cannot decide', $$select public.platform_decide_agent_booking(((select j->>'request_id' from s120p))::uuid, true, 'x')$$, '42501');
