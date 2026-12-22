@@ -7,6 +7,7 @@ const TABS = [
   { href: '/dashboard/agents', en: 'Agreements', ar: 'الاتفاقات' },
   { href: '/dashboard/agents/sales', en: 'Sales', ar: 'المبيعات' },
   { href: '/dashboard/agents/money', en: 'Money', ar: 'الفلوس' },
+  { href: '/dashboard/agents/reports', en: 'Reports', ar: 'التقارير' },
 ] as const;
 
 export function AgentsTabs() {

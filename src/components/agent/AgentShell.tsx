@@ -9,6 +9,7 @@ const NAV = [
   { href: '/agent/sell', label: 'Sell', need: 'agent.bookings.create' },
   { href: '/agent/sales', label: 'Sales', need: 'agent.bookings.read' },
   { href: '/agent/money', label: 'Money', need: 'agent.wallet.read' },
+  { href: '/agent/reports', label: 'Reports', need: 'agent.reports.read' },
   { href: '/agent/branches', label: 'Branches', need: null },
   { href: '/agent/team', label: 'Team', need: 'agent.users.manage' },
 ] as const;
