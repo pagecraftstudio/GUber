@@ -72,6 +72,8 @@ const ACTION_LABEL: Record<string, string> = {
   'agent.booking_expired': 'Agent booking expired',
   'agent.booking_cancelled': 'Agent booking cancelled',
   'agent.approver_changed': 'Agent booking approver changed',
+  'agent.booking_confirmed': 'Agent booking confirmed',
+  'agent.wallet_topup': 'Agent wallet topped up',
   'company.created': 'Company created',
   'company.updated': 'Company profile updated',
   'company.status_changed': 'Company status changed',
