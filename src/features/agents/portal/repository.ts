@@ -1,15 +1,18 @@
 import { mapDbError } from '@/lib/db/map-error';
 import { AppError } from '@/lib/errors';
 import type { AgentServiceContext } from './context';
-import { agreementRawSchema, branchRawSchema, refundRawSchema, saleRawSchema, settlementRawSchema, teamRawSchema, walletRawSchema, type AgentAgreement, type Branch, type RefundRequest, type SaleRequest, type Settlement, type TeamMember, type Wallet } from './schema';
+import { agreementRawSchema, branchRawSchema, sellableRawSchema, ticketRawSchema, type SaleTicket, type SellableTrip, refundRawSchema, saleRawSchema, settlementRawSchema, teamRawSchema, walletRawSchema, type AgentAgreement, type Branch, type RefundRequest, type SaleRequest, type Settlement, type TeamMember, type Wallet } from './schema';
 import type { z } from 'zod';
-import type { addUserSchema, saveBranchSchema, setUserBranchesSchema, setUserSchema } from './schema';
+import type { createSaleSchema, addUserSchema, saveBranchSchema, setUserBranchesSchema, setUserSchema } from './schema';
 
 /** Reads are RLS selects scoped to the caller's agent; every write is a SECURITY DEFINER RPC (0128) that takes the agent from the context, never from input. */
 export type AgentPortalRepository = {
   branches(ctx: AgentServiceContext): Promise<Branch[]>;
   team(ctx: AgentServiceContext): Promise<TeamMember[]>;
   agreements(ctx: AgentServiceContext): Promise<AgentAgreement[]>;
+  sellableTrips(ctx: AgentServiceContext): Promise<SellableTrip[]>;
+  createSale(ctx: AgentServiceContext, i: z.output<typeof createSaleSchema>): Promise<void>;
+  tickets(ctx: AgentServiceContext, requestId: string): Promise<SaleTicket[]>;
   sales(ctx: AgentServiceContext): Promise<SaleRequest[]>;
   refunds(ctx: AgentServiceContext): Promise<RefundRequest[]>;
   wallets(ctx: AgentServiceContext): Promise<Wallet[]>;
@@ -34,6 +37,19 @@ async function read<T>(ctx: AgentServiceContext, fn: string, schema: z.ZodType<T
 }
 
 export const agentPortalRepository: AgentPortalRepository = {
+  async sellableTrips(ctx) {
+    return (await read(ctx, 'agent_sellable_trips', sellableRawSchema)).map((x) => ({ id: x.trip_id, company: x.company_name, route: x.route_name, from: x.origin_name, to: x.destination_name, departureAt: x.departure_at, price: x.price, freeSeats: x.free_seats }));
+  },
+  async createSale(ctx, i) {
+    fail((await ctx.db.rpc('agent_create_booking_request', { p_agent: ctx.agentId, p_branch: i.branchId, p_trip: i.tripId, p_customer_name: i.customerName, p_customer_phone: i.customerPhone, p_seats: i.seats, p_collection_mode: i.mode, p_idempotency_key: i.idempotencyKey })).error);
+  },
+  async tickets(ctx, requestId) {
+    const r = await ctx.db.rpc('agent_request_tickets', { p_request: requestId });
+    fail(r.error);
+    const p = ticketRawSchema.safeParse(r.data);
+    if (!p.success) throw new AppError('internal', { cause: p.error });
+    return p.data.map((x) => ({ index: x.ticket_index, status: x.status, payload: x.qr_payload }));
+  },
   async sales(ctx) {
     return (await read(ctx, 'agent_my_booking_requests', saleRawSchema)).map((x) => ({ id: x.id, reference: x.reference, status: x.status, mode: x.collection_mode, company: x.company_name, route: x.route_name, departureAt: x.departure_at, customer: x.customer_name, seats: x.seats, total: x.total_amount, holdExpiresAt: x.hold_expires_at, reason: x.decision_reason }));
   },

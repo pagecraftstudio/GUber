@@ -5,10 +5,10 @@ import { makeAgentPortalService } from './service';
 import { BranchesView, TeamView } from '@/components/agent/AgentViews';
 import { SalesView } from '@/components/agent/SalesViews';
 
-vi.mock('./actions', () => ({ cancelRequestAction: vi.fn(), recordCashAction: vi.fn(), requestRefundAction: vi.fn(), addUserAction: vi.fn(), saveBranchAction: vi.fn(), setUserAction: vi.fn(), setUserBranchesAction: vi.fn() }));
+vi.mock('./actions', () => ({ createSaleAction: vi.fn(), showTicketsAction: vi.fn(), cancelRequestAction: vi.fn(), recordCashAction: vi.fn(), requestRefundAction: vi.fn(), addUserAction: vi.fn(), saveBranchAction: vi.fn(), setUserAction: vi.fn(), setUserBranchesAction: vi.fn() }));
 const ID = '00000000-0000-4000-8000-000000000001';
 const ctx = (perms: string[]): AgentServiceContext => ({ db: {} as never, agentId: 'a1', agentName: 'A', role: 'sales_agent', permissions: new Set(perms) });
-const repo = () => ({ sales: vi.fn(async () => []), refunds: vi.fn(async () => []), wallets: vi.fn(async () => []), settlements: vi.fn(async () => []), cancelRequest: vi.fn(async () => undefined), recordCash: vi.fn(async () => undefined), requestRefund: vi.fn(async () => undefined), branches: vi.fn(async () => []), agreements: vi.fn(async () => []), team: vi.fn(async () => []), saveBranch: vi.fn(async () => 'b'), addUser: vi.fn(async () => undefined), setUser: vi.fn(async () => undefined), setUserBranches: vi.fn(async () => undefined) });
+const repo = () => ({ sellableTrips: vi.fn(async () => []), createSale: vi.fn(async () => undefined), tickets: vi.fn(async () => []), sales: vi.fn(async () => []), refunds: vi.fn(async () => []), wallets: vi.fn(async () => []), settlements: vi.fn(async () => []), cancelRequest: vi.fn(async () => undefined), recordCash: vi.fn(async () => undefined), requestRefund: vi.fn(async () => undefined), branches: vi.fn(async () => []), agreements: vi.fn(async () => []), team: vi.fn(async () => []), saveBranch: vi.fn(async () => 'b'), addUser: vi.fn(async () => undefined), setUser: vi.fn(async () => undefined), setUserBranches: vi.fn(async () => undefined) });
 
 describe('agent portal', () => {
   it('context comes from agent_me, first agent, no agent -> null', () => {
@@ -60,5 +60,16 @@ describe('agent portal', () => {
     expect(html('confirmed', false)).not.toContain('Request refund');
     expect(html('approved_awaiting_payment', true)).toContain('Record cash');
     expect(html('rejected', true)).not.toContain('Cancel request');
+  });
+  it('a sale is validated and the agent id is never accepted from input', async () => {
+    const r = repo(), s = makeAgentPortalService(r), c = ctx(['agent.bookings.create', 'agent.bookings.read']);
+    const ok = { tripId: ID, branchId: ID, customerName: ' Sara ', customerPhone: '+201003456781', seats: '2', mode: 'cash', idempotencyKey: 'key-12345678' };
+    await expect(makeAgentPortalService(r).createSale(ctx([]), ok)).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(s.createSale(c, { ...ok, agentId: ID })).rejects.toBeTruthy();
+    await expect(s.createSale(c, { ...ok, mode: 'card' })).rejects.toBeTruthy();
+    await expect(s.createSale(c, { ...ok, seats: '0' })).rejects.toBeTruthy();
+    await s.createSale(c, ok);
+    expect(r.createSale).toHaveBeenCalledWith(c, expect.objectContaining({ customerName: 'Sara', seats: 2 }));
+    await expect(s.tickets(c, 'not-an-id')).rejects.toBeTruthy();
   });
 });

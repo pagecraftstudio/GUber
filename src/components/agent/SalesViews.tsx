@@ -3,7 +3,11 @@ import { InlineAlert } from '@/ds/feedback/InlineAlert';
 import { Button } from '@/ds/primitives/Button';
 import { Input } from '@/ds/primitives/Input';
 import { cancelRequestAction, recordCashAction, requestRefundAction } from '@/features/agents/portal/actions';
-import type { RefundRequest, SaleRequest, Settlement, Wallet } from '@/features/agents/portal/schema';
+import { createSaleAction } from '@/features/agents/portal/actions';
+import { Field } from '@/ds/primitives/Field';
+import { Select } from '@/ds/primitives/Input';
+import { TicketsPanel } from './TicketsPanel';
+import type { Branch, RefundRequest, SaleRequest, SellableTrip, Settlement, Wallet } from '@/features/agents/portal/schema';
 
 type Failed = { error: string };
 const NOTICE: Record<string, { tone: 'success' | 'error'; text: string }> = {
@@ -38,6 +42,7 @@ export function SalesView({ sales, refunds, canCancel, canCollect, notice }: { s
                 <p className="text-base font-medium"><span dir="ltr">{s.reference}</span><Pill>{STATUS[s.status] ?? s.status}</Pill><Pill>{s.mode === 'prepaid' ? 'Prepaid wallet' : 'Cash'}</Pill></p>
                 <p className="text-sm text-ink-secondary"><bdi>{s.customer}</bdi> · <bdi>{s.company}</bdi> · <bdi>{s.route}</bdi> · {when(s.departureAt)} · {s.seats} {s.seats === 1 ? 'seat' : 'seats'} · <span className="tabular-nums">{egp(s.total)}</span></p>
                 {s.status === 'approved_awaiting_payment' && s.holdExpiresAt ? <p className="text-sm text-ink-secondary">Seats held until {when(s.holdExpiresAt)}.</p> : null}
+                {s.status === 'confirmed' ? <TicketsPanel requestId={s.id} /> : null}
                 {s.reason ? <p className="text-sm text-ink-secondary">Company note: <bdi>{s.reason}</bdi></p> : null}
                 {rf ? <p className="text-sm text-ink-secondary">Refund {rf.status === 'requested' ? 'requested, waiting for the company' : rf.status}. Policy allows <span className="tabular-nums">{egp(rf.policyAllowed)}</span> ({rf.windowHours} h before departure).{rf.decisionReason ? <> Company note: <bdi>{rf.decisionReason}</bdi></> : null}</p> : null}
                 <div className="flex flex-wrap items-end gap-3">
@@ -80,6 +85,31 @@ export function MoneyView({ wallets, settlements }: { wallets: Wallet[] | Failed
                 <p className="text-sm text-ink-secondary tabular-nums">Sales {egp(x.gross)} · Commission {egp(x.commission)} · {x.netDue >= 0 ? `You owe ${egp(x.netDue)}` : `You are owed ${egp(-x.netDue)}`}{x.reference ? ` · Ref ${x.reference}` : ''}</p></li>))}</ul>)}
         </section>
       ) : null}
+    </div>
+  );
+}
+
+export function SellView({ trips, branches, notice, idempotencyKey }: { trips: SellableTrip[] | Failed; branches: Branch[]; notice: string | null; idempotencyKey: string }) {
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-medium text-ink-primary">Sell a trip</h1>
+      <Notice n={notice} />
+      {'error' in trips ? <ErrorState title="Trips could not be loaded" description={trips.error} /> : trips.length === 0 ? (
+        <EmptyState title="No trips to sell" description="Trips appear here once a company agreement is active and the company has scheduled trips on the agreed routes." />
+      ) : branches.length === 0 ? (
+        <EmptyState title="Add a branch first" description="Every sale is recorded for one of your branches." />
+      ) : (
+        <form action={createSaleAction} className="grid gap-3 rounded-ds-md border border-line-default bg-surface-card p-4 sm:grid-cols-2">
+          <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+          <Field label="Trip"><Select name="tripId" required>{trips.map((t) => <option key={t.id} value={t.id}>{`${t.company} · ${t.from} → ${t.to} · ${when(t.departureAt)} · ${egp(t.price)} · ${t.freeSeats} free`}</option>)}</Select></Field>
+          <Field label="Branch"><Select name="branchId" required>{branches.filter((b) => b.status === 'active').map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
+          <Field label="Customer name"><Input name="customerName" required maxLength={120} /></Field>
+          <Field label="Customer phone"><Input name="customerPhone" type="tel" dir="ltr" required maxLength={30} /></Field>
+          <Field label="Seats"><Input name="seats" type="number" min={1} max={20} defaultValue={1} required /></Field>
+          <Field label="Payment"><Select name="mode" defaultValue="cash"><option value="cash">Cash, collected by the branch</option><option value="prepaid">Prepaid wallet</option></Select></Field>
+          <div className="sm:col-span-2"><Button type="submit">Send to the company</Button></div>
+        </form>
+      )}
     </div>
   );
 }
