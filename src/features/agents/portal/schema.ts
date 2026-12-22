@@ -25,3 +25,22 @@ export type AgentAgreement = { id: string; companyName: string; status: string; 
 export const agreementRawSchema = z.array(z.object({
   id: z.string(), company_name: z.string(), status: z.string(), commission_rate: z.coerce.number(), payment_modes: z.array(z.string()), settlement_cycle: z.string(), route_count: z.number(),
 }));
+
+export const requestIdSchema = z.strictObject({ requestId: idSchema, reason: z.string().trim().max(500).optional().transform((v) => (v ? v : undefined)), reference: z.string().trim().max(120).optional().transform((v) => (v ? v : undefined)) });
+
+export type SaleRequest = { id: string; reference: string; status: string; mode: string; company: string; route: string; departureAt: string; customer: string; seats: number; total: number; holdExpiresAt: string | null; reason: string | null };
+export const saleRawSchema = z.array(z.object({
+  id: z.string(), reference: z.string(), status: z.string(), collection_mode: z.string(), company_name: z.string(), route_name: z.string(), departure_at: z.string(), customer_name: z.string(),
+  seats: z.coerce.number(), total_amount: z.coerce.number(), hold_expires_at: z.string().nullable(), decision_reason: z.string().nullable(),
+}));
+export type Wallet = { id: string; company: string; available: number; reserved: number; status: string };
+export const walletRawSchema = z.array(z.object({ id: z.string(), company_name: z.string(), available_balance: z.coerce.number(), reserved_balance: z.coerce.number(), status: z.string() }));
+export type Settlement = { id: string; company: string; from: string; to: string; status: string; gross: number; commission: number; netDue: number; reference: string | null };
+export const settlementRawSchema = z.array(z.object({
+  id: z.string(), company_name: z.string(), period_start: z.string(), period_end: z.string(), status: z.string(), gross_sales: z.coerce.number(), commission_total: z.coerce.number(),
+  operator_net_due: z.coerce.number(), payment_reference: z.string().nullable(),
+}));
+export type RefundRequest = { id: string; requestId: string; reference: string; status: string; amount: number; policyAllowed: number; windowHours: number; decisionReason: string | null };
+export const refundRawSchema = z.array(z.object({
+  id: z.string(), request_id: z.string(), reference: z.string(), status: z.string(), requested_amount: z.coerce.number(), policy_allowed_amount: z.coerce.number(), policy_window_hours: z.number(), decision_reason: z.string().nullable(),
+}));

@@ -3,11 +3,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { toAgentContext, type AgentServiceContext } from './context';
 import { makeAgentPortalService } from './service';
 import { BranchesView, TeamView } from '@/components/agent/AgentViews';
+import { SalesView } from '@/components/agent/SalesViews';
 
-vi.mock('./actions', () => ({ addUserAction: vi.fn(), saveBranchAction: vi.fn(), setUserAction: vi.fn(), setUserBranchesAction: vi.fn() }));
+vi.mock('./actions', () => ({ cancelRequestAction: vi.fn(), recordCashAction: vi.fn(), requestRefundAction: vi.fn(), addUserAction: vi.fn(), saveBranchAction: vi.fn(), setUserAction: vi.fn(), setUserBranchesAction: vi.fn() }));
 const ID = '00000000-0000-4000-8000-000000000001';
 const ctx = (perms: string[]): AgentServiceContext => ({ db: {} as never, agentId: 'a1', agentName: 'A', role: 'sales_agent', permissions: new Set(perms) });
-const repo = () => ({ branches: vi.fn(async () => []), agreements: vi.fn(async () => []), team: vi.fn(async () => []), saveBranch: vi.fn(async () => 'b'), addUser: vi.fn(async () => undefined), setUser: vi.fn(async () => undefined), setUserBranches: vi.fn(async () => undefined) });
+const repo = () => ({ sales: vi.fn(async () => []), refunds: vi.fn(async () => []), wallets: vi.fn(async () => []), settlements: vi.fn(async () => []), cancelRequest: vi.fn(async () => undefined), recordCash: vi.fn(async () => undefined), requestRefund: vi.fn(async () => undefined), branches: vi.fn(async () => []), agreements: vi.fn(async () => []), team: vi.fn(async () => []), saveBranch: vi.fn(async () => 'b'), addUser: vi.fn(async () => undefined), setUser: vi.fn(async () => undefined), setUserBranches: vi.fn(async () => undefined) });
 
 describe('agent portal', () => {
   it('context comes from agent_me, first agent, no agent -> null', () => {
@@ -42,5 +43,22 @@ describe('agent portal', () => {
     const html = renderToStaticMarkup(<TeamView team={[{ id: ID, email: 's@x.co', fullName: 'S', role: 'sales_agent', status: 'active', branchIds: [ID] }]} branches={b} notice="rule" />);
     expect(html).toContain('Works in these branches');
     expect(html).toContain('at least one active owner');
+  });
+  it('money reads and sale actions need their own permission', async () => {
+    const r = repo(), s = makeAgentPortalService(r);
+    await expect(s.wallets(ctx([]))).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(s.settlements(ctx(['agent.wallet.read']))).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(s.recordCash(ctx(['agent.bookings.cancel']), { requestId: ID })).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(s.requestRefund(ctx(['agent.bookings.cancel']), { requestId: ID, agentId: ID })).rejects.toBeTruthy();
+    await s.requestRefund(ctx(['agent.bookings.cancel']), { requestId: ID, reason: ' changed mind ' });
+    expect(r.requestRefund).toHaveBeenCalledWith(expect.anything(), ID, 'changed mind');
+  });
+  it('sales view: refund and cash buttons follow state and permission', () => {
+    const sale = (status: string, mode = 'cash') => ({ id: ID, reference: 'R1', status, mode, company: 'Co', route: 'A-B', departureAt: '2030-01-01T10:00:00Z', customer: 'Sara', seats: 1, total: 100, holdExpiresAt: null, reason: null });
+    const html = (st: string, can: boolean) => renderToStaticMarkup(<SalesView sales={[sale(st)]} refunds={[]} canCancel={can} canCollect={can} notice={null} />);
+    expect(html('confirmed', true)).toContain('Request refund');
+    expect(html('confirmed', false)).not.toContain('Request refund');
+    expect(html('approved_awaiting_payment', true)).toContain('Record cash');
+    expect(html('rejected', true)).not.toContain('Cancel request');
   });
 });
