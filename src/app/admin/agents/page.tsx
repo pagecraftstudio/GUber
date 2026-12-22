@@ -1,5 +1,6 @@
 import { AgreementsAdmin } from '@/components/admin/masar/AgreementsAdmin';
 import { loadAgreementsAdmin } from '@/features/agents/agreements-data';
+import Link from 'next/link';
 import { randomUUID } from 'node:crypto';
 import { AgentsPlatformMoney } from '@/components/admin/masar/AgentsPlatformMoney';
 import { loadPlatformMoney } from '@/features/agents/platform-money-data';
@@ -29,6 +30,7 @@ export default async function AgentsPage({ searchParams }: { searchParams: RawSe
   const money = await loadPlatformMoney(ctx, isSuper).catch(() => null);
   return (
     <div className="space-y-10">
+      <Link href="/admin/agents/reports" className="text-sm text-ink-primary underline">Agent reports</Link>
       <AgentsAdminView result={result} isSuper={isSuper} notice={n === 'saved' || n === 'error' ? n : null} />
       {ag ? <AgreementsAdmin {...ag} isSuper={isSuper} /> : null}
       {money ? <AgentsPlatformMoney {...money} topupKey={randomUUID()} isSuper={isSuper} /> : null}
