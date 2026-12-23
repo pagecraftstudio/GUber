@@ -17,6 +17,8 @@ describe('platform robots and sitemap', () => {
     expect(rule.userAgent).toEqual(expect.arrayContaining(['*', 'GPTBot', 'ClaudeBot', 'PerplexityBot']));
     expect(rule.allow).toBe('/');
     expect(rule.disallow).toEqual(expect.arrayContaining(['/dashboard', '/admin', '/driver', '/api/']));
+    expect(rule.disallow).not.toContain('/agent'); // a bare prefix would also block the public /agents page
+    expect(rule.disallow).toEqual(expect.arrayContaining(['/agent/', '/agent$']));
     expect(r.sitemap).toMatch(/^https:\/\/[^/]+\/sitemap\.xml$/);
     expect(platformSitemap(sub).map((u) => u.url).every((u) => u.startsWith('https://'))).toBe(true);
   });
