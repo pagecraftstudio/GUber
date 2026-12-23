@@ -17,3 +17,12 @@ describe('Agents page', () => {
     });
   }
 });
+
+import { whatsappUrl } from '@/features/landing/Chrome';
+describe('whatsappUrl', () => {
+  it('normalises Egyptian and international numbers', () => {
+    expect(whatsappUrl('01012345678')).toBe('https://wa.me/201012345678');
+    expect(whatsappUrl('+20 101 234 5678')).toBe('https://wa.me/201012345678');
+    expect(whatsappUrl('0020 101 234 5678', 'hi there')).toBe('https://wa.me/201012345678?text=hi%20there');
+  });
+});

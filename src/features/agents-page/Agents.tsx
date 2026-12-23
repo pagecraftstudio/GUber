@@ -1,4 +1,4 @@
-import { RING, RING_DARK, SiteFooter, SiteHeader, contactInfo } from '@/features/landing/Chrome';
+import { RING, RING_DARK, SiteFooter, SiteHeader, contactInfo, whatsappUrl } from '@/features/landing/Chrome';
 import { Scene } from '@/features/landing/Scene';
 import { copyFor } from '@/features/landing/copy';
 import { jsonLdScript, type HomeLocale } from '@/lib/seo/home';
@@ -28,7 +28,7 @@ export function Agents({ locale }: { locale: HomeLocale }) {
           <div className="mx-auto max-w-5xl space-y-6 px-4 pt-12 pb-40 lg:pt-20 lg:pb-64">
             <h1 className="max-w-3xl text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">{c.h1}</h1>
             <p className="max-w-2xl text-lg leading-relaxed text-brand-green-900/80">{c.intro}</p>
-            {email ? <a className={`inline-block bg-brand-green-900 text-on-brand hover:bg-brand-green-800 ${cta} ${RING_DARK}`} href={`mailto:${email}`}>{c.contactCta}</a> : null}
+            {phone || email ? <a className={`inline-block bg-brand-green-900 text-on-brand hover:bg-brand-green-800 ${cta} ${RING_DARK}`} {...(phone ? { href: whatsappUrl(phone, c.waMessage), target: '_blank', rel: 'noopener noreferrer' } : { href: `mailto:${email}` })}>{phone ? c.contactCta : email}</a> : null}
           </div>
         </section>
 
@@ -61,8 +61,8 @@ export function Agents({ locale }: { locale: HomeLocale }) {
                 <p className="text-lg text-on-brand/80">{c.contactText}</p>
               </div>
               <div className="flex flex-wrap gap-3">
-                {email ? <a className={`bg-brand-mint-500 text-brand-green-900 hover:bg-on-brand ${cta} ${RING}`} href={`mailto:${email}`}>{email}</a> : null}
-                {phone ? <a className={`border border-on-brand/40 hover:bg-on-brand/10 ${cta} ${RING}`} dir="ltr" href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a> : null}
+                {phone ? <a className={`bg-brand-mint-500 text-brand-green-900 hover:bg-on-brand ${cta} ${RING}`} dir="ltr" href={whatsappUrl(phone, c.waMessage)} target="_blank" rel="noopener noreferrer">{c.contactCta} · {phone}</a> : null}
+                {email ? <a className={`border border-on-brand/40 hover:bg-on-brand/10 ${cta} ${RING}`} href={`mailto:${email}`}>{email}</a> : null}
               </div>
             </div>
           </section>

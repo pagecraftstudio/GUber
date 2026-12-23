@@ -1,7 +1,7 @@
 import type { HomeLocale } from '@/lib/seo/home-content';
 
 /** /partners copy for bus companies. Claims only what a company gets today. Arabic is Egyptian colloquial: needs native review. */
-export interface PartnersCopy { title: string; description: string; h1: string; intro: string; featuresTitle: string; features: string[]; stepsTitle: string; steps: string[]; contactTitle: string; contactText: string; contactCta: string }
+export interface PartnersCopy { title: string; description: string; h1: string; intro: string; featuresTitle: string; features: string[]; stepsTitle: string; steps: string[]; contactTitle: string; contactText: string; contactCta: string; waMessage: string }
 
 export const PARTNERS_COPY: Record<HomeLocale, PartnersCopy> = {
   en: {
@@ -20,10 +20,11 @@ export const PARTNERS_COPY: Record<HomeLocale, PartnersCopy> = {
       'Separate data per company: one company can never see another company\'s bookings or customers.',
     ],
     stepsTitle: 'How to start',
-    steps: ['Contact us and tell us about your company and routes.', 'We set up your company account and website address.', 'You add routes, buses, drivers and trips, then publish your site.'],
+    steps: ['Message us on WhatsApp and tell us about your company and routes.', 'We set up your company account and website address.', 'You add routes, buses, drivers and trips, then publish your site.'],
     contactTitle: 'Talk to us',
-    contactText: 'Tell us about your company and we will get back to you.',
-    contactCta: 'Email us',
+    contactText: 'Message us on WhatsApp with your company and we will reply.',
+    contactCta: 'Message us on WhatsApp',
+    waMessage: 'Hello MASAR, I run a bus company and want to know more.',
   },
   ar: {
     title: 'مسار لشركات النقل: برنامج حجز وإدارة رحلات باصات الجامعات في مصر',
@@ -41,9 +42,10 @@ export const PARTNERS_COPY: Record<HomeLocale, PartnersCopy> = {
       'بيانات كل شركة منفصلة: أي شركة مستحيل تشوف حجوزات أو عملاء شركة تانية.',
     ],
     stepsTitle: 'نبدأ إزاي',
-    steps: ['كلمنا وعرّفنا بشركتك وخطوطك.', 'بنجهّز حساب الشركة وعنوان الموقع.', 'إنت بتضيف الخطوط والباصات والسواقين والرحلات وبعدين تنشر موقعك.'],
+    steps: ['ابعتلنا على واتساب وعرّفنا بشركتك وخطوطك.', 'بنجهّز حساب الشركة وعنوان الموقع.', 'إنت بتضيف الخطوط والباصات والسواقين والرحلات وبعدين تنشر موقعك.'],
     contactTitle: 'كلمنا',
-    contactText: 'عرّفنا بشركتك وهنرد عليك.',
-    contactCta: 'ابعتلنا إيميل',
+    contactText: 'ابعتلنا على واتساب عن شركتك وهنرد عليك.',
+    contactCta: 'كلمنا على واتساب',
+    waMessage: 'أهلاً مسار، عندي شركة باصات وعايز أعرف أكتر.',
   },
 };
