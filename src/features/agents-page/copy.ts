@@ -1,7 +1,7 @@
 import type { HomeLocale } from '@/lib/seo/home-content';
 
 /** /agents copy for travel offices and ticket sellers. Claims only what an agent gets today. Arabic is Egyptian colloquial: needs native review. */
-export interface AgentsCopy { title: string; description: string; h1: string; intro: string; featuresTitle: string; features: string[]; stepsTitle: string; steps: string[]; contactTitle: string; contactText: string; contactCta: string }
+export interface AgentsCopy { title: string; description: string; h1: string; intro: string; featuresTitle: string; features: string[]; stepsTitle: string; steps: string[]; contactTitle: string; contactText: string; contactCta: string; waMessage: string }
 
 export const AGENTS_COPY: Record<HomeLocale, AgentsCopy> = {
   en: {
@@ -21,10 +21,11 @@ export const AGENTS_COPY: Record<HomeLocale, AgentsCopy> = {
       'Separate data: you see your own sales, and a company sees only what you sold on its trips.',
     ],
     stepsTitle: 'How to start',
-    steps: ['Contact us and tell us about your office and the companies you work with.', 'We create your agent account and propose an agreement to each company.', 'When a company accepts, you add your branches and team and start selling.'],
+    steps: ['Message us on WhatsApp and tell us about your office and the companies you work with.', 'We create your agent account and propose an agreement to each company.', 'When a company accepts, you add your branches and team and start selling.'],
     contactTitle: 'Talk to us',
-    contactText: 'Tell us about your office and we will get back to you.',
-    contactCta: 'Email us',
+    contactText: 'Message us on WhatsApp with your office and we will reply.',
+    contactCta: 'Message us on WhatsApp',
+    waMessage: 'Hello MASAR, I run a sales office and want to sell bus trips on MASAR.',
   },
   ar: {
     title: 'بيع رحلات باصات الجامعات مع مسار: بوابة مبيعات للوكلاء ومكاتب التذاكر في مصر',
@@ -43,9 +44,10 @@ export const AGENTS_COPY: Record<HomeLocale, AgentsCopy> = {
       'بيانات منفصلة: إنت بتشوف مبيعاتك إنت، والشركة مش بتشوف غير اللي بعته على رحلاتها.',
     ],
     stepsTitle: 'نبدأ إزاي',
-    steps: ['كلمنا وعرّفنا بمكتبك والشركات اللي بتشتغل معاها.', 'بنفتح حساب الوكيل ونقترح اتفاق على كل شركة.', 'لما الشركة توافق، إنت بتضيف فروعك وفريقك وتبدأ تبيع.'],
+    steps: ['ابعتلنا على واتساب وعرّفنا بمكتبك والشركات اللي بتشتغل معاها.', 'بنفتح حساب الوكيل ونقترح اتفاق على كل شركة.', 'لما الشركة توافق، إنت بتضيف فروعك وفريقك وتبدأ تبيع.'],
     contactTitle: 'كلمنا',
-    contactText: 'عرّفنا بمكتبك وهنرد عليك.',
-    contactCta: 'ابعتلنا إيميل',
+    contactText: 'ابعتلنا على واتساب عن مكتبك وهنرد عليك.',
+    contactCta: 'كلمنا على واتساب',
+    waMessage: 'أهلاً مسار، عندي مكتب مبيعات وعايز أبيع رحلات باصات على مسار.',
   },
 };
