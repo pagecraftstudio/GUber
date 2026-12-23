@@ -1,3 +1,4 @@
+import { readAgentLang } from '@/features/agents/portal/read-lang';
 import { randomUUID } from 'node:crypto';
 import { SellView } from '@/components/agent/SalesViews';
 import { agentPortalService } from '@/features/agents/portal/service';
@@ -13,5 +14,5 @@ export default async function SellPage({ searchParams }: { searchParams: RawSear
   const ctx = await getAgentServiceContext('agent.bookings.create');
   const notice = firstParams(await searchParams).notice ?? null;
   const [trips, branches] = await Promise.all([agentPortalService.sellableTrips(ctx).catch((e) => ({ error: toClientError(e).message })), agentPortalService.branches(ctx).catch(() => [])]);
-  return <SellView trips={trips} branches={branches} notice={notice} idempotencyKey={randomUUID()} />;
+  return <SellView trips={trips} branches={branches} notice={notice} idempotencyKey={randomUUID()} lang={await readAgentLang()} />;
 }
