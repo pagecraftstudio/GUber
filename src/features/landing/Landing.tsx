@@ -57,6 +57,10 @@ export function Landing({ locale }: { locale: HomeLocale }) {
             </div>
             <a className="rounded-full bg-action px-7 py-3 text-lg font-semibold text-on-action hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" href="/partners">{c.contact}</a>
           </div>
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-6 border-t border-line-default px-4 py-10">
+            <p className="max-w-xl text-lg text-ink-secondary">{c.agentsText}</p>
+            <a className="rounded-full border-2 border-brand-green-900 px-7 py-2.5 text-lg font-semibold hover:bg-brand-green-900/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" href={locale === 'ar' ? '/agents' : '/en/agents'}>{c.agents}</a>
+          </div>
         </section>
 
         <section className="mx-auto max-w-3xl px-4 py-14">

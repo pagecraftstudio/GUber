@@ -12,6 +12,7 @@ describe('Landing', () => {
       expect(html).toContain(`dir="${dir}"`);
       expect(html).toContain(`href="${book}"`);
       expect(html).toContain('href="/partners"');
+      expect(html).toContain(l === 'ar' ? 'href="/agents"' : 'href="/en/agents"');
       expect(html).toContain('application/ld+json');
     });
   }
