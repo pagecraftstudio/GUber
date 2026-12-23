@@ -1,3 +1,4 @@
+import { readAgentLang } from '@/features/agents/portal/read-lang';
 import { TeamView } from '@/components/agent/AgentViews';
 import { agentPortalService } from '@/features/agents/portal/service';
 import { getAgentServiceContext } from '@/features/agents/portal/server';
@@ -14,5 +15,5 @@ export default async function TeamPage({ searchParams }: { searchParams: RawSear
     agentPortalService.team(ctx).catch((e) => ({ error: toClientError(e).message })),
     agentPortalService.branches(ctx).catch(() => []),
   ]);
-  return <TeamView team={team} branches={branches} notice={notice} />;
+  return <TeamView team={team} branches={branches} notice={notice} lang={await readAgentLang()} />;
 }

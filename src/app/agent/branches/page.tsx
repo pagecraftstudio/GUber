@@ -1,3 +1,4 @@
+import { readAgentLang } from '@/features/agents/portal/read-lang';
 import { BranchesView } from '@/components/agent/AgentViews';
 import { agentPortalService } from '@/features/agents/portal/service';
 import { getAgentServiceContext } from '@/features/agents/portal/server';
@@ -11,5 +12,5 @@ export default async function BranchesPage({ searchParams }: { searchParams: Raw
   const ctx = await getAgentServiceContext();
   const notice = firstParams(await searchParams).notice ?? null;
   const branches = await agentPortalService.branches(ctx).catch((e) => ({ error: toClientError(e).message }));
-  return <BranchesView branches={branches} canManage={ctx.permissions.has('agent.branches.manage')} notice={notice} />;
+  return <BranchesView branches={branches} canManage={ctx.permissions.has('agent.branches.manage')} notice={notice} lang={await readAgentLang()} />;
 }

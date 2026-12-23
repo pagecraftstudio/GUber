@@ -73,3 +73,18 @@ describe('agent portal', () => {
     await expect(s.tickets(c, 'not-an-id')).rejects.toBeTruthy();
   });
 });
+
+describe('agent portal language', () => {
+  it('parses the cookie: Arabic only when asked, English otherwise', async () => {
+    const { parseAgentLang } = await import('./lang');
+    expect([parseAgentLang('ar'), parseAgentLang('en'), parseAgentLang(undefined), parseAgentLang('fr')]).toEqual(['ar', 'en', 'en', 'en']);
+  });
+  it('renders Arabic copy and has the same keys in both languages', async () => {
+    const { AGENT_TEXT } = await import('./text');
+    const keys = (o: object): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v).map((s) => `${k}.${s}`) : [k]));
+    expect(keys(AGENT_TEXT.ar)).toEqual(keys(AGENT_TEXT.en));
+    const html = renderToStaticMarkup(<BranchesView branches={[]} canManage notice="saved" lang="ar" />);
+    expect(html).toContain('الفروع');
+    expect(html).not.toContain('Add a branch');
+  });
+});
