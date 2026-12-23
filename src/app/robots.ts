@@ -13,7 +13,7 @@ export function platformRobots(env: Record<string, string | undefined>): Metadat
   const cfg = readTenantConfig(env);
   if (cfg.mode === 'path') return { rules: { userAgent: '*', disallow: '/' } };
   return {
-    rules: { userAgent: ['*', ...AI_BOTS], allow: '/', disallow: ['/api/', '/dashboard', '/agent', '/driver', '/admin', '/my-bookings', '/my-subscriptions', '/auth/', '/company/', '/s/'] },
+    rules: { userAgent: ['*', ...AI_BOTS], allow: '/', disallow: ['/api/', '/dashboard', '/agent/', '/agent$', '/driver', '/admin', '/my-bookings', '/my-subscriptions', '/auth/', '/company/', '/s/'] },
     sitemap: `${cfg.siteUrl}/sitemap.xml`,
   };
 }

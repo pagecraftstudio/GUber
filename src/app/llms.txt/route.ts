@@ -12,6 +12,7 @@ export function llmsText(siteUrl: string): string {
 - [Home (Arabic)](${siteUrl}/): search and book university bus trips in Egypt
 - [Home (English)](${siteUrl}/en): the same in English
 - [For transport companies](${siteUrl}/partners): MASAR gives each bus company its own booking website and tools to manage routes, trips and bookings
+- [For sales agents](${siteUrl}/agents): travel offices and ticket sellers sell seats on partner companies' trips, with cash or a prepaid wallet, commission and settlement reports
 - [Sitemap](${siteUrl}/sitemap.xml): every public page, including one page per route (for example /routes/fayoum-to-cairo)
 `;
 }
