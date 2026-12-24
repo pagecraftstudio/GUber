@@ -1,6 +1,7 @@
 'use client';
 import { useDsLang } from '@/ds/lang';
 import { PageHeaderMasar } from '@/features/dashboard/masar/PageHeaderMasar';
+import { FinanceTabs } from './FinanceTabs';
 import type { CurrencyRevenue, Slice } from './revenue';
 
 const TEXT = {
@@ -38,6 +39,7 @@ export function RevenueView({ data, from, to, state }: { data: CurrencyRevenue[]
   return (
     <div className="space-y-6">
       <PageHeaderMasar title={t.title} description={t.text} />
+      <FinanceTabs />
       {state === 'plan' ? <p role="status" className="rounded-ds-md border border-line-default bg-surface-card p-4 text-sm text-ink-secondary">{t.plan}</p> : (
         <>
           <form method="get" className="flex flex-wrap items-end gap-3">
