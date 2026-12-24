@@ -2,7 +2,7 @@
  * What the UI knows about audit entries. Unknown actions still render (raw action string); the SQL suite 15 fails
  * when the log contains a namespace missing here, so the catalogue cannot silently fall behind new audit writers.
  */
-export const AUDIT_NAMESPACES = ['company', 'agent', 'subscription', 'invite', 'booking', 'trip', 'ticket', 'route', 'member', 'driver', 'route_plan', 'route_subscription', 'domain', 'website', 'media', 'identity', 'payment_settings', 'captcha', 'auth', 'rating', 'acting', 'plan', 'entitlement', 'platform', 'analytics', 'shuttle_service', 'shuttle_fares', 'shuttle_day', 'shuttle_booking', 'shuttle_session', 'shuttle_boarding', 'shuttle_payment', 'bag_shipment'] as const;
+export const AUDIT_NAMESPACES = ['company', 'agent', 'subscription', 'invite', 'booking', 'trip', 'ticket', 'route', 'member', 'driver', 'route_plan', 'route_subscription', 'domain', 'website', 'media', 'identity', 'payment_settings', 'captcha', 'auth', 'rating', 'acting', 'plan', 'entitlement', 'platform', 'analytics', 'shuttle_service', 'shuttle_fares', 'shuttle_day', 'shuttle_booking', 'shuttle_session', 'shuttle_boarding', 'shuttle_payment', 'bag_shipment', 'finance'] as const;
 export type AuditNamespace = (typeof AUDIT_NAMESPACES)[number];
 
 export const NAMESPACE_LABEL: Record<AuditNamespace, string> = {
@@ -23,6 +23,7 @@ export const NAMESPACE_LABEL: Record<AuditNamespace, string> = {
   shuttle_boarding: 'Shuttle boarding',
   shuttle_payment: 'Shuttle payment',
   bag_shipment: 'Bag shipment',
+  finance: 'Finance',
   route_subscription: 'Rider subscription',
   member: 'Team member',
   driver: 'Driver',
@@ -152,6 +153,10 @@ const ACTION_LABEL: Record<string, string> = {
   'bag_shipment.created': 'Bag request created',
   'bag_shipment.picked_up': 'Driver took the bags',
   'bag_shipment.delivered': 'Driver delivered the bags',
+  'finance.category_saved': 'Expense category saved',
+  'finance.expense_added': 'Expense added',
+  'finance.expense_voided': 'Expense voided',
+  'finance.receipt_added': 'Expense receipt added',
   'shuttle_payment.collected': 'Shuttle cash collected',
   'shuttle_payment.voided': 'Shuttle payment voided',
   'shuttle_payment.collected_late': 'Shuttle late payment collected',

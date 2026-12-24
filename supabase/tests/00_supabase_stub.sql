@@ -40,7 +40,7 @@ create table if not exists storage.buckets (
 );
 create table if not exists storage.objects (
   id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id),
-  name text, owner uuid, created_at timestamptz default now(), unique (bucket_id, name)
+  name text, owner uuid, metadata jsonb, created_at timestamptz default now(), unique (bucket_id, name)
 );
 alter table storage.objects enable row level security;
 grant usage on schema storage to anon, authenticated, service_role;
