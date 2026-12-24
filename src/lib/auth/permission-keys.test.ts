@@ -12,11 +12,14 @@ describe('PERMISSIONS vs migration seeds (0005 + later additions, incl. 0074 shu
     const shuttleBlock = shuttle.slice(shuttle.indexOf('insert into public.permissions'), shuttle.indexOf('-- grants as data'));
     const agreements = readFileSync('supabase/migrations/0130_agent_agreements.sql', 'utf8');
     const agreementsBlock = agreements.slice(agreements.indexOf('insert into permissions'), agreements.indexOf(';', agreements.indexOf('insert into permissions')));
+    const finance = readFileSync('supabase/migrations/0139_finance_access_revenue.sql', 'utf8');
+    const financeBlock = finance.slice(finance.indexOf('insert into permissions'), finance.indexOf(';', finance.indexOf('insert into permissions')));
     const seeded = [
       ...block.matchAll(/\('([a-z_.]+)','[a-z_]+'\)/g),
       ...addedBlock.matchAll(/\('([a-z_.]+)',\s*'[a-z_]+'\)/g),
       ...shuttleBlock.matchAll(/\('([a-z_.]+)','[a-z_]+'\)/g),
       ...agreementsBlock.matchAll(/\('([a-z_.]+)',\s*'[a-z_]+'\)/g),
+      ...financeBlock.matchAll(/\('([a-z_.]+)',\s*'[a-z_]+'\)/g),
     ]
       .map((m) => m[1])
       .sort();
