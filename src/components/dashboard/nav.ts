@@ -1,7 +1,7 @@
-import { LayoutDashboard, UserCog, UserRound, Route, BusFront, Users, CalendarDays, Ticket, Globe2, Settings2, UserCircle, BadgePercent, Inbox, Repeat2, Luggage, Handshake, type LucideIcon } from 'lucide-react';
+import { LayoutDashboard, UserCog, UserRound, Route, BusFront, Users, CalendarDays, Ticket, Globe2, Settings2, UserCircle, BadgePercent, Inbox, Repeat2, Luggage, Handshake, Landmark, type LucideIcon } from 'lucide-react';
 import { PERMISSIONS, type PermissionKey } from '@/lib/auth/permission-keys';
 
-export type NavKey = 'overview' | 'routes' | 'buses' | 'drivers' | 'users' | 'trips' | 'bookings' | 'customers' | 'plans' | 'shuttle' | 'subscriptions' | 'bagShipments' | 'agents' | 'website' | 'settings' | 'account';
+export type NavKey = 'overview' | 'routes' | 'buses' | 'drivers' | 'users' | 'trips' | 'bookings' | 'customers' | 'plans' | 'shuttle' | 'subscriptions' | 'bagShipments' | 'agents' | 'finance' | 'website' | 'settings' | 'account';
 export type NavItem = { href: string; key: NavKey; icon: LucideIcon; permission: PermissionKey | null };
 
 /** The sidebar list. An item shows only when the member holds its read permission (each page re-checks; RLS decides). */
@@ -19,6 +19,7 @@ export const NAV: readonly NavItem[] = [
   { href: '/dashboard/subscriptions', key: 'subscriptions', icon: Inbox, permission: PERMISSIONS.bookingsRead },
   { href: '/dashboard/bag-shipments', key: 'bagShipments', icon: Luggage, permission: PERMISSIONS.bookingsRead },
   { href: '/dashboard/agents', key: 'agents', icon: Handshake, permission: PERMISSIONS.agentsRead },
+  { href: '/dashboard/finance', key: 'finance', icon: Landmark, permission: PERMISSIONS.financeRead },
   { href: '/dashboard/website', key: 'website', icon: Globe2, permission: PERMISSIONS.websiteRead },
   { href: '/dashboard/settings', key: 'settings', icon: Settings2, permission: PERMISSIONS.settingsRead },
   { href: '/dashboard/account', key: 'account', icon: UserCircle, permission: null },
