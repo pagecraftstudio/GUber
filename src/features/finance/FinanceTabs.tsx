@@ -8,6 +8,7 @@ const TABS = [
   { href: '/dashboard/finance/expenses', en: 'Expenses', ar: 'المصروفات' },
   { href: '/dashboard/finance/profit', en: 'Profit', ar: 'الربح' },
   { href: '/dashboard/finance/payroll', en: 'Payroll', ar: 'المرتبات' },
+  { href: '/dashboard/finance/close', en: 'Close and export', ar: 'القفل والتصدير' },
 ] as const;
 
 export function FinanceTabs() {
