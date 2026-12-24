@@ -35,6 +35,8 @@ select t.raises('129: other company category refused', $$select public.finance_a
 select t.raises('129: cross-company bus link refused', $$select public.finance_add_expense((select id from t.ids where name = 'x129_cat'), 5, current_date, null, null, (select id from t.ids where name = 'x129_busb'), null, null, null)$$, '23503');
 
 -- isolation
+select t.eq('129: owner reads own categories directly (RLS policy runs)', (select count(*)::text from expense_categories), '6');
+select t.eq('129: owner reads own expenses directly', (select (count(*) > 0)::text from expenses), 'true');
 select t.as_user(t.u(7));
 select t.eq('129: B owner sees none of A expenses', (select count(*)::text from expenses where company_id = t.u(101)), '0');
 select t.eq('129: B list only B', (select count(*)::text from finance_expenses(current_date - 5, current_date) where vendor = 'Total station'), '0');

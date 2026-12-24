@@ -105,6 +105,9 @@ do $g$ declare t text; begin
   end loop;
 end $g$;
 
+-- RLS policies run as the caller, so they need to execute finance_can (it only answers for the caller's own memberships).
+grant execute on function app_private.finance_can(uuid, text) to authenticated;
+
 -- ---------- helper: the caller's company where they hold a finance permission AND the plan has finance ----------
 create or replace function app_private.finance_company(p_perm text) returns uuid language plpgsql stable security definer set search_path = '' as $$
 declare v uuid;

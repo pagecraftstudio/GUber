@@ -85,4 +85,4 @@ select t.as_anon();
 select t.raises('128: anon cannot call finance_revenue', $$select * from finance_revenue(current_date - 1, current_date)$$, '42501');
 select t.raises('128: anon cannot call my_finance_access', $$select * from my_finance_access()$$, '42501');
 select t.as_user(t.u(2));
-select t.raises('128: helper functions are not callable by clients', $$select app_private.finance_can(null, 'finance.read')$$, '42501');
+select t.raises('128: helper functions are not callable by clients', $$select app_private.has_feature(null, 'feature_finance')$$, '42501');
