@@ -48,6 +48,14 @@ export function Partners({ locale }: { locale: HomeLocale }) {
 
         <PartnersWorkflow locale={locale} />
 
+        <section className="mx-auto max-w-5xl px-4 py-14">
+          <h2 className="text-2xl font-semibold">{c.financeTitle}</h2>
+          <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-secondary">{c.financeIntro}</p>
+          <ul className="mt-6 grid gap-x-10 sm:grid-cols-2">
+            {c.finance.map((f) => <li key={f} className="border-t border-line-default py-4 text-lg leading-relaxed text-ink-secondary">{f}</li>)}
+          </ul>
+        </section>
+
         <section className="bg-surface-sunken">
           <div className="mx-auto max-w-5xl px-4 py-14">
             <h2 className="text-2xl font-semibold">{c.stepsTitle}</h2>
